@@ -78,42 +78,40 @@ export function fullDateLabel(ymd) {
   return `${dayNameFull}, ${d} ${MONTH_NAMES[m - 1]} ${y}`;
 }
 
+/* Grid kalender untuk EventCalendarPanel admin. Bentuk return adalah OBJEK
+ * { leadingBlanks, days } — setiap hari berisi { ymd, day, isToday } karena
+ * panel memakai `item.ymd` untuk kunci/pemilihan dan `item.isToday` untuk
+ * sorotan. Versi lama mengembalikan array datar berisi `dateStr`, yang membuat
+ * tab Agenda & Kegiatan crash (reading 'map' of undefined). */
 export function getCalendarMonthGrid(year, monthIndex) {
   const firstDay = new Date(year, monthIndex, 1).getDay();
   const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
   const prevMonthDays = new Date(year, monthIndex, 0).getDate();
+  const today = getTodayStr();
 
-  const cells = [];
+  const leadingBlanks = [];
 
   for (let i = firstDay - 1; i >= 0; i--) {
     const d = prevMonthDays - i;
     const m = monthIndex === 0 ? 11 : monthIndex - 1;
     const y = monthIndex === 0 ? year - 1 : year;
-    cells.push({
-      dateStr: formatYMD(y, m, d),
-      dayNumber: d,
-      isCurrentMonth: false,
-    });
+    leadingBlanks.push({ ymd: formatYMD(y, m, d), day: d, isCurrentMonth: false });
   }
+
+  const days = [];
 
   for (let d = 1; d <= daysInMonth; d++) {
-    cells.push({
-      dateStr: formatYMD(year, monthIndex, d),
-      dayNumber: d,
-      isCurrentMonth: true,
-    });
+    const ymd = formatYMD(year, monthIndex, d);
+    days.push({ ymd, day: d, isToday: ymd === today, isCurrentMonth: true });
   }
 
-  const remaining = 42 - cells.length;
+  const remaining = 42 - (leadingBlanks.length + days.length);
   for (let d = 1; d <= remaining; d++) {
     const m = monthIndex === 11 ? 0 : monthIndex + 1;
     const y = monthIndex === 11 ? year + 1 : year;
-    cells.push({
-      dateStr: formatYMD(y, m, d),
-      dayNumber: d,
-      isCurrentMonth: false,
-    });
+    const ymd = formatYMD(y, m, d);
+    days.push({ ymd, day: d, isToday: ymd === today, isCurrentMonth: false });
   }
 
-  return cells;
+  return { leadingBlanks, days };
 }

@@ -1,3 +1,5 @@
+'use client';
+
 import { useState } from 'react';
 import { BookOpen, FileText, Calendar, User, Smartphone } from 'lucide-react';
 

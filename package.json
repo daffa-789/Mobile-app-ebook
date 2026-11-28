@@ -10,9 +10,8 @@
   },
   "scripts": {
     "dev": "node scripts/dev.js",
-    "start": "node scripts/start.js",
-    "build": "vite build --config vite.config.landing.js",
-    "preview": "vite preview --config vite.config.landing.js",
+    "start": "next start",
+    "build": "next build",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "health": "node scripts/health-check.js",
@@ -22,12 +21,6 @@
     "test:e2e": "node tests/e2e/run_all.mjs",
     "clean:ports": "node scripts/clean-ports.js",
     "check:ports": "node scripts/check-ports.js",
-    "dev:frontend": "vite --config vite.config.landing.js",
-    "dev:landing": "vite --config vite.config.landing.js",
-    "build:landing": "vite build --config vite.config.landing.js",
-    "dev:admin": "vite --config vite.config.admin.js",
-    "build:admin": "vite build --config vite.config.admin.js",
-    "build:all": "npm run build:landing && npm run build:admin",
     "dev:server": "node --watch server/server.js",
     "server": "node server/server.js",
     "server:dev": "node --watch server/server.js",
@@ -71,6 +64,7 @@
     "mammoth": "^1.13.0",
     "midtrans-client": "^1.4.3",
     "multer": "^2.4.0",
+    "next": "16.4.6",
     "pdfjs-dist": "^6.5.438",
     "qrcode-generator": "^1.4.4",
     "react": "19.3.0",
@@ -79,7 +73,6 @@
     "react-native-blob-util": "1.1.1",
     "react-native-pdf": "7.0.5",
     "react-native-web": "^0.21.4",
-    "react-router": "^8.5.1",
     "recharts": "^3.10.1",
     "sharp": "^0.35.5",
     "sonner": "^2.0.8",
@@ -87,12 +80,10 @@
     "zod": "^4.6.5"
   },
   "devDependencies": {
-    "@tailwindcss/vite": "^4.3.5",
-    "@vitejs/plugin-react": "^6.3.0",
+    "@tailwindcss/postcss": "^4.3.3",
     "picocolors": "^1.1.1",
     "prettier": "^3.10.1",
-    "tailwindcss": "^4.3.5",
-    "vite": "^8.3.8"
+    "tailwindcss": "^4.3.5"
   },
   "overrides": {
     "uuid": "^11.1.1",

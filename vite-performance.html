@@ -1,0 +1,661 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Laporan Performa Landing Page — Vite</title>
+    <style>
+      :root {
+        --brand-700: #14523a;
+        --brand-800: #0e3d2c;
+        --brand-900: #082d20;
+        --brand-100: #dcede4;
+        --brand-200: #b9dbc9;
+        --gold-300: #e5c877;
+        --gold-400: #d4af4f;
+        --cream-50: #fbf8f3;
+        --cream-100: #f7f2e9;
+        --cream-200: #f0e8da;
+        --cream-300: #e4d9c6;
+        --ink-900: #141210;
+        --ink-800: #1d1b17;
+        --ink-600: #3f3b35;
+        --ink-500: #5a544c;
+        --ink-400: #7c756c;
+        --good: #216b4c;
+        --info: #1e5b8c;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--cream-50);
+        color: var(--ink-800);
+        font-family:
+          system-ui,
+          -apple-system,
+          'Segoe UI',
+          Roboto,
+          'Helvetica Neue',
+          Arial,
+          sans-serif;
+        -webkit-font-smoothing: antialiased;
+        line-height: 1.55;
+      }
+      .serif {
+        font-family: Georgia, Cambria, 'Times New Roman', serif;
+        letter-spacing: -0.02em;
+      }
+      .wrap {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 0 20px;
+      }
+
+      header {
+        background: linear-gradient(160deg, var(--brand-800), var(--brand-700) 55%, #1b6a4c);
+        color: #fbf8f3;
+        padding: 44px 0 36px;
+        border-bottom: 4px solid var(--gold-400);
+      }
+      header h1 {
+        margin: 0 0 6px;
+        font-size: 30px;
+      }
+      header p {
+        margin: 0;
+        opacity: 0.85;
+        font-size: 14.5px;
+      }
+      .chips {
+        margin-top: 16px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .chip {
+        background: rgba(255, 255, 255, 0.12);
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        border-radius: 999px;
+        padding: 4px 12px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 14px;
+        margin: -26px 0 8px;
+      }
+      .card {
+        background: #fff;
+        border: 1px solid var(--cream-300);
+        border-radius: 14px;
+        padding: 18px 20px;
+        box-shadow: 0 6px 18px rgba(20, 40, 30, 0.08);
+      }
+      .card .k {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+        color: var(--ink-400);
+      }
+      .card .v {
+        font-size: 30px;
+        font-weight: 800;
+        color: var(--brand-800);
+        margin-top: 2px;
+      }
+      .card .s {
+        font-size: 12px;
+        color: var(--ink-500);
+        margin-top: 2px;
+      }
+
+      section {
+        padding: 34px 0 6px;
+      }
+      h2 {
+        font-size: 22px;
+        margin: 0 0 4px;
+        color: var(--ink-900);
+      }
+      h2 .num {
+        color: var(--gold-400);
+        margin-right: 8px;
+      }
+      .lead {
+        color: var(--ink-500);
+        font-size: 14px;
+        margin: 0 0 18px;
+        max-width: 70ch;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        background: #fff;
+        border: 1px solid var(--cream-300);
+        border-radius: 12px;
+        overflow: hidden;
+        font-size: 14px;
+      }
+      th {
+        background: var(--cream-100);
+        text-align: left;
+        padding: 10px 14px;
+        font-size: 12px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--ink-500);
+        border-bottom: 1px solid var(--cream-300);
+      }
+      td {
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--cream-200);
+      }
+      tr:last-child td {
+        border-bottom: none;
+      }
+      td.num,
+      th.num {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      .strong {
+        font-weight: 700;
+        color: var(--brand-800);
+      }
+
+      .bar-row {
+        display: grid;
+        grid-template-columns: 170px 1fr 110px;
+        gap: 12px;
+        align-items: center;
+        margin: 10px 0;
+        font-size: 13.5px;
+      }
+      .bar-track {
+        background: var(--cream-200);
+        border-radius: 6px;
+        height: 16px;
+        overflow: hidden;
+      }
+      .bar-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--brand-700), #1f7a55);
+        border-radius: 6px;
+      }
+      .bar-fill.gz {
+        background: linear-gradient(90deg, var(--gold-400), #b8860b);
+      }
+      .bar-val {
+        font-variant-numeric: tabular-nums;
+        text-align: right;
+        color: var(--ink-600);
+      }
+      .legend {
+        display: flex;
+        gap: 18px;
+        font-size: 12px;
+        color: var(--ink-500);
+        margin-top: 10px;
+      }
+      .legend i {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        border-radius: 3px;
+        margin-right: 6px;
+        vertical-align: -1px;
+      }
+
+      .dial {
+        display: flex;
+        gap: 28px;
+        align-items: center;
+        background: #fff;
+        border: 1px solid var(--cream-300);
+        border-radius: 14px;
+        padding: 20px 26px;
+        margin-bottom: 18px;
+      }
+      .dial svg {
+        flex: none;
+      }
+      .dial .metrics {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+        gap: 10px 22px;
+        flex: 1;
+      }
+      .m .label {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--ink-400);
+      }
+      .m .val {
+        font-size: 20px;
+        font-weight: 800;
+        color: var(--brand-800);
+      }
+      .m .tag {
+        display: inline-block;
+        font-size: 10.5px;
+        font-weight: 700;
+        padding: 1px 8px;
+        border-radius: 999px;
+        background: #dcf3e7;
+        color: var(--good);
+        margin-top: 2px;
+      }
+
+      .note {
+        background: var(--cream-100);
+        border-left: 4px solid var(--gold-400);
+        border-radius: 0 10px 10px 0;
+        padding: 12px 16px;
+        font-size: 13.5px;
+        color: var(--ink-600);
+        margin: 16px 0;
+      }
+      footer {
+        margin-top: 40px;
+        padding: 22px 0 40px;
+        border-top: 1px solid var(--cream-300);
+        font-size: 12.5px;
+        color: var(--ink-400);
+      }
+      code {
+        background: var(--cream-200);
+        border-radius: 5px;
+        padding: 1px 6px;
+        font-size: 12.5px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <h1 class="serif">Laporan Performa — Landing Page (Vite)</h1>
+        <p>
+          Baseline pengukuran sebelum evaluasi migrasi framework. Semua angka diukur langsung di
+          mesin ini.
+        </p>
+        <div class="chips">
+          <span class="chip">📅 29 Nov 2026</span>
+          <span class="chip">Windows 10.0.26200 x64</span>
+          <span class="chip">Intel i5-1135G7 @ 2.40GHz</span>
+          <span class="chip">15.8 GB RAM</span>
+          <span class="chip">Node v24.22.1</span>
+          <span class="chip">Vite 8.3.8 (Rolldown)</span>
+          <span class="chip">React 19.3.0 · Tailwind 4.3.5</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="wrap">
+      <!-- RINGKASAN -->
+      <div class="cards" style="margin-top: 26px">
+        <div class="card">
+          <div class="k">Lighthouse (mobile)</div>
+          <div class="v">100<span style="font-size: 16px; color: var(--ink-400)">/100</span></div>
+          <div class="s">median 3 run — konsisten</div>
+        </div>
+        <div class="card">
+          <div class="k">LCP</div>
+          <div class="v">761<span style="font-size: 16px"> ms</span></div>
+          <div class="s">ambang "baik": &lt; 2.500 ms</div>
+        </div>
+        <div class="card">
+          <div class="k">Build (warm)</div>
+          <div class="v">0,42<span style="font-size: 16px"> s</span></div>
+          <div class="s">cold: 7,75 s</div>
+        </div>
+        <div class="card">
+          <div class="k">Total JS (gzip)</div>
+          <div class="v">86,7<span style="font-size: 16px"> kB</span></div>
+          <div class="s">raw 268 kB · 4 chunk</div>
+        </div>
+      </div>
+
+      <!-- BUILD -->
+      <section>
+        <h2><span class="num">01</span>Waktu Build</h2>
+        <p class="lead">
+          Perintah <code>npm run build:landing</code> (vite build, config
+          <code>vite.config.landing.js</code>). "In-process" = yang dilaporkan Vite; "wall" =
+          termasuk startup npm.
+        </p>
+        <table>
+          <tr>
+            <th>Skenario</th>
+            <th class="num">In-process</th>
+            <th class="num">Wall clock</th>
+          </tr>
+          <tr>
+            <td>Cold (cache Rolldown kosong)</td>
+            <td class="num strong">7,75 s</td>
+            <td class="num">12,6 s</td>
+          </tr>
+          <tr>
+            <td>Warm (build ke-2, cache aktif)</td>
+            <td class="num strong">0,42 s</td>
+            <td class="num">1,2 s</td>
+          </tr>
+        </table>
+        <div style="margin-top: 14px">
+          <div class="bar-row">
+            <span>Build cold</span>
+            <div class="bar-track"><div class="bar-fill" style="width: 100%"></div></div>
+            <span class="bar-val">7,75 s</span>
+          </div>
+          <div class="bar-row">
+            <span>Build warm</span>
+            <div class="bar-track"><div class="bar-fill" style="width: 5.4%"></div></div>
+            <span class="bar-val">0,42 s</span>
+          </div>
+        </div>
+        <div class="note">
+          Warm build 18× lebih cepat berkat cache persisten Rolldown (fitur Vite 8) — untuk iterasi
+          harian, praktis <em>instant</em>.
+        </div>
+      </section>
+
+      <!-- BUNDLE -->
+      <section>
+        <h2><span class="num">02</span>Ukuran Bundle (kode)</h2>
+        <p class="lead">
+          Rincian chunk hasil build. Total kode: <strong>320 kB raw / 96,5 kB gzip</strong> (JS +
+          CSS + HTML).
+        </p>
+        <table>
+          <tr>
+            <th>Chunk</th>
+            <th>Isi</th>
+            <th class="num">Raw</th>
+            <th class="num">gzip</th>
+          </tr>
+          <tr>
+            <td class="strong">vendor</td>
+            <td>react + react-dom + scheduler</td>
+            <td class="num">210,9 kB</td>
+            <td class="num">65,8 kB</td>
+          </tr>
+          <tr>
+            <td class="strong">index</td>
+            <td>kode aplikasi (3 section + layout)</td>
+            <td class="num">46,1 kB</td>
+            <td class="num">16,3 kB</td>
+          </tr>
+          <tr>
+            <td class="strong">CSS</td>
+            <td>Tailwind 4 (hanya kelas terpakai)</td>
+            <td class="num">49,2 kB</td>
+            <td class="num">8,9 kB</td>
+          </tr>
+          <tr>
+            <td class="strong">icons</td>
+            <td>lucide-react (tree-shaken)</td>
+            <td class="num">10,5 kB</td>
+            <td class="num">4,2 kB</td>
+          </tr>
+          <tr>
+            <td class="strong">HTML</td>
+            <td>shell halaman</td>
+            <td class="num">2,0 kB</td>
+            <td class="num">0,8 kB</td>
+          </tr>
+          <tr>
+            <td class="strong">rolldown-runtime</td>
+            <td>runtime bundler</td>
+            <td class="num">0,6 kB</td>
+            <td class="num">0,4 kB</td>
+          </tr>
+        </table>
+        <div style="margin-top: 14px">
+          <div class="bar-row">
+            <span>vendor (raw)</span>
+            <div class="bar-track"><div class="bar-fill" style="width: 100%"></div></div>
+            <span class="bar-val">210,9 kB</span>
+          </div>
+          <div class="bar-row">
+            <span>vendor (gzip)</span>
+            <div class="bar-track"><div class="bar-fill gz" style="width: 31%"></div></div>
+            <span class="bar-val">65,8 kB</span>
+          </div>
+          <div class="bar-row">
+            <span>index (raw)</span>
+            <div class="bar-track"><div class="bar-fill" style="width: 22%"></div></div>
+            <span class="bar-val">46,1 kB</span>
+          </div>
+          <div class="bar-row">
+            <span>index (gzip)</span>
+            <div class="bar-track"><div class="bar-fill gz" style="width: 7.7%"></div></div>
+            <span class="bar-val">16,3 kB</span>
+          </div>
+          <div class="bar-row">
+            <span>icons (raw)</span>
+            <div class="bar-track"><div class="bar-fill" style="width: 5%"></div></div>
+            <span class="bar-val">10,5 kB</span>
+          </div>
+        </div>
+        <div class="legend">
+          <span><i style="background: var(--brand-700)"></i>raw</span
+          ><span><i style="background: var(--gold-400)"></i>gzip</span>
+        </div>
+        <div class="note">
+          Folder <code>dist/landing</code> total 44 MB — <strong>bukan kode</strong>, melainkan aset
+          statis <code>public/</code> (APK v0.1.9 ±40 MB + 4 screenshot HP). Kode aplikasinya
+          sendiri hanya ±320 kB.
+        </div>
+      </section>
+
+      <!-- DEV SERVER -->
+      <section>
+        <h2><span class="num">03</span>Dev Server — Cold Start</h2>
+        <p class="lead">
+          Dari spawn proses sampai HTTP 200 pertama di <code>localhost:3000</code> (polling interval
+          200 ms).
+        </p>
+        <table>
+          <tr>
+            <th>Run</th>
+            <th class="num">Waktu</th>
+          </tr>
+          <tr>
+            <td>Run 1 — cold (OS cache dingin)</td>
+            <td class="num strong">2.615 ms</td>
+          </tr>
+          <tr>
+            <td>Run 2 — warm</td>
+            <td class="num strong">695 ms</td>
+          </tr>
+        </table>
+        <div style="margin-top: 14px">
+          <div class="bar-row">
+            <span>Cold</span>
+            <div class="bar-track"><div class="bar-fill" style="width: 100%"></div></div>
+            <span class="bar-val">2,62 s</span>
+          </div>
+          <div class="bar-row">
+            <span>Warm</span>
+            <div class="bar-track"><div class="bar-fill" style="width: 27%"></div></div>
+            <span class="bar-val">0,70 s</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- LIGHTHOUSE -->
+      <section>
+        <h2><span class="num">04</span>Runtime — Lighthouse 12 (emulasi mobile)</h2>
+        <p class="lead">
+          3 run beruntun terhadap build produksi via <code>vite preview</code>, kategori
+          performance, headless Chrome. Angka yang dilaporkan = median.
+        </p>
+        <div class="dial">
+          <svg width="120" height="120" viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="50" fill="none" stroke="#F0E8DA" stroke-width="12" />
+            <circle
+              cx="60"
+              cy="60"
+              r="50"
+              fill="none"
+              stroke="#216B4C"
+              stroke-width="12"
+              stroke-linecap="round"
+              stroke-dasharray="314.16 314.16"
+              transform="rotate(-90 60 60)"
+            />
+            <text
+              x="60"
+              y="56"
+              text-anchor="middle"
+              font-size="30"
+              font-weight="800"
+              fill="#14523A"
+            >
+              100
+            </text>
+            <text x="60" y="76" text-anchor="middle" font-size="11" fill="#7C756C">
+              Performance
+            </text>
+          </svg>
+          <div class="metrics">
+            <div class="m">
+              <div class="label">FCP</div>
+              <div class="val">761 ms</div>
+              <span class="tag">Baik</span>
+            </div>
+            <div class="m">
+              <div class="label">LCP</div>
+              <div class="val">761 ms</div>
+              <span class="tag">Baik</span>
+            </div>
+            <div class="m">
+              <div class="label">TBT</div>
+              <div class="val">14 ms</div>
+              <span class="tag">Baik</span>
+            </div>
+            <div class="m">
+              <div class="label">CLS</div>
+              <div class="val">0,000</div>
+              <span class="tag">Baik</span>
+            </div>
+            <div class="m">
+              <div class="label">Speed Index</div>
+              <div class="val">761 ms</div>
+              <span class="tag">Baik</span>
+            </div>
+            <div class="m">
+              <div class="label">Page weight</div>
+              <div class="val">474 kB</div>
+              <span class="tag">transfer</span>
+            </div>
+          </div>
+        </div>
+        <table>
+          <tr>
+            <th>Run</th>
+            <th class="num">Score</th>
+            <th class="num">FCP</th>
+            <th class="num">LCP</th>
+            <th class="num">TBT</th>
+            <th class="num">CLS</th>
+            <th class="num">SI</th>
+          </tr>
+          <tr>
+            <td>Run 1</td>
+            <td class="num">100</td>
+            <td class="num">774 ms</td>
+            <td class="num">774 ms</td>
+            <td class="num">14 ms</td>
+            <td class="num">0,000</td>
+            <td class="num">774 ms</td>
+          </tr>
+          <tr>
+            <td>Run 2</td>
+            <td class="num">100</td>
+            <td class="num">758 ms</td>
+            <td class="num">758 ms</td>
+            <td class="num">0 ms</td>
+            <td class="num">0,000</td>
+            <td class="num">758 ms</td>
+          </tr>
+          <tr>
+            <td>Run 3</td>
+            <td class="num">100</td>
+            <td class="num">761 ms</td>
+            <td class="num">761 ms</td>
+            <td class="num">49 ms</td>
+            <td class="num">0,000</td>
+            <td class="num">761 ms</td>
+          </tr>
+          <tr>
+            <td class="strong">Median</td>
+            <td class="num strong">100</td>
+            <td class="num strong">761 ms</td>
+            <td class="num strong">761 ms</td>
+            <td class="num strong">14 ms</td>
+            <td class="num strong">0,000</td>
+            <td class="num strong">761 ms</td>
+          </tr>
+        </table>
+        <div class="note">
+          LCP = FCP = 761 ms karena elemen konten terbesar (headline) adalah teks — dirender bersama
+          first paint. Variasi antar-run sangat kecil (±16 ms) → performa stabil.
+        </div>
+      </section>
+
+      <!-- METODOLOGI -->
+      <section>
+        <h2><span class="num">05</span>Metodologi &amp; Catatan</h2>
+        <p class="lead"></p>
+        <table>
+          <tr>
+            <th style="width: 220px">Pengukuran</th>
+            <th>Metode</th>
+          </tr>
+          <tr>
+            <td>Waktu build</td>
+            <td>
+              <code>time npm run build:landing</code> — 2 run (cold, warm); angka in-process dari
+              output Vite
+            </td>
+          </tr>
+          <tr>
+            <td>Dev cold start</td>
+            <td>spawn <code>vite</code> → polling <code>curl</code> HTTP 200 @200 ms → 2 run</td>
+          </tr>
+          <tr>
+            <td>Lighthouse</td>
+            <td>
+              Lighthouse 12 via <code>npx</code>, <code>--only-categories=performance</code>,
+              headless Chrome 3 run, median
+            </td>
+          </tr>
+        </table>
+        <div class="note" style="margin-top: 16px">
+          <strong>Caveat penting:</strong> Lighthouse dijalankan terhadap
+          <code>localhost</code> (loopback) — angka runtime di produksi Vercel akan berbeda karena
+          latensi jaringan, terutama LCP yang bergantung pada download gambar screenshot. Angka ini
+          mengukur <em>budget performa aplikasinya</em>, bukan pengalaman pengguna akhir. Baseline
+          ini nantinya dipakai sebagai pembanding saat versi Next.js diukur dengan metode identik.
+        </div>
+      </section>
+
+      <footer>
+        <div class="wrap" style="padding: 0">
+          Dibuat otomatis oleh ZCode · Data mentah Lighthouse:
+          <code>%LOCALAPPDATA%\Temp\vite-bench\lh-{1,2,3}.json</code> · Berfungsi penuh offline,
+          tanpa CDN.
+        </div>
+      </footer>
+    </div>
+  </body>
+</html>

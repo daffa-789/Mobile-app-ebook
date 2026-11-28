@@ -93,7 +93,7 @@ export const AppProvider = ({ children }) => {
         setUser(refreshedUser);
       }
     } catch {
-      if (!silent && import.meta.env?.DEV) {
+      if (!silent && process.env.NODE_ENV === 'development') {
         console.warn('[syncUserFromBackend] gagal menyegarkan user dari backend.');
       }
     }

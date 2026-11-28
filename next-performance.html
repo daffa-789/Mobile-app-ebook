@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Laporan Benchmark — Next.js 16 (vs Baseline Vite)</title>
+<style>
+  :root{
+    --brand-700:#14523A; --brand-800:#0E3D2C; --brand-900:#082D20;
+    --brand-100:#DCEDE4; --brand-200:#B9DBC9;
+    --gold-300:#E5C877; --gold-400:#D4AF4F;
+    --cream-50:#FBF8F3; --cream-100:#F7F2E9; --cream-200:#F0E8DA; --cream-300:#E4D9C6;
+    --ink-900:#141210; --ink-800:#1D1B17; --ink-600:#3F3B35; --ink-500:#5A544C; --ink-400:#7C756C;
+    --good:#216B4C; --warn:#8C6A0B;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--cream-50);color:var(--ink-800);
+    font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;line-height:1.55}
+  .serif{font-family:Georgia,Cambria,'Times New Roman',serif;letter-spacing:-.02em}
+  .wrap{max-width:960px;margin:0 auto;padding:0 20px}
+
+  header{background:linear-gradient(160deg,var(--brand-800),var(--brand-700) 55%,#1B6A4C);
+    color:#FBF8F3;padding:44px 0 36px;border-bottom:4px solid var(--gold-400)}
+  header h1{margin:0 0 6px;font-size:30px}
+  header p{margin:0;opacity:.85;font-size:14.5px;max-width:70ch}
+  .chips{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px}
+  .chip{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);
+    border-radius:999px;padding:4px 12px;font-size:12px;font-weight:600}
+
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:-26px 0 8px}
+  .card{background:#fff;border:1px solid var(--cream-300);border-radius:14px;padding:18px 20px;
+    box-shadow:0 6px 18px rgba(20,40,30,.08)}
+  .card .k{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-400)}
+  .card .v{font-size:30px;font-weight:800;color:var(--brand-800);margin-top:2px}
+  .card .s{font-size:12px;color:var(--ink-500);margin-top:2px}
+
+  section{padding:34px 0 6px}
+  h2{font-size:22px;margin:0 0 4px;color:var(--ink-900)}
+  h2 .num{color:var(--gold-400);margin-right:8px}
+  .lead{color:var(--ink-500);font-size:14px;margin:0 0 18px;max-width:70ch}
+
+  table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--cream-300);
+    border-radius:12px;overflow:hidden;font-size:14px}
+  th{background:var(--cream-100);text-align:left;padding:10px 14px;font-size:12px;
+    letter-spacing:.06em;text-transform:uppercase;color:var(--ink-500);border-bottom:1px solid var(--cream-300)}
+  td{padding:10px 14px;border-bottom:1px solid var(--cream-200)}
+  tr:last-child td{border-bottom:none}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  .strong{font-weight:700;color:var(--brand-800)}
+  .pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 9px;border-radius:999px}
+  .pill.win{background:#DCF3E7;color:var(--good)}
+  .pill.even{background:var(--cream-200);color:var(--ink-600)}
+  .pill.lose{background:#F6E8D8;color:var(--warn)}
+
+  .bar-row{display:grid;grid-template-columns:190px 1fr 110px;gap:12px;align-items:center;margin:10px 0;font-size:13.5px}
+  .bar-track{background:var(--cream-200);border-radius:6px;height:16px;overflow:hidden}
+  .bar-fill{height:100%;background:linear-gradient(90deg,var(--brand-700),#1F7A55);border-radius:6px}
+  .bar-fill.v{background:linear-gradient(90deg,#7C756C,#5A544C)}
+  .bar-val{font-variant-numeric:tabular-nums;text-align:right;color:var(--ink-600)}
+  .legend{display:flex;gap:18px;font-size:12px;color:var(--ink-500);margin-top:10px}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+
+  .dial{display:flex;gap:28px;align-items:center;background:#fff;border:1px solid var(--cream-300);
+    border-radius:14px;padding:20px 26px;margin-bottom:18px}
+  .dial svg{flex:none}
+  .dial .metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px 22px;flex:1}
+  .m .label{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-400)}
+  .m .val{font-size:20px;font-weight:800;color:var(--brand-800)}
+  .m .tag{display:inline-block;font-size:10.5px;font-weight:700;padding:1px 8px;border-radius:999px;
+    background:#DCF3E7;color:var(--good);margin-top:2px}
+
+  .note{background:var(--cream-100);border-left:4px solid var(--gold-400);border-radius:0 10px 10px 0;
+    padding:12px 16px;font-size:13.5px;color:var(--ink-600);margin:16px 0}
+  .note b{color:var(--ink-800)}
+  footer{margin-top:40px;padding:22px 0 40px;border-top:1px solid var(--cream-300);
+    font-size:12.5px;color:var(--ink-400)}
+  code{background:var(--cream-200);border-radius:5px;padding:1px 6px;font-size:12.5px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <h1 class="serif">Benchmark Next.js 16.4.6 — Landing + Admin Satu Aplikasi</h1>
+    <p>Metodologi identik dengan baseline Vite (<code>vite-performance.html</code>) supaya perbandingannya adil: timed build, dev cold-start polling, Lighthouse 12 mobile 3 run median.</p>
+    <div class="chips">
+      <span class="chip">📅 29 Nov 2026</span>
+      <span class="chip">Windows 10.0.26200 x64</span>
+      <span class="chip">Intel i5-1135G7 @ 2.40GHz</span>
+      <span class="chip">15.8 GB RAM</span>
+      <span class="chip">Node v24.22.1</span>
+      <span class="chip">Next 16.4.6 · Turbopack</span>
+      <span class="chip">React 19.3.0 · Tailwind 4.3.5</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- RINGKASAN -->
+  <div class="cards" style="margin-top:26px">
+    <div class="card"><div class="k">Lighthouse (mobile)</div><div class="v">100<span style="font-size:16px;color:var(--ink-400)">/100</span></div><div class="s">median 3 run — paritas dengan Vite</div></div>
+    <div class="card"><div class="k">LCP landing</div><div class="v">769<span style="font-size:16px"> ms</span></div><div class="s">Vite: 761 ms — selisih ≤ noise</div></div>
+    <div class="card"><div class="k">Build cold</div><div class="v">7,97<span style="font-size:16px"> s</span></div><div class="s">landing + admin sekaligus</div></div>
+    <div class="card"><div class="k">TBT median</div><div class="v">0<span style="font-size:16px"> ms</span></div><div class="s">Vite: 14 ms — Next sedikit lebih baik</div></div>
+  </div>
+
+  <!-- LIGHTHOUSE -->
+  <section>
+    <h2><span class="num">01</span>Runtime — Lighthouse 12 (emulasi mobile)</h2>
+    <p class="lead">3 run terhadap server produksi <code>next start</code>, kategori performance, headless Chrome. Median yang dipakai.</p>
+    <div class="dial">
+      <svg width="120" height="120" viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="50" fill="none" stroke="#F0E8DA" stroke-width="12"/>
+        <circle cx="60" cy="60" r="50" fill="none" stroke="#216B4C" stroke-width="12"
+          stroke-linecap="round" stroke-dasharray="314.16 314.16" transform="rotate(-90 60 60)"/>
+        <text x="60" y="56" text-anchor="middle" font-size="30" font-weight="800" fill="#14523A">100</text>
+        <text x="60" y="76" text-anchor="middle" font-size="11" fill="#7C756C">Performance</text>
+      </svg>
+      <div class="metrics">
+        <div class="m"><div class="label">FCP</div><div class="val">769 ms</div><span class="tag">Baik</span></div>
+        <div class="m"><div class="label">LCP</div><div class="val">769 ms</div><span class="tag">Baik</span></div>
+        <div class="m"><div class="label">TBT</div><div class="val">0 ms</div><span class="tag">Baik</span></div>
+        <div class="m"><div class="label">CLS</div><div class="val">0,000</div><span class="tag">Baik</span></div>
+        <div class="m"><div class="label">Speed Index</div><div class="val">769 ms</div><span class="tag">Baik</span></div>
+        <div class="m"><div class="label">Page weight</div><div class="val">536 kB</div><span class="tag">transfer</span></div>
+      </div>
+    </div>
+    <table>
+      <tr><th>Run</th><th class="num">Score</th><th class="num">FCP</th><th class="num">LCP</th><th class="num">TBT</th><th class="num">CLS</th><th class="num">SI</th></tr>
+      <tr><td>Run 1</td><td class="num">100</td><td class="num">769 ms</td><td class="num">769 ms</td><td class="num">0 ms</td><td class="num">0,000</td><td class="num">769 ms</td></tr>
+      <tr><td>Run 2</td><td class="num">100</td><td class="num">760 ms</td><td class="num">760 ms</td><td class="num">23 ms</td><td class="num">0,000</td><td class="num">760 ms</td></tr>
+      <tr><td>Run 3</td><td class="num">100</td><td class="num">770 ms</td><td class="num">770 ms</td><td class="num">0 ms</td><td class="num">0,000</td><td class="num">770 ms</td></tr>
+      <tr><td class="strong">Median</td><td class="num strong">100</td><td class="num strong">769 ms</td><td class="num strong">769 ms</td><td class="num strong">0 ms</td><td class="num strong">0,000</td><td class="num strong">769 ms</td></tr>
+    </table>
+    <div class="note">Halaman landing kini <b>SSG</b> — HTML final dikirim server (headline & meta SEO ada di respons pertama), sesuatu yang mustahil pada SPA Vite. Biaya hidrasi +62 kB transfer (474 → 536 kB), LCP tetap teks → cepat.</div>
+  </section>
+
+  <!-- BUILD -->
+  <section>
+    <h2><span class="num">02</span>Waktu Build (wall clock)</h2>
+    <p class="lead">Catatan jujur: angka Next mencakup <b>landing + admin sekaligus</b> (satu aplikasi), sedangkan baseline Vite hanya landing. cold = tanpa <code>.next</code>, warm = run kedua.</p>
+    <table>
+      <tr><th>Skenario</th><th class="num">Vite (landing saja)</th><th class="num">Next (landing + admin)</th></tr>
+      <tr><td>Cold</td><td class="num">12,6 s</td><td class="num strong">7,97 s <span class="pill win">lebih cepat</span></td></tr>
+      <tr><td>Warm</td><td class="num strong">1,2 s <span class="pill win">lebih cepat</span></td><td class="num">3,26 s</td></tr>
+    </table>
+    <div style="margin-top:14px">
+      <div class="bar-row"><span>Cold · Vite (landing)</span><div class="bar-track"><div class="bar-fill v" style="width:100%"></div></div><span class="bar-val">12,6 s</span></div>
+      <div class="bar-row"><span>Cold · Next (2 app)</span><div class="bar-track"><div class="bar-fill" style="width:63%"></div></div><span class="bar-val">7,97 s</span></div>
+      <div class="bar-row"><span>Warm · Vite (landing)</span><div class="bar-track"><div class="bar-fill v" style="width:9.5%"></div></div><span class="bar-val">1,2 s</span></div>
+      <div class="bar-row"><span>Warm · Next (2 app)</span><div class="bar-track"><div class="bar-fill" style="width:26%"></div></div><span class="bar-val">3,26 s</span></div>
+    </div>
+    <div class="legend"><span><i style="background:#5A544C"></i>Vite (baseline)</span><span><i style="background:var(--brand-700)"></i>Next.js</span></div>
+  </section>
+
+  <!-- DEV -->
+  <section>
+    <h2><span class="num">03</span>Dev Server — Cold Start</h2>
+    <p class="lead">Spawn proses → HTTP 200 pertama (polling 200 ms), dua run. Ini satu-satunya arena di mana Vite masih juara.</p>
+    <table>
+      <tr><th>Run</th><th class="num">Vite (landing)</th><th class="num">Next (landing+admin)</th></tr>
+      <tr><td>Run 1 — cold</td><td class="num">2.615 ms</td><td class="num">3.665 ms</td></tr>
+      <tr><td>Run 2 — warm</td><td class="num strong">695 ms <span class="pill win">lebih cepat</span></td><td class="num">3.254 ms</td></tr>
+    </table>
+    <div class="note">Next.js meng-compile route on-demand saat request pertama; dev-mu tetap nyaman sekali jalan, tapi jujur: <b>Vite menang di sini</b> — tradeoff yang dibayar demi SSR/SSG.</div>
+  </section>
+
+  <!-- BUNDLE -->
+  <section>
+    <h2><span class="num">04</span>Ukuran Bundle (static, whole-app)</h2>
+    <p class="lead">Angka Next mencakup seluruh chunk aplikasi (termasuk admin: recharts, excel export, dll). Yang benar-benar dimuat halaman landing terlihat di Page Weight Lighthouse di atas.</p>
+    <table>
+      <tr><th></th><th class="num">JS raw</th><th class="num">JS gzip</th><th class="num">CSS raw</th><th class="num">CSS gzip</th></tr>
+      <tr><td>Vite — landing saja</td><td class="num">268 kB</td><td class="num">86,7 kB</td><td class="num">49,2 kB</td><td class="num">8,9 kB</td></tr>
+      <tr><td>Next — landing + admin (semua chunk)</td><td class="num">1.377 kB</td><td class="num">400,6 kB</td><td class="num">50,7 kB</td><td class="num">9,1 kB</td></tr>
+      <tr><td class="strong">Next — yang dimuat halaman landing</td><td class="num strong" colspan="4">≈ 536 kB total transfer (Lighthouse, termasuk gambar screenshot)</td></tr>
+    </table>
+    <div style="margin-top:14px">
+      <div class="bar-row"><span>Chunk terbesar (admin/recharts)</span><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div><span class="bar-val">668 kB</span></div>
+      <div class="bar-row"><span>react-dom</span><div class="bar-track"><div class="bar-fill" style="width:33.5%"></div></div><span class="bar-val">224 kB</span></div>
+      <div class="bar-row"><span>framework/app</span><div class="bar-track"><div class="bar-fill" style="width:27%"></div></div><span class="bar-val">180 kB</span></div>
+    </div>
+    <div class="note">Chunk berat (recharts dkk.) hanya dimuat di <b>/admin</b> — code-splitting otomatis Next.js. Halaman publik tidak pernah menyentuhnya.</div>
+  </section>
+
+  <!-- PERBANDINGAN -->
+  <section>
+    <h2><span class="num">05</span>Vonis: Vite vs Next.js</h2>
+    <p class="lead">Yang dirasakan pengguna (runtime) paritas penuh; yang berubah adalah kemampuan yang Vite tidak punya.</p>
+    <table>
+      <tr><th>Aspek</th><th>Vite (baseline)</th><th>Next.js 16.4.6</th><th>Menang</th></tr>
+      <tr><td>Lighthouse mobile</td><td class="num">100/100</td><td class="num">100/100</td><td><span class="pill even">seri</span></td></tr>
+      <tr><td>LCP landing</td><td class="num">761 ms</td><td class="num">769 ms</td><td><span class="pill even">seri (±noise)</span></td></tr>
+      <tr><td>TBT</td><td class="num">14 ms</td><td class="num">0 ms</td><td><span class="pill win">Next</span></td></tr>
+      <tr><td>HTML first-response</td><td>shell kosong (CSR)</td><td>konten final (SSG)</td><td><span class="pill win">Next</span></td></tr>
+      <tr><td>SEO crawler</td><td>terbatas</td><td>native</td><td><span class="pill win">Next</span></td></tr>
+      <tr><td>Build cold</td><td class="num">12,6 s (1 app)</td><td class="num">7,97 s (2 app)</td><td><span class="pill win">Next</span></td></tr>
+      <tr><td>Build warm</td><td class="num">1,2 s</td><td class="num">3,26 s</td><td><span class="pill win">Vite</span></td></tr>
+      <tr><td>Dev cold start</td><td class="num">0,7–2,6 s</td><td class="num">3,3–3,7 s</td><td><span class="pill win">Vite</span></td></tr>
+      <tr><td>Jumlah framework/lib infra</td><td>Vite + react-router + 2 config deploy</td><td>Next.js saja</td><td><span class="pill win">Next</span></td></tr>
+    </table>
+    <div class="note"><b>Kesimpulan:</b> migrasi tidak mengorbankan performa runtime sama sekali (seri 100/100), dev start sedikit lebih lambat — ditukar dengan SSR/SSG untuk SEO, satu toolchain, satu deployment, dan react-router + Vite + dua config deploy lenyap dari daftar dependensi.</div>
+  </section>
+
+  <!-- METODOLOGI -->
+  <section>
+    <h2><span class="num">06</span>Metodologi &amp; Catatan</h2>
+    <table>
+      <tr><th style="width:220px">Pengukuran</th><th>Metode (identik dengan baseline)</th></tr>
+      <tr><td>Waktu build</td><td><code>time npm run build</code> — cold setelah <code>rm -rf .next</code>, lalu warm</td></tr>
+      <tr><td>Dev cold start</td><td>spawn <code>next dev -p 3100</code> → polling <code>curl</code> HTTP 200 @200 ms ×2 run</td></tr>
+      <tr><td>Lighthouse</td><td>Lighthouse 12 via <code>npx</code>, <code>--only-categories=performance</code>, headless Chrome, 3 run terhadap <code>next start -p 4100</code>, median</td></tr>
+      <tr><td>Bundle</td><td><code>du -cb</code> + <code>gzip -c</code> atas <code>.next/static</code></td></tr>
+    </table>
+    <div class="note" style="margin-top:16px"><strong>Caveat:</strong> semua runtime diukur di localhost (loopback) — angka produksi Vercel akan berbeda karena jaringan. Baseline Vite dicatat sebelum rombak total dan tersedia di <code>vite-performance.html</code>.</div>
+  </section>
+
+  <footer>
+    <div class="wrap" style="padding:0">
+      Dibuat otomatis oleh ZCode · Data mentah: <code>%LOCALAPPDATA%\Temp\next-bench\lh-{1,2,3}.json</code> · Berfungsi penuh offline, tanpa CDN.
+    </div>
+  </footer>
+
+</div>
+</body>
+</html>

@@ -6,7 +6,7 @@
  * @module admin-dashboard-web/src/lib/api
  */
 
-import { API_CONFIG, STORAGE_KEYS } from '@/config/constants';
+import { API_CONFIG, STORAGE_KEYS } from '../config/constants.js';
 import { createApiTransport, readableError } from '@shared/apiTransport.js';
 
 const API_FALLBACK_ORIGIN = API_CONFIG.fallbackOrigin;
@@ -15,7 +15,7 @@ const transport = createApiTransport({
   fallbackOrigin: API_FALLBACK_ORIGIN,
   timeoutMs: API_CONFIG.timeoutMs,
   canUseFallback: (path) =>
-    import.meta.env?.DEV === true &&
+    process.env.NODE_ENV === 'development' &&
     typeof window !== 'undefined' &&
     ['localhost', '127.0.0.1', '::1', '[::1]'].includes(window.location.hostname) &&
     typeof path === 'string' &&

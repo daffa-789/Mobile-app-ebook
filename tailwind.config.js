@@ -25,11 +25,7 @@ const scale = (prefix, shades) =>
   Object.fromEntries(shades.map((shade) => [shade, v(`${prefix}-${shade}`)]));
 
 export default {
-  content: [
-    './landing-page/**/*.{js,ts,jsx,tsx,html}',
-    './admin-dashboard-web/**/*.{js,ts,jsx,tsx,html}',
-    './shared/**/*.{js,ts,jsx,tsx}',
-  ],
+  content: ['./src/**/*.{js,jsx,html}', './shared/**/*.{js,ts,jsx,tsx}'],
   theme: {
     borderRadius: {
       none: '0px',

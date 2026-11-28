@@ -9,25 +9,23 @@
     "resolveJsonModule": true,
     "moduleDetection": "force",
     "paths": {
-      "@/*": ["./landing-page/src/*", "./admin-dashboard-web/src/*"],
-      "@features/*": ["./admin-dashboard-web/src/features/*"],
-      "@ui/*": ["./admin-dashboard-web/src/components/ui/*"],
-      "@lib/*": ["./admin-dashboard-web/src/lib/*"],
-      "@data/*": ["./admin-dashboard-web/src/data/*"],
-      "@context/*": ["./admin-dashboard-web/src/context/*"],
+      "@/*": ["./src/*"],
+      "@features/*": ["./src/admin/features/*"],
+      "@ui/*": ["./src/admin/components/ui/*"],
+      "@lib/*": ["./src/admin/lib/*"],
+      "@data/*": ["./src/admin/data/*"],
+      "@context/*": ["./src/admin/context/*"],
       "@shared/*": ["./shared/*"]
     }
   },
   "include": [
-    "landing-page/**/*",
-    "admin-dashboard-web/**/*",
-    "mobile-app/**/*",
+    "src/**/*",
     "shared/**/*",
+    "mobile-app/**/*",
     "server/**/*",
     "scripts/**/*",
-    "vite.config.landing.js",
-    "vite.config.admin.js",
+    "next.config.mjs",
     "tailwind.config.js"
   ],
-  "exclude": ["node_modules", "dist", "dist-*", ".agents"]
+  "exclude": ["node_modules", "dist", "dist-*", ".next", ".agents"]
 }

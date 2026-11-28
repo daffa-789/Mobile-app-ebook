@@ -1,9 +1,17 @@
 /**
  * Runner Mode Pengembangan (Dev Environment) — Wahidiyah Book.
  *
- * Mengaktifkan port terpadu tunggal (Express + Vite HMR middleware),
- * membebaskan port 3000/5000 jika tertahan proses lain, dan menangani
- * proses child spawn dengan pembersihan sinyal (SIGINT/SIGTERM/SIGHUP).
+ * Rombak 29 Nov 2026: frontend kini satu aplikasi Next.js (App Router) di
+ * root repo — landing page + admin dashboard sekaligus. `npm run dev`
+ * menyalakan dua proses:
+ *   1. Express API backend-only di PORT (default 5000) — flag
+ *      VITE_MIDDLEWARE tidak dipakai lagi karena Vite sudah pensiun.
+ *   2. `next dev` di port 3000; /api diproxy ke Express lewat rewrite
+ *      di next.config.mjs (hanya saat NODE_ENV=development).
+ *
+ * Tetap membebaskan port 3000/5000 jika tertahan proses lain, dan
+ * menangani proses child spawn dengan pembersihan sinyal
+ * (SIGINT/SIGTERM/SIGHUP).
  */
 
 import { spawn } from 'child_process';
@@ -70,19 +78,24 @@ async function freePorts(ports = [3000, 5000]) {
 
 const nodeExec = process.execPath;
 const serverScript = path.resolve(rootDir, 'server', 'server.js');
+const nextBin = path.resolve(rootDir, 'node_modules', 'next', 'dist', 'bin', 'next');
 
 async function startDev() {
   console.log(pc.green('⚡ [DATABASE] Menggunakan Database Cloud Supabase (Skripsi_Project)'));
-  console.log(pc.cyan('   Mode satu port: Express menyalakan server, Vite dipasang di dalamnya.'));
+  console.log(pc.cyan('   Mode dua proses: Next.js dev (3000) + Express API (5000).'));
 
   await freePorts([3000, 5000]);
 
   const watchPath = path.resolve(rootDir, 'server');
   const serverProc = spawn(nodeExec, [`--watch-path=${watchPath}`, serverScript], {
     cwd: rootDir,
+    env: { ...env, NODE_ENV: 'development' },
+    stdio: 'inherit',
+  });
 
-    env: { ...env, VITE_MIDDLEWARE: '1', NODE_ENV: 'development' },
-
+  const nextProc = spawn(nodeExec, [nextBin, 'dev', '-p', '3000'], {
+    cwd: rootDir,
+    env: { ...env, NODE_ENV: 'development' },
     stdio: 'inherit',
   });
 
@@ -103,6 +116,7 @@ async function startDev() {
     isCleaningUp = true;
     console.log(pc.yellow('\n[DEV] Menghentikan layanan...'));
     killTree(serverProc);
+    killTree(nextProc);
     setTimeout(() => process.exit(0), 300);
   };
 
@@ -110,11 +124,14 @@ async function startDev() {
   process.on('SIGTERM', cleanup);
   process.on('exit', cleanup);
 
-  serverProc.on('close', (code) => {
+  const onChildClose = (name) => (code) => {
     if (!isCleaningUp && code !== 0 && code !== 3221225786 && code !== null) {
-      console.error(pc.red('[DEV] Server berhenti.'));
+      console.error(pc.red(`[DEV] ${name} berhenti (kode ${code}).`));
     }
-  });
+  };
+
+  serverProc.on('close', onChildClose('Server Express'));
+  nextProc.on('close', onChildClose('Next.js dev'));
 }
 
 startDev();

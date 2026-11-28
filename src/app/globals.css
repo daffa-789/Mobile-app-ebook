@@ -1,0 +1,9 @@
+/* Sumber tema = shared/styles/global.css (dipakai bersama admin & landing).
+   @config menunjuk tailwind.config.js di root repo karena project root
+   Next.js kini adalah root repo. */
+@import '../../shared/styles/global.css';
+@config '../../tailwind.config.js';
+
+.animate-fadeIn {
+  animation: fadeIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}

@@ -84,6 +84,12 @@ const nextConfig = {
           { key: 'Cache-Control', value: 'public, max-age=3600, must-revalidate' },
         ],
       },
+      {
+        // Kill-switch SW harus selalu diperbarui: bila ter-cache, browser
+        // pengunjung lama tidak pernah mendapat instansi pembersih.
+        source: '/sw.js',
+        headers: [{ key: 'Cache-Control', value: 'no-store' }],
+      },
     ];
   },
 };

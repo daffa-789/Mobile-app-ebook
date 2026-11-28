@@ -13,8 +13,19 @@ import { fileURLToPath } from 'node:url';
 const isDev = process.env.NODE_ENV !== 'production';
 const backendPort = Number(process.env.PORT || 5000);
 
+/* CSP halaman. CATATAN PENTING: `script-src` wajib mengizinkan inline
+ * ('unsafe-inline') karena App Router Next.js menyuntikkan flight script
+ * inline (self.__next_f) di dalam HTML untuk hydration — tanpa itu halaman
+ * klien seperti /admin mati dengan layar error. Berbeda dengan SPA Vite yang
+ * tidak punya script inline sama sekali (CSP lama 'script-src self' aman di
+ * sana). Nonce per-request tidak bisa dipakai karena halaman kami SSG
+ * (prerender build-time, nonce tak tertanam). Tradeoff: proteksi XSS inline
+ * melemah — tapi sumber script EKSTERNAL tetap terkunci ke 'self' dan
+ * directive lain (object-src none, frame-ancestors none, base-uri, form-action)
+ * tetap menegakkan. Mitigasi XSS runtime tetap berlaku di /api (helmet +
+ * sanitasi input). */
 const CSP =
-  "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co; worker-src 'self' blob:; manifest-src 'self'";
+  "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co; worker-src 'self' blob:; manifest-src 'self'";
 
 const nextConfig = {
   async rewrites() {

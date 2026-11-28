@@ -43,7 +43,7 @@ export function createApiApp() {
   app.use(['/api/auth/google/native', '/api/auth/google/mobile-start'], googleAuthRateLimiter);
 
   // Semua router /api (health, auth, books, users, payments, subscriptions,
-  // events, carousel, admin) didaftarkan dari satu tabel ROUTERS.
+  // events, admin) didaftarkan dari satu tabel ROUTERS.
   mountRoutes(app);
 
   app.use('/api', apiNotFound);

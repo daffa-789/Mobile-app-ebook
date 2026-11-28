@@ -15,7 +15,6 @@ const EMPTY_EVENT_FORM = {
   category: 'Mujahadah',
   description: '',
   organizer: 'DPP PSW',
-  show_in_carousel: false,
   broadcast_notification: true,
 };
 
@@ -44,7 +43,6 @@ const toEventForm = (event) => {
     category: event.category || 'Mujahadah',
     description: event.description || '',
     organizer: event.organizer || 'DPP PSW',
-    show_in_carousel: Boolean(event.showInCarousel),
     broadcast_notification: false,
   };
 };

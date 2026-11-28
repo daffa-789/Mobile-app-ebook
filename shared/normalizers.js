@@ -116,29 +116,11 @@ export const normalizeEvent = (event = {}) => {
     description: event.description || '',
     organizer: event.organizer || '',
 
-    showInCarousel: Boolean(pick(event, 'show_in_carousel', 'showInCarousel')),
     badgeColor:
       event.badgeColor ||
       EVENT_BADGE_COLORS[category] ||
       'bg-brand-50 text-brand-800 border-brand-200',
     createdAt: pick(event, 'created_at', 'createdAt') ?? null,
-  };
-};
-
-export const normalizeCarouselSlide = (slide = {}) => {
-  const rawImage = String(pick(slide, 'image_url', 'imageUrl') ?? '');
-  return {
-    id: slide.id,
-    title: slide.title || 'Tanpa judul',
-    description: slide.description || '',
-    imageUrl: /^(data:image\/|https?:\/\/)/i.test(rawImage) ? rawImage : null,
-    eventId: pick(slide, 'event_id', 'eventId') ?? null,
-    eventDate: String(pick(slide, 'event_date', 'eventDate') ?? '').slice(0, 10) || null,
-    sortOrder: Number(pick(slide, 'sort_order', 'sortOrder') ?? 0) || 0,
-    isActive: Boolean(pick(slide, 'is_active', 'isActive') ?? true),
-    startsAt: String(pick(slide, 'starts_at', 'startsAt') ?? '').slice(0, 10) || null,
-    endsAt: String(pick(slide, 'ends_at', 'endsAt') ?? '').slice(0, 10) || null,
-    createdAt: pick(slide, 'created_at', 'createdAt') ?? null,
   };
 };
 

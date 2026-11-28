@@ -32,15 +32,12 @@ eventsRouter.post(
   requireAuth,
   requireAdmin,
   wrap(async (req, res) => {
-    const { eventId, carouselAdded, announcementSent, reminderSent } = await createEvent(req.body);
+    const { eventId, announcementSent, reminderSent } = await createEvent(req.body);
 
     res.status(201).json({
       success: true,
-      message: carouselAdded
-        ? 'Jadwal berhasil ditambahkan dan masuk ke carousel.'
-        : 'Jadwal berhasil ditambahkan',
+      message: 'Jadwal berhasil ditambahkan',
       eventId,
-      carouselAdded,
       announcementSent,
       reminderSent,
     });

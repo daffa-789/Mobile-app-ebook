@@ -1,9 +1,8 @@
 /**
  * Service Layer — Agenda Kegiatan.
  *
- * Menyimpan aturan bisnis agenda: normalisasi kolom, sinkronisasi slide
- * carousel, dan pengiriman notifikasi push. Route hanya menerjemahkan hasilnya
- * menjadi respons HTTP.
+ * Menyimpan aturan bisnis agenda: normalisasi kolom dan pengiriman
+ * notifikasi push. Route hanya menerjemahkan hasilnya menjadi respons HTTP.
  */
 
 import { supabaseServer } from '../db.js';
@@ -37,12 +36,6 @@ const toEventRow = (body = {}) => {
   };
 };
 
-const isMissingColumn = (error, column) =>
-  error?.code === '42703' || String(error?.message || '').includes(column);
-
-const isMissingCarouselTable = (error) =>
-  error?.code === '42P01' || String(error?.message || '').includes('carousel_slides');
-
 const requireEventFields = (row) => {
   if (!row.title || !row.event_date || !row.location) {
     throw createServiceError('Judul, tanggal, dan lokasi wajib diisi', { statusCode: 400 });
@@ -72,50 +65,6 @@ const trySendReminder = async (eventId) => {
   }
 };
 
-const syncEventSlide = async (
-  eventId,
-  { title, eventDate, location, description, showInCarousel },
-) => {
-  const { data: existing } = await supabaseServer
-    .from('carousel_slides')
-    .select('id')
-    .eq('event_id', eventId)
-    .maybeSingle();
-
-  if (!showInCarousel) {
-    if (!existing) return false;
-    await supabaseServer.from('carousel_slides').delete().eq('event_id', eventId);
-    return false;
-  }
-
-  if (existing) {
-    await supabaseServer
-      .from('carousel_slides')
-      .update({
-        title,
-        description: description || location || '',
-        event_date: eventDate,
-        updated_at: new Date().toISOString(),
-      })
-      .eq('id', existing.id);
-    return true;
-  }
-
-  await supabaseServer.from('carousel_slides').insert({
-    id: generateId('slide'),
-    title,
-    description: description || location || '',
-    event_id: eventId,
-    event_date: eventDate,
-    is_active: true,
-    sort_order: 0,
-    starts_at: null,
-    ends_at: null,
-    image_url: null,
-  });
-  return true;
-};
-
 /**
  * Ambil daftar seluruh agenda kegiatan terurut berdasarkan tanggal terdekat.
  * @returns {Promise<Array>} Daftar baris agenda
@@ -130,47 +79,17 @@ export async function listEvents() {
 }
 
 /**
- * Tambah agenda kegiatan baru, sinkronkan ke carousel dan kirim pengumuman Web Push jika diminta.
+ * Tambah agenda kegiatan baru dan kirim pengumuman Web Push jika diminta.
  * @param {Object} body - Data masukan agenda
- * @returns {Promise<{ eventId: string, carouselAdded: boolean, announcementSent: number, reminderSent: number }>}
+ * @returns {Promise<{ eventId: string, announcementSent: number, reminderSent: number }>}
  */
 export async function createEvent(body = {}) {
   const row = toEventRow(body);
   requireEventFields(row);
-
-  const showInCarousel = parseBooleanFlag(body.show_in_carousel);
   const id = generateId('evt');
 
-  let insertError = null;
-  const withFlag = await supabaseServer
-    .from('events')
-    .insert({ id, ...row, show_in_carousel: showInCarousel })
-    .then(() => true)
-    .catch((error) => {
-      insertError = error;
-      return false;
-    });
-
-  if (!withFlag) {
-    if (!isMissingColumn(insertError, 'show_in_carousel')) throw insertError;
-    const { error } = await supabaseServer.from('events').insert({ id, ...row });
-    if (error) throw error;
-  }
-
-  let carouselAdded = false;
-  if (showInCarousel) {
-    try {
-      carouselAdded = await syncEventSlide(id, {
-        title: row.title,
-        eventDate: row.event_date,
-        location: row.location,
-        description: row.description,
-        showInCarousel: true,
-      });
-    } catch (slideError) {
-      if (!isMissingCarouselTable(slideError)) throw slideError;
-    }
-  }
+  const { error } = await supabaseServer.from('events').insert({ id, ...row });
+  if (error) throw error;
 
   const broadcastNotification =
     body.broadcast_notification === undefined || parseBooleanFlag(body.broadcast_notification);
@@ -189,11 +108,11 @@ export async function createEvent(body = {}) {
 
   const reminder = await trySendReminder(id);
 
-  return { eventId: id, carouselAdded, announcementSent, reminderSent: reminder?.sent || 0 };
+  return { eventId: id, announcementSent, reminderSent: reminder?.sent || 0 };
 }
 
 /**
- * Perbarui data agenda kegiatan dan perbarui sinkronisasi slide carousel.
+ * Perbarui data agenda kegiatan.
  * @param {{ id: string, body: Object }} params - ID agenda dan isi perubahan
  * @returns {Promise<{ reminderSent: number }>}
  */
@@ -201,34 +120,13 @@ export async function updateEvent({ id, body = {} }) {
   const row = toEventRow(body);
   requireEventFields(row);
 
-  const showInCarousel = parseBooleanFlag(body.show_in_carousel);
-  const patch = { ...row, show_in_carousel: showInCarousel };
-
   const { data, error } = await supabaseServer
     .from('events')
-    .update(patch)
+    .update(row)
     .eq('id', id)
-    .select('id')
-    .then((result) =>
-      isMissingColumn(result.error, 'show_in_carousel')
-        ? supabaseServer.from('events').update(row).eq('id', id).select('id')
-        : result,
-    );
-
+    .select('id');
   if (error) throw error;
   if (!data?.length) throw createServiceError('Agenda tidak ditemukan', { statusCode: 404 });
-
-  try {
-    await syncEventSlide(id, {
-      title: row.title,
-      eventDate: row.event_date,
-      location: row.location,
-      description: row.description,
-      showInCarousel,
-    });
-  } catch (slideError) {
-    if (!isMissingCarouselTable(slideError)) throw slideError;
-  }
 
   /* Tanggal bisa berubah menjadi "besok", jadi pengingat dicek ulang.
      `sendEventReminderNow` menolak mengirim dua kali lewat `reminder_sent_at`. */

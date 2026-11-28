@@ -190,27 +190,6 @@ export function normalizeEvent(raw, index = 0) {
 }
 
 /**
- * Normalisasi slide banner carousel.
- */
-export function normalizeSlide(raw, index = 0) {
-  if (!raw || typeof raw !== 'object') return null;
-
-  const id = String(raw.id || `crs-${index}`);
-  const title = String(raw.title || 'Wahidiyah Book');
-  const description = String(raw.description || '');
-  const eventDate = String(raw.eventDate || raw.event_date || '');
-  const dateLabel = String(raw.dateLabel || raw.date_label || 'AGENDA');
-
-  return {
-    id,
-    title,
-    description,
-    eventDate,
-    dateLabel,
-  };
-}
-
-/**
  * Normalisasi riwayat transaksi & langganan Pro.
  */
 export function normalizeSubscription(raw, index = 0) {

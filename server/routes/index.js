@@ -6,7 +6,6 @@ import { transactionsRouter } from './transactions_routes.js';
 import { paymentsRouter } from './payments_routes.js';
 import { subscriptionsRouter } from './subscriptions_routes.js';
 import { eventsRouter } from './events_routes.js';
-import { carouselRouter } from './carousel_routes.js';
 import { adminRouter } from './admin_routes.js';
 import { notificationsRouter } from './notifications_routes.js';
 import { cronRouter } from './cron_routes.js';
@@ -20,7 +19,6 @@ const ROUTERS = [
   { path: '/api/payments', router: paymentsRouter },
   { path: '/api', router: subscriptionsRouter },
   { path: '/api', router: eventsRouter },
-  { path: '/api', router: carouselRouter },
   { path: '/api', router: notificationsRouter },
   { path: '/api', router: cronRouter },
   { path: '/api', router: adminRouter },

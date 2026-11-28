@@ -49,28 +49,6 @@ export const findPlan = (planId) =>
   SUBSCRIPTION_PLANS.find((plan) => plan.id === String(planId || '').trim()) ||
   SUBSCRIPTION_PLANS.find((plan) => plan.id === DEFAULT_PLAN_ID);
 
-export const CAROUSEL_TITLE_MAX = 200;
-export const CAROUSEL_DESCRIPTION_MAX = 500;
-
-export const CAROUSEL_IMAGE_WIDTH = 1600;
-export const CAROUSEL_IMAGE_QUALITY = 78;
-export const CAROUSEL_IMAGE_MAX_BYTES = 8 * 1024 * 1024;
-
-export const CAROUSEL_FIELDS = [
-  'id',
-  'title',
-  'description',
-  'image_url',
-  'event_id',
-  'event_date',
-  'sort_order',
-  'is_active',
-  'starts_at',
-  'ends_at',
-  'created_at',
-  'updated_at',
-].join(', ');
-
 export const NON_SPA_EXTENSIONS = new Set([
   '.js',
   '.mjs',

@@ -37,7 +37,11 @@ const nextConfig = {
   async redirects() {
     return [
       // Tautan pendek unduhan (dulu di vercel.json). APK kini same-origin.
-      { source: '/download', destination: '/unduh/wahidiyah-v0.1.9-hermes-32bit.apk', permanent: false },
+      {
+        source: '/download',
+        destination: '/unduh/wahidiyah-v0.1.9-hermes-32bit.apk',
+        permanent: false,
+      },
       {
         source: '/download/apk',
         destination: '/unduh/wahidiyah-v0.1.9-hermes-32bit.apk',

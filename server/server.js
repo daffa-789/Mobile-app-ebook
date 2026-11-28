@@ -163,9 +163,13 @@ if (process.env.NODE_ENV !== 'test') {
         },
       );
     } else {
-      logger.ok('BOOT', 'CSP DITEGAKKAN pada respons /api/* (halaman statis lewat next.config.mjs)', {
-        jalurMundur: 'set CSP_ENFORCE=0 di Vercel bila ada halaman yang melanggar',
-      });
+      logger.ok(
+        'BOOT',
+        'CSP DITEGAKKAN pada respons /api/* (halaman statis lewat next.config.mjs)',
+        {
+          jalurMundur: 'set CSP_ENFORCE=0 di Vercel bila ada halaman yang melanggar',
+        },
+      );
     }
 
     if (mailerOn) {

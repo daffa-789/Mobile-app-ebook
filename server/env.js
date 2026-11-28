@@ -92,10 +92,8 @@ const configureE2eEnvironment = () => {
   process.env.WHATSAPP_PROVIDER = 'demo';
   process.env.EXPOSE_DEV_OTP = '1';
   process.env.SERVE_STATIC = 'false';
-  process.env.VITE_MIDDLEWARE = '0';
   process.env.VERCEL = '';
   process.env.PORT = '0';
-  process.env.VITE_PORT = '0';
   process.env.CORS_ORIGINS = 'http://127.0.0.1';
 
   console.info(`[E2E] Menggunakan project Supabase test: ${projectRef}`);

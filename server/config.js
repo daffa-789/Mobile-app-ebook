@@ -8,11 +8,7 @@ const ROOT_DIR = path.resolve(here, '..');
 
 export const PORT = process.env.PORT || 5000;
 
-export const FRONTEND_PORT = Number(process.env.VITE_PORT || 3000);
-
-export const USE_VITE_MIDDLEWARE = process.env.VITE_MIDDLEWARE === '1';
-
-export const LISTEN_PORT = USE_VITE_MIDDLEWARE ? FRONTEND_PORT : Number(PORT);
+export const LISTEN_PORT = Number(PORT);
 
 export const ALLOWED_ORIGINS = (
   process.env.CORS_ORIGINS ||
@@ -116,7 +112,7 @@ export const TRUST_PROXY = (() => {
   /* Vercel selalu menaruh proxy di depan fungsi serverless. Tanpa ini `req.ip`
    * adalah IP edge yang sama untuk semua pengguna, sehingga rate limiter
    * (pembayaran & autentikasi) bisa mengunci seluruh aplikasi sekaligus. */
-  if (!raw) return process.env.VERCEL ? 1 : USE_VITE_MIDDLEWARE ? 1 : false;
+  if (!raw) return process.env.VERCEL ? 1 : false;
   if (raw === 'true') return true;
   if (raw === 'false') return false;
   const hops = Number(raw);

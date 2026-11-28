@@ -2,21 +2,17 @@ import './env.js';
 
 import express from 'express';
 import fs from 'fs';
-import http from 'http';
 import path from 'path';
-import { fileURLToPath } from 'url';
 
 import {
   SERVE_STATIC,
   STATIC_DIR,
   STATIC_INDEX_FILE,
   CSP_REPORT_ONLY,
-  FRONTEND_PORT,
   LISTEN_PORT,
   MIDTRANS_CLIENT_KEY,
   MIDTRANS_IS_PRODUCTION,
   MIDTRANS_SERVER_KEY,
-  USE_VITE_MIDDLEWARE,
 } from './config.js';
 import { clientKeyNotice, environmentMismatch, mismatchRemediation } from './lib/midtransKeys.js';
 import { errorHandler } from './middleware/errors.js';
@@ -44,11 +40,6 @@ process.on('uncaughtException', (error) => handleFatal('Uncaught exception', err
 const app = createApiApp();
 
 function mountStatic(app) {
-  if (USE_VITE_MIDDLEWARE) {
-    logger.info('STATIC', 'UI dilayani Vite (middleware) — penyajian dist/landing/ dilewati.');
-    return;
-  }
-
   if (!SERVE_STATIC) {
     logger.info(
       'STATIC',
@@ -58,7 +49,7 @@ function mountStatic(app) {
   }
 
   if (!fs.existsSync(STATIC_INDEX_FILE)) {
-    logger.info('STATIC', 'Mode API-only — UI dilayani Vite di http://localhost:3000.');
+    logger.info('STATIC', 'Mode API-only — UI dilayani Next.js di http://localhost:3000.');
     return;
   }
 
@@ -88,27 +79,6 @@ function mountStatic(app) {
 
 mountStatic(app);
 
-let devHttpServer = null;
-
-if (USE_VITE_MIDDLEWARE) {
-  const { createServer: createViteServer } = await import('vite');
-
-  devHttpServer = http.createServer(app);
-
-  const vite = await createViteServer({
-    configFile: fileURLToPath(new URL('../vite.config.landing.js', import.meta.url)),
-    server: { middlewareMode: true, hmr: { server: devHttpServer } },
-
-    appType: 'spa',
-  });
-
-  app.use(vite.middlewares);
-
-  logger.info('VITE', 'Vite dipasang sebagai middleware — UI & API berbagi satu port.', {
-    port: FRONTEND_PORT,
-  });
-}
-
 app.use(errorHandler);
 
 export { app };
@@ -117,17 +87,12 @@ if (process.env.NODE_ENV !== 'test') {
   const listenPort = LISTEN_PORT;
 
   const onReady = async () => {
-    banner(
-      USE_VITE_MIDDLEWARE ? 'Server Wahidiyah siap — satu alamat' : 'Server Backend Wahidiyah siap',
-      [
-        `URL            : http://localhost:${listenPort}`,
-        'Database       : Supabase Cloud (Skripsi_Project)',
-        `Node           : ${process.version} · ${process.platform}`,
-        USE_VITE_MIDDLEWARE
-          ? 'Mode           : pengembangan (UI Vite + API, satu port)'
-          : 'Mode           : mandiri (penyimpanan cloud)',
-      ],
-    );
+    banner('Server Backend Wahidiyah siap', [
+      `URL            : http://localhost:${listenPort}`,
+      'Database       : Supabase Cloud (Skripsi_Project)',
+      `Node           : ${process.version} · ${process.platform}`,
+      'Mode           : mandiri (penyimpanan cloud)',
+    ]);
     logger.info('BOOT', 'Menginisialisasi koneksi database…');
     await testConnection();
 
@@ -198,7 +163,7 @@ if (process.env.NODE_ENV !== 'test') {
         },
       );
     } else {
-      logger.ok('BOOT', 'CSP DITEGAKKAN pada respons /api/* (halaman statis lewat vercel.json)', {
+      logger.ok('BOOT', 'CSP DITEGAKKAN pada respons /api/* (halaman statis lewat next.config.mjs)', {
         jalurMundur: 'set CSP_ENFORCE=0 di Vercel bila ada halaman yang melanggar',
       });
     }
@@ -245,9 +210,5 @@ if (process.env.NODE_ENV !== 'test') {
     startMembershipSweeper();
   };
 
-  if (devHttpServer) {
-    devHttpServer.listen(listenPort, onReady);
-  } else {
-    app.listen(listenPort, onReady);
-  }
+  app.listen(listenPort, onReady);
 }

@@ -35,11 +35,29 @@ export function getTodayStr() {
   return dayjs().tz('Asia/Jakarta').format('YYYY-MM-DD');
 }
 
-export function formatWIB(isoString, format = 'DD MMMM YYYY, HH:mm [WIB]') {
+export function formatWIB(isoString, options = 'DD MMMM YYYY, HH:mm [WIB]') {
   if (!isoString) return '-';
+
+  /* Dua API pemanggil harus dilayani sekaligus: string format dayjs langsung
+   * (pemanggil lama), atau objek opsi { withTime, withSeconds } (admin dashboard).
+   * Objek tidak boleh diteruskan ke dayjs .format() — dia crash dengan
+   * "replace is not a function" karena mencoba .replace pada objek. */
+  let pattern = 'DD MMMM YYYY, HH:mm [WIB]';
+  if (options && typeof options === 'object') {
+    const { withTime = true, withSeconds = false } = options;
+    pattern =
+      withTime && withSeconds
+        ? 'DD MMMM YYYY, HH:mm:ss [WIB]'
+        : withTime
+          ? 'DD MMMM YYYY, HH:mm [WIB]'
+          : 'DD MMMM YYYY';
+  } else if (typeof options === 'string' && options) {
+    pattern = options;
+  }
+
   const parsed = dayjs(isoString);
   if (!parsed.isValid()) return '-';
-  return parsed.tz('Asia/Jakarta').format(format);
+  return parsed.tz('Asia/Jakarta').format(pattern);
 }
 
 export function dateLabel(ymd) {

@@ -1,4 +1,5 @@
 import { HashCleaner } from '@/components/HashCleaner';
+import Script from 'next/script';
 import './globals.css';
 
 export const metadata = {
@@ -34,6 +35,12 @@ export default function RootLayout({ children }) {
   return (
     <html lang="id" className="scroll-smooth">
       <body className="bg-cream-50 text-ink-800 antialiased min-h-screen selection:bg-gold-300 selection:text-brand-900">
+        {/* Wajib: browser yang pernah membuka situs era Vite masih menyimpan
+            Service Worker + CacheStorage lama yang mengintersepsi semua request.
+            Script ini (dulu dimuat index.html Vite) mencabut registrasi SW dan
+            membersihkan cache sebelum hydration — tanpa itu pengunjung lama
+            mendapat halaman rusak di /admin. */}
+        <Script src="/sw-cleanup.js" strategy="beforeInteractive" />
         <HashCleaner />
         {children}
       </body>

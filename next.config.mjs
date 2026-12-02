@@ -1,4 +1,11 @@
+import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+
+/* @next/env dikirim sebagai CJS; impor lewat createRequire karena next.config.mjs
+ * adalah ESM. Muat .env/.env.local sebelum nextConfig dievaluasi agar blok `env`
+ * di bawah pasti membaca VITE_SUPABASE_* di semua konteks (build lokal, Vercel). */
+const { loadEnvConfig } = createRequire(import.meta.url)('@next/env');
+loadEnvConfig(process.cwd());
 
 /**
  * Satu aplikasi Next.js untuk landing (/) + admin (/admin), Express tetap
@@ -28,6 +35,17 @@ const CSP =
   "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co; worker-src 'self' blob:; manifest-src 'self'";
 
 const nextConfig = {
+  /* Next hanya meng-inline env berprefiks NEXT_PUBLIC_* ke bundel klien, sementara
+   * shared/supabaseConfig.js membaca VITE_SUPABASE_* (warisan era Vite). Tanpa
+   * blok ini, klien admin (landing & /admin) kehilangan kunci anonim Supabase →
+   * supabase = null → unggah naskah lewat upload-intent + uploadToSignedUrl
+   * gagal ("Supabase Storage belum terkonfigurasi"). Nilai dibaca saat build:
+   * dari .env lokal maupun env proyek Vercel (keduanya memakai nama VITE_*). */
+  env: {
+    VITE_SUPABASE_URL: process.env.VITE_SUPABASE_URL,
+    VITE_SUPABASE_ANON_KEY: process.env.VITE_SUPABASE_ANON_KEY,
+  },
+
   async rewrites() {
     const rules = [];
     if (isDev) {

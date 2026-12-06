@@ -43,6 +43,15 @@ const isMissingTableError = (err) => {
   return code === 'PGRST205' || code === '42P01' || msg.includes('does not exist') || msg.includes('could not find the table');
 };
 
+/* DB yang belum punya tabel indeks bukan galat aplikasi: kembalikan false
+ * supaya pemanggil memakai fallback cache memori. */
+async function checkDbResult(query) {
+  const { error } = await query;
+  if (!error) return true;
+  if (isMissingTableError(error)) return false;
+  throw error;
+}
+
 function assertViewerCanRead(book, viewer) {
   const user = viewer?.user;
   if (book.is_locked && !hasActivePro(viewer?.authUser || user) && user?.role !== 'admin') {
@@ -74,11 +83,8 @@ export const isPlainTextBook = (bookOrExt) => {
 };
 
 async function persistIndexToDb(bookId, pages, indexRows) {
-  const delIdx = await supabaseServer.from('book_index').delete().eq('book_id', bookId);
-  if (delIdx.error) return isMissingTableError(delIdx.error) ? false : (() => { throw delIdx.error; })();
-
-  const delPg = await supabaseServer.from('book_pages').delete().eq('book_id', bookId);
-  if (delPg.error) return isMissingTableError(delPg.error) ? false : (() => { throw delPg.error; })();
+  if (!(await checkDbResult(supabaseServer.from('book_index').delete().eq('book_id', bookId)))) return false;
+  if (!(await checkDbResult(supabaseServer.from('book_pages').delete().eq('book_id', bookId)))) return false;
 
   for (let i = 0; i < pages.length; i += 50) {
     const batch = pages.slice(i, i + 50).map((p) => ({
@@ -87,8 +93,7 @@ async function persistIndexToDb(bookId, pages, indexRows) {
       content_text: p.text,
       word_count: p.wordCount,
     }));
-    const { error } = await supabaseServer.from('book_pages').insert(batch);
-    if (error) return isMissingTableError(error) ? false : (() => { throw error; })();
+    if (!(await checkDbResult(supabaseServer.from('book_pages').insert(batch)))) return false;
   }
 
   for (let i = 0; i < indexRows.length; i += 400) {
@@ -99,8 +104,7 @@ async function persistIndexToDb(bookId, pages, indexRows) {
       frequency: r.frequency,
       positions: r.positions,
     }));
-    const { error } = await supabaseServer.from('book_index').insert(batch);
-    if (error) return isMissingTableError(error) ? false : (() => { throw error; })();
+    if (!(await checkDbResult(supabaseServer.from('book_index').insert(batch)))) return false;
   }
   return true;
 }

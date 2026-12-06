@@ -75,15 +75,11 @@ test('versionCode naik di atas build JSC v0.1.2 yang cacat (4)', () => {
 
 test('unduh terjadi langsung dari domain sendiri (same-origin), bukan ke GitHub', () => {
   const apkPath = '/unduh/wahidiyah-v0.1.9-hermes-32bit.apk';
-  const sameOriginBase = 'https://mobile-app-ebook.vercel.app';
   const jscArtifact = 'xA4OBPWr4r68oBF-zo0p9olad0QSUX0bR4vsbf7pX-s.apk';
+  const nextConfig = fs.readFileSync(path.join(root, 'next.config.mjs'), 'utf8');
   const sources = {
-    'landing-page': fs.readFileSync(
-      path.join(root, 'landing-page', 'src', 'config', 'constants.js'),
-      'utf8',
-    ),
+    'next.config.mjs': nextConfig,
     server: fs.readFileSync(path.join(root, 'server', 'routes', 'health_routes.js'), 'utf8'),
-    vercel: fs.readFileSync(path.join(root, 'vercel.json'), 'utf8'),
   };
 
   assert.ok(
@@ -108,20 +104,16 @@ test('unduh terjadi langsung dari domain sendiri (same-origin), bukan ke GitHub'
     );
   }
 
-  const vercelConfig = JSON.parse(sources.vercel);
-  for (const redirect of vercelConfig.redirects) {
-    assert.equal(
-      redirect.destination,
-      `${sameOriginBase}${apkPath}`,
-      `${redirect.source} harus tetap di domain sendiri`,
-    );
+  const redirects = [
+    ...nextConfig.matchAll(/source: '\/(?:download|download\/apk)',\s*destination: '([^']+)'/g),
+  ].map((m) => m[1]);
+  assert.equal(redirects.length, 2, 'dua tautan pendek unduh tetap tersedia');
+  for (const destination of redirects) {
+    assert.equal(destination, apkPath, `${destination} harus same-origin`);
   }
-
-  const apkHeaders = vercelConfig.headers.find((h) => h.source === '/unduh/(.*)');
-  assert.ok(apkHeaders, 'vercel.json wajib memaksa header unduhan untuk /unduh/*');
-  const headerMap = Object.fromEntries(apkHeaders.headers.map((h) => [h.key, h.value]));
-  assert.match(headerMap['Content-Disposition'], /^attachment;/);
-  assert.equal(headerMap['Content-Type'], 'application/vnd.android.package-archive');
+  assert.match(nextConfig, /source: '\/unduh\/:path\*'/, 'header unduhan ada di next.config.mjs');
+  assert.match(nextConfig, /Content-Disposition/);
+  assert.match(nextConfig, /application\/vnd\.android\.package-archive/);
 });
 
 test('rilis 0.1.9 mempertahankan Hermes V1, minSdk 24, dan plugin fitur', () => {

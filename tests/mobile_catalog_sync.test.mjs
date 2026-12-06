@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import {
   normalizeBook,
   normalizeEvent,
-  normalizeSlide,
   normalizeSubscription,
   formatRupiah,
   formatPurchaseDate,

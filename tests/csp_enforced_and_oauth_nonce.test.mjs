@@ -117,48 +117,24 @@ test('CSP ditegakkan di produksi, report-only di dev, override tetap ada', () =>
   assert.equal(reportOnlyFor({ NODE_ENV: 'development', CSP_ENFORCE: '1' }), false);
 });
 
-test('vercel.json: CSP enforced untuk SEMUA rute UI, /api/* dikecualikan', () => {
+test('CSP halaman Next.js enforced untuk semua rute, dengan inline flight yang disengaja', () => {
+  const nextConfig = read('next.config.mjs');
+  assert.match(nextConfig, /source: '\/:path\*'/, 'CSP berlaku untuk semua halaman');
+  assert.match(nextConfig, /Content-Security-Policy/);
+  assert.match(nextConfig, /X-Content-Type-Options/);
+
+  /* App Router menyuntik flight script inline; tanpa 'unsafe-inline' halaman
+   * /admin mati. Ini berbeda dari policy API yang tetap ketat di /api/*. */
+  assert.match(nextConfig, /script-src 'self' 'unsafe-inline'/, 'inline flight diizinkan');
+  assert.match(nextConfig, /object-src 'none'/);
+  assert.match(nextConfig, /frame-ancestors 'none'/);
+  assert.match(nextConfig, /base-uri 'self'/);
+  assert.ok(!nextConfig.includes('Content-Security-Policy-Report-Only'));
+
   const vercel = json('vercel.json');
-  const cspRules = vercel.headers.filter((rule) =>
-    rule.headers.some((header) => header.key === 'Content-Security-Policy'),
-  );
-  assert.equal(cspRules.length, 1, 'tepat satu aturan CSP, bukan cuma / dan /index.html');
-
-  const rule = cspRules[0];
-  assert.equal(rule.source, '/((?!api/).*)');
-  assert.equal(
-    rule.headers.find((header) => header.key === 'Content-Security-Policy').value,
-    policyFromConfig,
-    'policy statis identik dengan direktif Helmet',
-  );
-  assert.ok(
-    !rule.headers.some((header) => header.key === 'Content-Security-Policy-Report-Only'),
-    'header harus enforced, bukan report-only',
-  );
-  assert.ok(rule.headers.some((header) => header.key === 'X-Content-Type-Options'));
-
-  /* Bukti fungsional bahwa negative lookahead menutup rute SPA tapi tidak
-   * menyentuh callback OAuth (yang punya CSP hash sendiri). */
-  const matcher = new RegExp('^/((?!api/).*)$');
-  for (const uiPath of ['/', '/index.html', '/login', '/auth/success', '/assets/app.js']) {
-    assert.equal(matcher.test(uiPath), true, `${uiPath} harus terlindungi CSP`);
-  }
-  for (const apiPath of ['/api/health', '/api/auth/google/callback']) {
-    assert.equal(matcher.test(apiPath), false, `${apiPath} tidak boleh ditimpa CSP-nya`);
-  }
-});
-
-test('vercel.admin.json memakai policy enforced yang sama', () => {
-  const vercel = json('vercel.admin.json');
-  const rule = vercel.headers.find((item) =>
-    item.headers.some((header) => header.key === 'Content-Security-Policy'),
-  );
-  assert.ok(rule, 'dashboard admin tidak boleh tanpa CSP');
-  assert.equal(rule.source, '/((?!api/).*)');
-  assert.equal(
-    rule.headers.find((header) => header.key === 'Content-Security-Policy').value,
-    policyFromConfig,
-  );
+  assert.equal(vercel.headers, undefined, 'header tidak lagi diduplikasi di vercel.json');
+  assert.equal(vercel.framework, 'nextjs');
+  assert.deepEqual(vercel.regions, ['sin1']);
 });
 
 test('halaman handoff Google tetap menimpa CSP global dengan hash sendiri', () => {
@@ -172,15 +148,11 @@ test('halaman handoff Google tetap menimpa CSP global dengan hash sendiri', () =
   assert.match(policyFromConfig, /img-src 'self' data: blob: https:\/\/\*\.supabase\.co/);
 });
 
-test('admin tidak punya skrip inline yang akan diblokir CSP enforced', () => {
-  const html = read('admin-dashboard-web/index.html');
-  const inline = html.match(/<script(?![^>]*\bsrc=)[^>]*>/gi) || [];
-  assert.deepEqual(inline, [], "skrip inline diblokir oleh script-src 'self'");
-  assert.match(html, /<script src="\/sw-cleanup\.js"><\/script>/);
-
+test('kill-switch service worker lama tetap tersedia', () => {
   const cleaner = read('public/sw-cleanup.js');
   assert.match(cleaner, /getRegistrations/);
   assert.match(cleaner, /caches\s*\.keys\(\)/);
+  assert.match(read('next.config.mjs'), /source: '\/sw\.js'/), 'SW tidak boleh ter-cache';
 });
 
 test('rilis 0.1.9 tetap memakai Hermes & runtime appVersion', () => {

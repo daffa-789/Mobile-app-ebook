@@ -117,9 +117,9 @@ test('komentar versi sudah mengikuti 0.1.9', () => {
     /TIDAK bisa dikirim lewat EAS Update/,
     'batas OTA native wajib didokumentasikan',
   );
-  const landing = read('landing-page/src/config/constants.js');
-  assert.ok(!landing.includes('Rilis v0.1.5 memakai Hermes'), 'komentar landing diperbarui');
-  assert.match(landing, /v0\.1\.9/);
+  const constants = read('mobile-app/src/config/constants.js');
+  assert.ok(!constants.includes('Rilis v0.1.5 memakai Hermes'), 'komentar versi lama dibuang');
+  assert.match(constants, /APP_VERSION = '0\.1\.9'/);
 });
 
 test('rilis 0.1.9: modul native terlarang tetap tidak dipakai', () => {

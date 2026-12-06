@@ -8,8 +8,8 @@ const read = (rel) => fs.readFileSync(path.join(rootDir, rel), 'utf8');
 
 test('Audit fixes: admin AppContext, mobile AuthScreen styles, and Profile server sync', async (t) => {
   await t.test('Admin AppContext provides updateUserRole and drops legacy PWA slices', () => {
-    const appSrc = read('admin-dashboard-web/src/App.jsx');
-    const ctxSrc = read('admin-dashboard-web/src/context/AppContext.jsx');
+    const appSrc = read('src/admin/App.jsx');
+    const ctxSrc = read('src/admin/context/AppContext.jsx');
 
     assert.ok(appSrc.includes('updateUserRole('), 'Admin App.jsx calls updateUserRole');
     assert.ok(

@@ -5,7 +5,6 @@
  * murni presentasional — tidak mengimpor `expo-updates` dan tidak tahu cara
  * memeriksa pembaruan; semua status/aksi datang dari `useOtaUpdate`.
  */
-import React from 'react';
 import {
   ActivityIndicator,
   Alert,

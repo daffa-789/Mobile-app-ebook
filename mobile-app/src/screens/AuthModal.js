@@ -1,4 +1,3 @@
-import React from 'react';
 import { View, StyleSheet, Modal, TouchableOpacity } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { AuthScreen } from './AuthScreen';

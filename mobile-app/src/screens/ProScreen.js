@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import {
   View,
   Text,
@@ -19,7 +19,7 @@ import {
   getQrImageUrl,
 } from '../api/payments.js';
 import { generateQrPng } from '../lib/qr.js';
-import { formatRupiah, formatPurchaseDate } from '../lib/catalog.js';
+import { formatRupiah } from '../lib/catalog.js';
 import { getProDurationSummary } from '../lib/proMembership.js';
 import { copyTextWithToast } from '../lib/clipboard.js';
 

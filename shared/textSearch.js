@@ -150,29 +150,34 @@ export function tokenizePageText(text) {
   return Array.from(map.values());
 }
 
-/**
- * Mencari seluruh kemunculan kata atau kalimat pada satu teks halaman.
- */
-export function findTextOccurrences(text, query, maxMatches = MAX_MATCHES_PER_PAGE) {
-  if (!text || typeof text !== 'string') return [];
-  const regex = buildSearchRegex(query);
-  if (!regex) return [];
-
-  const occurrences = [];
+/* Satu-satunya iterator kecocokan: regex global bisa saja menghasilkan
+ * kecocokan kosong, jadi lastIndex harus dimajukan manual agar tidak loop. */
+function* safeMatches(text, regex, maxMatches = Infinity) {
+  let count = 0;
   let match;
   while ((match = regex.exec(text)) !== null) {
     if (match[0].length === 0) {
       regex.lastIndex += 1;
       continue;
     }
-    occurrences.push({
-      start: match.index,
-      end: match.index + match[0].length,
-      matchedText: match[0],
-    });
-    if (occurrences.length >= maxMatches) break;
+    yield match;
+    count += 1;
+    if (count >= maxMatches) break;
   }
-  return occurrences;
+}
+
+/**
+ * Mencari seluruh kemunculan kata atau kalimat pada satu teks halaman.
+ */
+export function findTextOccurrences(text, query, maxMatches = MAX_MATCHES_PER_PAGE) {
+  const regex = text && typeof text === 'string' ? buildSearchRegex(query) : null;
+  if (!regex) return [];
+
+  return [...safeMatches(text, regex, maxMatches)].map((match) => ({
+    start: match.index,
+    end: match.index + match[0].length,
+    matchedText: match[0],
+  }));
 }
 
 /**
@@ -188,13 +193,8 @@ export function splitTextForHighlight(text, query) {
 
   const segments = [];
   let lastIndex = 0;
-  let match;
 
-  while ((match = regex.exec(source)) !== null) {
-    if (match[0].length === 0) {
-      regex.lastIndex += 1;
-      continue;
-    }
+  for (const match of safeMatches(source, regex)) {
     if (match.index > lastIndex) {
       segments.push({ text: source.slice(lastIndex, match.index), isMatch: false });
     }

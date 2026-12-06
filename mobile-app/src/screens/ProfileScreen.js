@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert, Modal } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { HelpInfoSection } from '../components/HelpInfoSection';

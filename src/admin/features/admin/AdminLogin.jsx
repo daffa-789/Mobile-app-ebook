@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useApp } from '@context/AppContext';
 import { apiJsonSend } from '@lib/api';
 import { toast } from 'sonner';

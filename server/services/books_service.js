@@ -20,6 +20,8 @@ import { PDF_PAGE_PROBE_MAX_BYTES, countPdfPages } from '../lib/pdfPages.js';
 import { BOOK_FIELDS, CONTENT_EXTENSIONS } from '../lib/constants.js';
 import { bookInputSchema, parseBooleanFlag } from '../lib/validate.js';
 import { sanitizeHtml } from '../lib/sanitizeHtml.js';
+import { buildBookIndex, clearMemoryIndexCache, isPlainTextBook } from './indexing_service.js';
+import { logger } from '../logger.js';
 import {
   CONTENT_BUCKET,
   CONTENT_MAX_BYTES,
@@ -219,6 +221,7 @@ export async function createBookWithContent({
   isLocked,
   contentPath,
   contentName,
+  indexText,
   thumbnailBuffer,
 }) {
   if (!title || !thumbnailBuffer || !contentPath) {
@@ -246,6 +249,18 @@ export async function createBookWithContent({
     ...storedFields,
   });
   if (error) throw error;
+
+  const hasRawText = typeof indexText === 'string' && indexText.trim().length > 0;
+  if (hasRawText || isPlainTextBook(storedFields.content_extension)) {
+    try {
+      await buildBookIndex(id, hasRawText ? { rawText: indexText } : {});
+    } catch (indexErr) {
+      logger.warn('INDEX', 'Pengindeksan awal buku gagal setelah unggah', {
+        bookId: id,
+        pesan: String(indexErr?.message || indexErr).slice(0, 160),
+      });
+    }
+  }
 
   return id;
 }
@@ -324,6 +339,7 @@ export async function updateBook({
   isLocked,
   contentPath,
   contentName,
+  indexText,
   thumbnailBuffer,
 }) {
   if (!title || !String(title).trim()) {
@@ -373,6 +389,19 @@ export async function updateBook({
   if (previousContentUrl && previousContentUrl !== updatePayload.content_url) {
     await removeContent(previousContentUrl);
   }
+
+  const hasRawText = typeof indexText === 'string' && indexText.trim().length > 0;
+  if (hasRawText || (contentPath && isPlainTextBook(updatePayload.content_extension))) {
+    clearMemoryIndexCache(id);
+    try {
+      await buildBookIndex(id, hasRawText ? { rawText: indexText } : {});
+    } catch (indexErr) {
+      logger.warn('INDEX', 'Pembaruan indeks buku gagal setelah sunting', {
+        bookId: id,
+        pesan: String(indexErr?.message || indexErr).slice(0, 160),
+      });
+    }
+  }
 }
 
 export async function deleteBook(id) {
@@ -382,5 +411,6 @@ export async function deleteBook(id) {
   if (error) throw error;
   if (!data?.length) throw createServiceError('Buku tidak ditemukan', { statusCode: 404 });
 
+  clearMemoryIndexCache(id);
   await removeContent(current?.content_url);
 }

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -24,26 +24,43 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useBooks } from '../context/BookContext';
 import { apiRequest } from '../api/client.js';
 import { htmlToPlainText, paginateText, buildReaderFallback } from '../lib/catalog.js';
+import { HighlightedText } from '../components/HighlightedText';
+import { BookSearchPanel } from '../components/BookSearchPanel';
 
-export const ReaderScreen = ({ book, onBack }) => {
+export const ReaderScreen = ({
+  book,
+  onBack,
+  initialSearchQuery = '',
+  initialPage = 1,
+}) => {
   /* Dipanggil sebelum cabang `if (isPdf)`, sehingga buku DOCX/TXT yang kelak
    * ditambahkan otomatis terlindungi tanpa perubahan kode. Kunci unik mencegah
    * bentrok bila di kemudian hari ada guard lain di aplikasi. */
   usePreventScreenCapture('wahidiyah-reader');
 
   const { isDownloaded, downloadBook, deleteDownloadedBook } = useBooks();
+  const pdfRef = useRef(null);
 
   const [pdfUrl, setPdfUrl] = useState(null);
   const [pdfStatus, setPdfStatus] = useState('idle');
   const [pdfError, setPdfError] = useState('');
   const [pdfReloadToken, setPdfReloadToken] = useState(0);
+  const [pdfTargetPage, setPdfTargetPage] = useState(Math.max(1, Number(initialPage) || 1));
+  const [pdfCurrentPage, setPdfCurrentPage] = useState(Math.max(1, Number(initialPage) || 1));
+  const [pdfTotalPages, setPdfTotalPages] = useState(0);
 
   const [fontSize, setFontSize] = useState(16);
-  const [currentPage, setCurrentPage] = useState(1);
+  const [currentPage, setCurrentPage] = useState(Math.max(1, Number(initialPage) || 1));
   const [pages, setPages] = useState([]);
   const [isLoadingContent, setIsLoadingContent] = useState(true);
   const [contentError, setContentError] = useState(null);
   const [fullContentText, setFullContentText] = useState('');
+
+  const [searchVisible, setSearchVisible] = useState(false);
+  const [searchInitialTab, setSearchInitialTab] = useState('search');
+  const [activeSearchQuery, setActiveSearchQuery] = useState(initialSearchQuery || '');
+  const [pageHighlightModal, setPageHighlightModal] = useState(null);
+  const [pageHighlightLoading, setPageHighlightLoading] = useState(false);
 
   const isPdf =
     String(book?.file_type || '').toLowerCase() === 'pdf' ||
@@ -151,7 +168,46 @@ export const ReaderScreen = ({ book, onBack }) => {
   }, [book, isPdf]);
 
   const totalPages = pages.length > 0 ? pages.length : 1;
-  const currentContent = pages[currentPage - 1] || fullContentText || 'Naskah belum tersedia.';
+  const safeCurrentPage = Math.min(Math.max(1, currentPage), totalPages);
+  const currentContent = pages[safeCurrentPage - 1] || fullContentText || 'Naskah belum tersedia.';
+
+  const openSearchPanel = (tab = 'search') => {
+    setSearchInitialTab(tab);
+    setSearchVisible(true);
+  };
+
+  const handleJumpToPage = (pageNum, queryText) => {
+    const target = Math.max(1, Number(pageNum) || 1);
+    if (typeof queryText === 'string') {
+      setActiveSearchQuery(queryText);
+    }
+    if (isPdf) {
+      setPdfTargetPage(target);
+      setPdfCurrentPage(target);
+      pdfRef.current?.setPage(target);
+    } else {
+      setCurrentPage(Math.min(target, totalPages));
+    }
+  };
+
+  const openCurrentPdfPageHighlight = async () => {
+    if (!book?.id) return;
+    if (pageHighlightModal?.pageNumber === pdfCurrentPage) {
+      setPageHighlightModal(null);
+      return;
+    }
+    setPageHighlightLoading(true);
+    try {
+      const res = await apiRequest(
+        `/api/books/${encodeURIComponent(book.id)}/pages/${pdfCurrentPage}`,
+      );
+      setPageHighlightModal({ pageNumber: res.pageNumber, text: res.text });
+    } catch (_) {
+      setPageHighlightModal(null);
+    } finally {
+      setPageHighlightLoading(false);
+    }
+  };
 
   const increaseFont = () => setFontSize((f) => Math.min(f + 2, 26));
   const decreaseFont = () => setFontSize((f) => Math.max(f - 2, 12));
@@ -205,7 +261,83 @@ export const ReaderScreen = ({ book, onBack }) => {
             <Feather name="arrow-left" size={18} color="#1D1B17" />
             <Text style={styles.backButtonText}>Kembali</Text>
           </TouchableOpacity>
+
+          <View style={styles.pdfRightBar}>
+            {pdfTotalPages > 0 && (
+              <Text style={styles.pdfPageIndicator}>
+                Hal {pdfCurrentPage}/{pdfTotalPages}
+              </Text>
+            )}
+            <TouchableOpacity
+              onPress={() => openSearchPanel('search')}
+              style={styles.pdfActionBtn}
+              activeOpacity={0.7}
+            >
+              <Feather name="search" size={15} color="#14523A" />
+              <Text style={styles.pdfActionBtnText}>Cari</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={() => openSearchPanel('index')}
+              style={styles.pdfActionBtn}
+              activeOpacity={0.7}
+            >
+              <Feather name="list" size={15} color="#14523A" />
+              <Text style={styles.pdfActionBtnText}>Indeks</Text>
+            </TouchableOpacity>
+          </View>
         </View>
+
+        {activeSearchQuery ? (
+          <View style={styles.activeSearchStrip}>
+            <Text style={styles.activeSearchText} numberOfLines={1}>
+              Sorotan: “{activeSearchQuery}”
+            </Text>
+            <View style={styles.activeSearchActions}>
+              <TouchableOpacity
+                onPress={openCurrentPdfPageHighlight}
+                style={styles.stripActionBtn}
+                activeOpacity={0.8}
+              >
+                <Text style={styles.stripActionBtnText}>
+                  {pageHighlightLoading
+                    ? 'Memuat...'
+                    : pageHighlightModal?.pageNumber === pdfCurrentPage
+                      ? 'Tutup Teks'
+                      : `Sorotan Hal ${pdfCurrentPage}`}
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => {
+                  setActiveSearchQuery('');
+                  setPageHighlightModal(null);
+                }}
+                style={styles.stripClearBtn}
+              >
+                <Feather name="x" size={14} color="#854D0E" />
+              </TouchableOpacity>
+            </View>
+          </View>
+        ) : null}
+
+        {pageHighlightModal ? (
+          <View style={styles.pdfHighlightBox}>
+            <View style={styles.pdfHighlightHeader}>
+              <Text style={styles.pdfHighlightTitle}>
+                Teks Terindeks Halaman {pageHighlightModal.pageNumber}
+              </Text>
+              <TouchableOpacity onPress={() => setPageHighlightModal(null)}>
+                <Feather name="x" size={16} color="#1D1B17" />
+              </TouchableOpacity>
+            </View>
+            <ScrollView style={styles.pdfHighlightScroll}>
+              <HighlightedText
+                text={pageHighlightModal.text || 'Teks halaman ini kosong.'}
+                query={activeSearchQuery}
+                style={styles.pdfHighlightBody}
+              />
+            </ScrollView>
+          </View>
+        ) : null}
 
         {pdfStatus === 'loading' ? (
           <View style={styles.pdfCenter}>
@@ -226,7 +358,9 @@ export const ReaderScreen = ({ book, onBack }) => {
           </View>
         ) : pdfUrl ? (
           <Pdf
+            ref={pdfRef}
             source={{ uri: pdfUrl }}
+            page={pdfTargetPage}
             trustAllCerts={false}
             style={styles.pdfCanvas}
             horizontal={false}
@@ -238,6 +372,17 @@ export const ReaderScreen = ({ book, onBack }) => {
             maxScale={5}
             enableDoubleTapZoom
             enableAntialiasing
+            onLoadComplete={(total) => {
+              const count = Number(total) || 0;
+              if (count > 0) setPdfTotalPages(count);
+              if (pdfTargetPage > 1) {
+                setTimeout(() => pdfRef.current?.setPage(pdfTargetPage), 60);
+              }
+            }}
+            onPageChanged={(page, total) => {
+              if (page) setPdfCurrentPage(page);
+              if (total) setPdfTotalPages(total);
+            }}
             onError={handlePdfError}
             renderActivityIndicator={() => (
               <View style={styles.pdfCenter}>
@@ -247,6 +392,18 @@ export const ReaderScreen = ({ book, onBack }) => {
             )}
           />
         ) : null}
+
+        <BookSearchPanel
+          visible={searchVisible}
+          initialTab={searchInitialTab}
+          bookId={book.id}
+          isPdf
+          query={activeSearchQuery}
+          onChangeQuery={setActiveSearchQuery}
+          onApplyQuery={(q) => setActiveSearchQuery(q)}
+          onJumpToPage={handleJumpToPage}
+          onClose={() => setSearchVisible(false)}
+        />
       </SafeAreaView>
     );
   }
@@ -271,6 +428,15 @@ export const ReaderScreen = ({ book, onBack }) => {
 
         <View style={styles.rightActions}>
           <TouchableOpacity
+            onPress={() => openSearchPanel('search')}
+            style={styles.searchIconBtn}
+            activeOpacity={0.7}
+            accessibilityLabel="Cari kata di dalam buku"
+          >
+            <Feather name="search" size={16} color="#14523A" />
+          </TouchableOpacity>
+
+          <TouchableOpacity
             onPress={handleToggleDownload}
             style={[styles.downloadBtn, downloaded && styles.downloadBtnActive]}
             activeOpacity={0.7}
@@ -293,6 +459,28 @@ export const ReaderScreen = ({ book, onBack }) => {
         </View>
       </View>
 
+      {activeSearchQuery ? (
+        <View style={styles.activeSearchStrip}>
+          <Text style={styles.activeSearchText} numberOfLines={1}>
+            Sorotan kuning: “{activeSearchQuery}”
+          </Text>
+          <View style={styles.activeSearchActions}>
+            <TouchableOpacity
+              onPress={() => openSearchPanel('search')}
+              style={styles.stripActionBtn}
+            >
+              <Text style={styles.stripActionBtnText}>Daftar Hasil</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={() => setActiveSearchQuery('')}
+              style={styles.stripClearBtn}
+            >
+              <Feather name="x" size={14} color="#854D0E" />
+            </TouchableOpacity>
+          </View>
+        </View>
+      ) : null}
+
       {/* Reader Body Content */}
       <ScrollView
         style={styles.contentScroll}
@@ -311,7 +499,7 @@ export const ReaderScreen = ({ book, onBack }) => {
           ) : null}
 
           <View style={styles.pageHeaderRow}>
-            <Text style={styles.chapterHeader}>Bagian {currentPage}</Text>
+            <Text style={styles.chapterHeader}>Bagian {safeCurrentPage}</Text>
             {downloaded && (
               <View style={styles.offlineBadge}>
                 <Feather name="check" size={11} color="#14523A" />
@@ -326,9 +514,11 @@ export const ReaderScreen = ({ book, onBack }) => {
               <Text style={styles.loadingText}>Menyiapkan lembaran naskah...</Text>
             </View>
           ) : (
-            <Text style={[styles.bodyText, { fontSize, lineHeight: fontSize * 1.85 }]}>
-              {currentContent}
-            </Text>
+            <HighlightedText
+              text={currentContent}
+              query={activeSearchQuery}
+              style={[styles.bodyText, { fontSize, lineHeight: fontSize * 1.85 }]}
+            />
           )}
 
           <View style={styles.watermark}>
@@ -352,27 +542,43 @@ export const ReaderScreen = ({ book, onBack }) => {
         </TouchableOpacity>
 
         <Text style={styles.pageIndicator}>
-          Hal {currentPage} / {totalPages}
+          Hal {safeCurrentPage} / {totalPages}
         </Text>
 
         <TouchableOpacity
-          style={[styles.pageBtn, currentPage >= totalPages && styles.pageBtnDisabled]}
-          disabled={currentPage >= totalPages}
+          style={[styles.pageBtn, safeCurrentPage >= totalPages && styles.pageBtnDisabled]}
+          disabled={safeCurrentPage >= totalPages}
           onPress={() => setCurrentPage((p) => Math.min(p + 1, totalPages))}
           activeOpacity={0.7}
         >
           <Text
-            style={[styles.pageBtnText, currentPage >= totalPages && styles.pageBtnTextDisabled]}
+            style={[
+              styles.pageBtnText,
+              safeCurrentPage >= totalPages && styles.pageBtnTextDisabled,
+            ]}
           >
             Berikutnya
           </Text>
           <Feather
             name="chevron-right"
             size={16}
-            color={currentPage >= totalPages ? '#A8A199' : '#1D1B17'}
+            color={safeCurrentPage >= totalPages ? '#A8A199' : '#1D1B17'}
           />
         </TouchableOpacity>
       </View>
+
+      <BookSearchPanel
+        visible={searchVisible}
+        initialTab={searchInitialTab}
+        bookId={book.id}
+        isPdf={false}
+        localPages={pages}
+        query={activeSearchQuery}
+        onChangeQuery={setActiveSearchQuery}
+        onApplyQuery={(q) => setActiveSearchQuery(q)}
+        onJumpToPage={handleJumpToPage}
+        onClose={() => setSearchVisible(false)}
+      />
     </SafeAreaView>
   );
 };
@@ -385,6 +591,7 @@ const styles = StyleSheet.create({
   pdfTopBar: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
     paddingHorizontal: 16,
     /* Ruang ekstra di atas supaya tombol Kembali tidak menempel pada status
      * bar / poni HP; bilah bawah tetap 12 agar jarak ke kanvas tidak berubah. */
@@ -393,6 +600,102 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: '#E4D9C6',
     backgroundColor: '#FFFDF9',
+  },
+  pdfRightBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  pdfPageIndicator: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#5A544C',
+    backgroundColor: '#F5EFE6',
+    paddingHorizontal: 8,
+    paddingVertical: 5,
+    borderRadius: 8,
+  },
+  pdfActionBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: '#DCEDE4',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 8,
+  },
+  pdfActionBtnText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#14523A',
+  },
+  activeSearchStrip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: '#FEF9C3',
+    borderBottomWidth: 1,
+    borderBottomColor: '#FDE047',
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    gap: 8,
+  },
+  activeSearchText: {
+    flex: 1,
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#854D0E',
+  },
+  activeSearchActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  stripActionBtn: {
+    backgroundColor: '#FDE047',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 6,
+  },
+  stripActionBtnText: {
+    fontSize: 11,
+    fontWeight: '800',
+    color: '#1D1B17',
+  },
+  stripClearBtn: {
+    padding: 4,
+  },
+  pdfHighlightBox: {
+    maxHeight: 220,
+    backgroundColor: '#FFFDF9',
+    borderBottomWidth: 1,
+    borderBottomColor: '#E4D9C6',
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+  },
+  pdfHighlightHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 6,
+  },
+  pdfHighlightTitle: {
+    fontSize: 12,
+    fontWeight: '800',
+    color: '#14523A',
+  },
+  pdfHighlightScroll: {
+    maxHeight: 168,
+  },
+  pdfHighlightBody: {
+    fontSize: 13,
+    lineHeight: 20,
+    color: '#1D1B17',
+  },
+  searchIconBtn: {
+    padding: 6,
+    borderRadius: 8,
+    backgroundColor: '#DCEDE4',
   },
   /* Kanvas PDF memenuhi sisa layar: halaman digulir vertikal, cubit untuk
    * memperbesar/memperkecil lewat minScale/maxScale pada komponen native. */

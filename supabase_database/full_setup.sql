@@ -13,6 +13,8 @@ DROP TABLE IF EXISTS public.transactions CASCADE;
 DROP TABLE IF EXISTS public.subscriptions CASCADE;
 DROP TABLE IF EXISTS public.ads CASCADE;
 DROP TABLE IF EXISTS public.events CASCADE;
+DROP TABLE IF EXISTS public.book_index CASCADE;
+DROP TABLE IF EXISTS public.book_pages CASCADE;
 DROP TABLE IF EXISTS public.books CASCADE;
 DROP TABLE IF EXISTS public.password_resets CASCADE;
 DROP TABLE IF EXISTS public.email_verifications CASCADE;
@@ -65,6 +67,27 @@ CREATE TABLE public.books (
     content_type VARCHAR(50) DEFAULT 'pdf',
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE TABLE public.book_pages (
+    id BIGSERIAL PRIMARY KEY,
+    book_id VARCHAR(50) NOT NULL REFERENCES public.books(id) ON DELETE CASCADE,
+    page_number INT NOT NULL,
+    content_text TEXT NOT NULL DEFAULT '',
+    word_count INT DEFAULT 0,
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    UNIQUE (book_id, page_number)
+);
+
+CREATE TABLE public.book_index (
+    id BIGSERIAL PRIMARY KEY,
+    book_id VARCHAR(50) NOT NULL REFERENCES public.books(id) ON DELETE CASCADE,
+    token VARCHAR(120) NOT NULL,
+    page_number INT NOT NULL,
+    frequency INT NOT NULL DEFAULT 1,
+    positions JSONB NOT NULL DEFAULT '[]'::jsonb,
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    UNIQUE (book_id, token, page_number)
 );
 
 CREATE TABLE public.events (
@@ -122,6 +145,10 @@ CREATE TABLE public.email_verifications (
 );
 
 CREATE INDEX idx_events_date ON public.events(event_date);
+CREATE INDEX idx_book_pages_book_page ON public.book_pages(book_id, page_number);
+CREATE INDEX idx_book_pages_fts ON public.book_pages USING GIN (to_tsvector('simple', content_text));
+CREATE INDEX idx_book_index_book_token ON public.book_index(book_id, token);
+CREATE INDEX idx_book_index_token ON public.book_index(token);
 CREATE INDEX idx_subs_user ON public.subscriptions(user_id);
 CREATE INDEX idx_subs_status ON public.subscriptions(status);
 CREATE INDEX idx_tx_user ON public.transactions(user_id);
@@ -134,6 +161,8 @@ CREATE INDEX idx_email_verifications_expires
     ON public.email_verifications (expires_at);
 
 ALTER TABLE public.books ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.book_pages ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.book_index ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.events ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.users ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.subscriptions ENABLE ROW LEVEL SECURITY;
@@ -300,5 +329,41 @@ VALUES ('buku', 'buku', false, 52428800)
 ON CONFLICT (id) DO UPDATE
 SET public = false,
     file_size_limit = EXCLUDED.file_size_limit;
+
+-- ════════════════════════════════════════════════════════════════════════════
+-- PATCH Pengindeksan Materi — idempoten, aman untuk basis data yang sudah berisi data.
+-- Menambahkan tabel `book_pages` (teks per halaman untuk pencarian frasa & sorotan)
+-- dan `book_index` (indeks kata terbalik per halaman).
+-- RLS diaktifkan tanpa policy publik agar isi buku Pro tetap terlindungi server.
+-- ════════════════════════════════════════════════════════════════════════════
+
+CREATE TABLE IF NOT EXISTS public.book_pages (
+    id BIGSERIAL PRIMARY KEY,
+    book_id VARCHAR(50) NOT NULL REFERENCES public.books(id) ON DELETE CASCADE,
+    page_number INT NOT NULL,
+    content_text TEXT NOT NULL DEFAULT '',
+    word_count INT DEFAULT 0,
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    UNIQUE (book_id, page_number)
+);
+
+CREATE TABLE IF NOT EXISTS public.book_index (
+    id BIGSERIAL PRIMARY KEY,
+    book_id VARCHAR(50) NOT NULL REFERENCES public.books(id) ON DELETE CASCADE,
+    token VARCHAR(120) NOT NULL,
+    page_number INT NOT NULL,
+    frequency INT NOT NULL DEFAULT 1,
+    positions JSONB NOT NULL DEFAULT '[]'::jsonb,
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    UNIQUE (book_id, token, page_number)
+);
+
+CREATE INDEX IF NOT EXISTS idx_book_pages_book_page ON public.book_pages(book_id, page_number);
+CREATE INDEX IF NOT EXISTS idx_book_pages_fts ON public.book_pages USING GIN (to_tsvector('simple', content_text));
+CREATE INDEX IF NOT EXISTS idx_book_index_book_token ON public.book_index(book_id, token);
+CREATE INDEX IF NOT EXISTS idx_book_index_token ON public.book_index(token);
+
+ALTER TABLE public.book_pages ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.book_index ENABLE ROW LEVEL SECURITY;
 
 NOTIFY pgrst, 'reload schema';

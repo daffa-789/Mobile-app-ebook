@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
 import {
   BookOpen,
+  ListTree,
+  Loader2,
   LockKeyhole,
   Pencil,
   Plus,
@@ -21,7 +23,15 @@ const FILTERS = [
  * BooksTab — Katalog buku dengan pencarian langsung dan filter akses.
  * Data & aksi CRUD tetap diterima dari props (useAdminBookEditor), tanpa perubahan logika.
  */
-export const BooksTab = ({ books = [], onAddBook, onEditBook, onDeleteBook }) => {
+export const BooksTab = ({
+  books = [],
+  indexStatusMap = {},
+  indexingBookId = null,
+  onAddBook,
+  onEditBook,
+  onDeleteBook,
+  onRebuildIndex,
+}) => {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState('semua');
 
@@ -155,6 +165,9 @@ export const BooksTab = ({ books = [], onAddBook, onEditBook, onDeleteBook }) =>
                   <p className={typography.helperTight}>
                     {book.pages ? `${book.pages} halaman • ` : ''}
                     {book.contentName || 'Tanpa lampiran'}
+                    {indexStatusMap[book.id]?.indexed
+                      ? ` • Terindeks (${indexStatusMap[book.id].indexedPages} hal)`
+                      : ''}
                   </p>
                 </div>
 
@@ -174,6 +187,25 @@ export const BooksTab = ({ books = [], onAddBook, onEditBook, onDeleteBook }) =>
                 </span>
 
                 <div className="flex shrink-0 items-center gap-1.5">
+                  {onRebuildIndex && book.hasContent && (
+                    <button
+                      type="button"
+                      disabled={indexingBookId === book.id}
+                      onClick={() => onRebuildIndex(book)}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-brand-200 bg-brand-50 px-2.5 py-2 text-xs font-bold text-brand-700 transition hover:bg-brand-100 disabled:opacity-60 cursor-pointer"
+                      title="Bangun indeks pencarian isi buku"
+                      aria-label={`Bangun indeks ${book.title}`}
+                    >
+                      {indexingBookId === book.id ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <ListTree className="h-3.5 w-3.5" />
+                      )}
+                      <span className="hidden sm:inline">
+                        {indexingBookId === book.id ? 'Mengindeks…' : 'Indeks'}
+                      </span>
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={() => onEditBook(book)}

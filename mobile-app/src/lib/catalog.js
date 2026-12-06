@@ -1,3 +1,7 @@
+import { htmlToPlainText, paginateText } from '../../../shared/textSearch.js';
+
+export { htmlToPlainText, paginateText };
+
 /**
  * Normalisasi URL relatif atau absolut ke API.
  */
@@ -46,59 +50,6 @@ export function formatPurchaseDate(dateStr) {
   } catch (_) {
     return String(dateStr);
   }
-}
-
-/**
- * Konversi teks HTML naskah menjadi teks polos untuk pembaca mobile.
- */
-export function htmlToPlainText(html) {
-  if (!html) return '';
-  let text = String(html);
-  // Ganti tag jeda baris dan paragraf dengan baris baru ganda
-  text = text.replace(/<\/(p|div|h[1-6]|li)>/gi, '\n\n');
-  text = text.replace(/<br\s*[\/]?>/gi, '\n');
-  // Hapus sisa tag HTML
-  text = text.replace(/<[^>]+>/g, '');
-  // Decode entitas umum
-  text = text
-    .replace(/&nbsp;/gi, ' ')
-    .replace(/&amp;/gi, '&')
-    .replace(/&quot;/gi, '"')
-    .replace(/&#39;/gi, "'")
-    .replace(/&lt;/gi, '<')
-    .replace(/&gt;/gi, '>');
-  // Rapikan spasi berlebih
-  return text
-    .split('\n')
-    .map((l) => l.trimEnd())
-    .join('\n')
-    .replace(/\n{3,}/g, '\n\n')
-    .trim();
-}
-
-/**
- * Paginasi teks polos menjadi lembaran halaman bacaan.
- */
-export function paginateText(text, charsPerPage = 1100) {
-  if (!text || typeof text !== 'string') return [''];
-  const paragraphs = text.split('\n\n');
-  const pages = [];
-  let currentPage = '';
-
-  for (const p of paragraphs) {
-    if ((currentPage + '\n\n' + p).length > charsPerPage && currentPage.length > 0) {
-      pages.push(currentPage.trim());
-      currentPage = p;
-    } else {
-      currentPage = currentPage ? `${currentPage}\n\n${p}` : p;
-    }
-  }
-
-  if (currentPage.trim().length > 0) {
-    pages.push(currentPage.trim());
-  }
-
-  return pages.length > 0 ? pages : [''];
 }
 
 /**

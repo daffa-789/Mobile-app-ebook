@@ -32,7 +32,7 @@ function AdminDashboardContent() {
   const { user, sessionToken, books, refreshBooks, refreshEvents, updateUserRole, logout } =
     useApp();
 
-  const { stats, users, transactions, events, error, headers, loadDashboard } =
+  const { stats, users, transactions, events, indexStatusMap, error, headers, loadDashboard } =
     useAdminDashboardData({ sessionToken, refreshBooks, refreshEvents });
 
   const eventEditor = useAdminEventEditor({ headers, loadDashboard });
@@ -120,9 +120,12 @@ function AdminDashboardContent() {
             {activeTab === 'books' && (
               <BooksTab
                 books={books}
+                indexStatusMap={indexStatusMap}
+                indexingBookId={bookEditor.indexingBookId}
                 onAddBook={bookEditor.openBookModal}
                 onEditBook={bookEditor.startEditBook}
                 onDeleteBook={bookEditor.deleteBook}
+                onRebuildIndex={bookEditor.rebuildBookIndex}
               />
             )}
 

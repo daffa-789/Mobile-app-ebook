@@ -10,13 +10,42 @@ const EMPTY_BOOK_FORM = {
   is_locked: false,
   thumbnail: null,
   content: null,
+  index_text: '',
 };
 
 export const useAdminBookEditor = ({ headers, loadDashboard }) => {
   const [isBookModalOpen, setIsBookModalOpen] = useState(false);
   const [bookForm, setBookForm] = useState(EMPTY_BOOK_FORM);
   const [isSavingBook, setIsSavingBook] = useState(false);
+  const [indexingBookId, setIndexingBookId] = useState(null);
   const [editingBookId, setEditingBookId] = useState(null);
+
+  const rebuildBookIndex = async (book) => {
+    if (!book?.id) return undefined;
+    setIndexingBookId(book.id);
+    try {
+      const res = await apiJson(`/api/books/${encodeURIComponent(book.id)}/index`, {
+        method: 'POST',
+        headers,
+        timeoutMs: 60000,
+      });
+      await loadDashboard();
+      toast.success(
+        `Indeks “${book.title}” siap (${res?.indexedPages || 0} hal, ${res?.uniqueTerms || 0} istilah).`,
+      );
+      return res;
+    } catch (err) {
+      if (err?.status === 400) {
+        toast.info('Tempel teks atau muat .txt pada kolom indeks lalu simpan.');
+        startEditBook(book);
+      } else {
+        toast.error(err?.message || 'Indeks buku belum dapat dibangun.');
+      }
+      return undefined;
+    } finally {
+      setIndexingBookId(null);
+    }
+  };
 
   const deleteBook = (book) => {
     if (
@@ -111,6 +140,7 @@ export const useAdminBookEditor = ({ headers, loadDashboard }) => {
       cover_url: book.coverUrl || '',
       content: null,
       content_name: book.contentName || '',
+      index_text: '',
     });
     setIsBookModalOpen(true);
   };
@@ -128,10 +158,12 @@ export const useAdminBookEditor = ({ headers, loadDashboard }) => {
     bookForm,
     setBookForm,
     isSavingBook,
+    indexingBookId,
     editingBookId,
     submitBook,
     startEditBook,
     deleteBook,
+    rebuildBookIndex,
     openBookModal,
     closeBookModal,
   };

@@ -24,6 +24,14 @@ import {
   parseBookInput,
   updateBook,
 } from '../services/books_service.js';
+import {
+  buildBookIndex,
+  getBookIndex,
+  getBookPageText,
+  getBooksIndexStatus,
+  searchAllBooks,
+  searchBookContent,
+} from '../services/indexing_service.js';
 
 export const booksRouter = Router();
 
@@ -35,13 +43,14 @@ const viewerOf = (req) => ({ user: req.user, authUser: req.authUser });
  * penambahan kolom tidak mendarat di satu rute saja.
  */
 const bookUploadFields = (req) => {
-  const { title, pages, is_locked, content_path, content_name } = req.body;
+  const { title, pages, is_locked, content_path, content_name, index_text } = req.body;
   return {
     title,
     pages,
     isLocked: is_locked,
     contentPath: content_path,
     contentName: content_name,
+    indexText: index_text,
     thumbnailBuffer: req.files?.thumbnail?.[0]?.buffer,
   };
 };
@@ -52,6 +61,27 @@ booksRouter.get(
   wrap(async (req, res) => {
     const books = await listBooks(req.query);
     res.json({ success: true, books });
+  }),
+);
+
+// GET /api/books/search?q=... — Pencarian kata/kalimat di seluruh isi buku yang dapat diakses
+booksRouter.get(
+  '/books/search',
+  requireAuth,
+  wrap(async (req, res) => {
+    const result = await searchAllBooks({ query: req.query?.q, viewer: viewerOf(req) });
+    res.json({ success: true, ...result });
+  }),
+);
+
+// GET /api/books/index-status — Status pengindeksan seluruh katalog (Admin)
+booksRouter.get(
+  '/books/index-status',
+  requireAuth,
+  requireAdmin,
+  wrap(async (_req, res) => {
+    const status = await getBooksIndexStatus();
+    res.json({ success: true, ...status });
   }),
 );
 
@@ -173,6 +203,72 @@ booksRouter.get(
 
     res.setHeader('Cache-Control', 'private, no-store');
     res.json({ url: target, mime });
+  }),
+);
+
+// GET /api/books/:id/search?q=... — Pencarian kata/kalimat di dalam satu buku beserta nomor halaman & cuplikan
+booksRouter.get(
+  '/books/:id/search',
+  requireAuth,
+  wrap(async (req, res) => {
+    const includePageText = String(req.query?.includePageText || '1') !== '0';
+    const result = await searchBookContent({
+      bookId: req.params.id,
+      query: req.query?.q,
+      viewer: viewerOf(req),
+      includePageText,
+    });
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.json({ success: true, ...result });
+  }),
+);
+
+// GET /api/books/:id/index — Daftar istilah terindeks (`book_index`) dan halaman kemunculannya
+booksRouter.get(
+  '/books/:id/index',
+  requireAuth,
+  wrap(async (req, res) => {
+    const limit = Math.min(250, Math.max(10, Number(req.query?.limit) || 100));
+    const result = await getBookIndex({
+      bookId: req.params.id,
+      viewer: viewerOf(req),
+      limit,
+    });
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.json({ success: true, ...result });
+  }),
+);
+
+// POST /api/books/:id/index — Bangun / bangun ulang indeks buku (Admin)
+booksRouter.post(
+  '/books/:id/index',
+  requireAuth,
+  requireAdmin,
+  wrap(async (req, res) => {
+    const summary = await buildBookIndex(req.params.id, {
+      rawText: req.body?.rawText ?? req.body?.text,
+      pages: req.body?.pages,
+    });
+    res.json({
+      success: true,
+      message: `Indeks buku berhasil dibangun (${summary.indexedPages} halaman, ${summary.uniqueTerms} istilah).`,
+      ...summary,
+    });
+  }),
+);
+
+// GET /api/books/:id/pages/:pageNumber — Teks terindeks halaman tertentu (untuk pratinjau sorotan kuning di PDF)
+booksRouter.get(
+  '/books/:id/pages/:pageNumber',
+  requireAuth,
+  wrap(async (req, res) => {
+    const page = await getBookPageText({
+      bookId: req.params.id,
+      pageNumber: req.params.pageNumber,
+      viewer: viewerOf(req),
+    });
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.json({ success: true, ...page });
   }),
 );
 

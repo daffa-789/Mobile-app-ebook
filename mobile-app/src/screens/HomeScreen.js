@@ -1,7 +1,9 @@
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import {
+  ActivityIndicator,
   View,
   Text,
+  TextInput,
   StyleSheet,
   ScrollView,
   TouchableOpacity,
@@ -12,17 +14,53 @@ import { Feather } from '@expo/vector-icons';
 import { theme } from '../theme';
 import { useBooks } from '../context/BookContext';
 import { useAuth } from '../context/AuthContext';
+import { apiRequest } from '../api/client.js';
+import { HighlightedText } from '../components/HighlightedText';
 
 const CARD_GAP = 16;
 
-export const HomeScreen = ({ onOpenBook, onOpenPro }) => {
+export const HomeScreen = ({ onOpenBook, onOpenPro, onRequireAuth }) => {
   const { books } = useBooks();
   const { isPro, user } = useAuth();
+
+  const [searchInput, setSearchInput] = useState('');
+  const [contentResults, setContentResults] = useState(null);
+  const [isSearchingContent, setIsSearchingContent] = useState(false);
+  const [searchError, setSearchError] = useState('');
 
   const { width: windowWidth } = useWindowDimensions();
   // Kunci lebar maksimal pada 440px (rasio mobile phone) dan hitung 2 kolom presisi
   const effectiveWidth = Math.min(windowWidth, 424);
   const cardWidth = Math.floor((effectiveWidth - 32 - CARD_GAP) / 2);
+
+  const filteredBooks = useMemo(() => {
+    const needle = searchInput.trim().toLowerCase();
+    if (!needle) return books;
+    return books.filter((b) => String(b.title || '').toLowerCase().includes(needle));
+  }, [books, searchInput]);
+
+  const handleSearchContent = async () => {
+    const q = searchInput.trim();
+    if (!q) {
+      setContentResults(null);
+      setSearchError('');
+      return;
+    }
+    if (!user) {
+      onRequireAuth?.(() => handleSearchContent());
+      return;
+    }
+    setIsSearchingContent(true);
+    setSearchError('');
+    try {
+      const res = await apiRequest(`/api/books/search?q=${encodeURIComponent(q)}`);
+      setContentResults(res);
+    } catch (err) {
+      setSearchError(err?.message || 'Gagal mencari kata di isi buku.');
+    } finally {
+      setIsSearchingContent(false);
+    }
+  };
 
   return (
     <ScrollView
@@ -30,11 +68,111 @@ export const HomeScreen = ({ onOpenBook, onOpenPro }) => {
       contentContainerStyle={styles.contentContainer}
       showsVerticalScrollIndicator={false}
     >
-      {/* Katalog langsung tampil: tanpa carousel hero hijau maupun strip tamu. */}
+      {/* Bilah pencarian isi buku Wahidiyah (kata/kalimat + sorotan kuning) */}
+      <View style={styles.searchBox}>
+        <View style={styles.searchInputRow}>
+          <Feather name="search" size={16} color="#7C756C" />
+          <TextInput
+            style={styles.searchInput}
+            value={searchInput}
+            onChangeText={(txt) => {
+              setSearchInput(txt);
+              if (!txt.trim()) {
+                setContentResults(null);
+                setSearchError('');
+              }
+            }}
+            placeholder="Cari judul atau kata di isi buku..."
+            placeholderTextColor="#9A938A"
+            returnKeyType="search"
+            onSubmitEditing={handleSearchContent}
+          />
+          {searchInput.length > 0 && (
+            <TouchableOpacity
+              onPress={() => {
+                setSearchInput('');
+                setContentResults(null);
+                setSearchError('');
+              }}
+            >
+              <Feather name="x-circle" size={16} color="#9A938A" />
+            </TouchableOpacity>
+          )}
+        </View>
+        {searchInput.trim().length > 0 && (
+          <TouchableOpacity
+            style={styles.searchContentBtn}
+            onPress={handleSearchContent}
+            activeOpacity={0.8}
+          >
+            <Text style={styles.searchContentBtnText}>Cari Isi</Text>
+          </TouchableOpacity>
+        )}
+      </View>
+
+      {isSearchingContent ? (
+        <View style={styles.searchStatusCard}>
+          <ActivityIndicator size="small" color="#14523A" />
+          <Text style={styles.searchStatusText}>Mencari kata di seluruh buku...</Text>
+        </View>
+      ) : searchError ? (
+        <View style={styles.searchStatusCard}>
+          <Feather name="alert-circle" size={14} color="#854D0E" />
+          <Text style={styles.searchStatusText}>{searchError}</Text>
+        </View>
+      ) : contentResults ? (
+        <View style={styles.contentSearchSection}>
+          <Text style={styles.contentSearchHeading}>
+            {contentResults.totalBooksMatched > 0
+              ? `Ditemukan di ${contentResults.totalBooksMatched} buku untuk “${contentResults.query}”`
+              : `Tidak ada kecocokan isi untuk “${contentResults.query}”`}
+          </Text>
+          {(contentResults.results || []).map((item) => {
+            const targetBook = books.find((b) => b.id === item.bookId) || {
+              id: item.bookId,
+              title: item.title,
+              is_locked: item.isLocked,
+              file_type: 'pdf',
+            };
+            const firstPage = item.matches?.[0]?.pageNumber || 1;
+            const firstSnippet = item.matches?.[0]?.occurrences?.[0]?.snippet || '';
+            return (
+              <TouchableOpacity
+                key={item.bookId}
+                style={styles.contentMatchCard}
+                activeOpacity={0.85}
+                onPress={() =>
+                  onOpenBook?.(targetBook, {
+                    initialPage: firstPage,
+                    initialSearchQuery: contentResults.query,
+                  })
+                }
+              >
+                <View style={styles.contentMatchHead}>
+                  <Text style={styles.contentMatchTitle} numberOfLines={1}>
+                    {item.title}
+                  </Text>
+                  <Text style={styles.contentMatchBadge}>
+                    {item.totalMatches} cocok · Hal {firstPage}
+                  </Text>
+                </View>
+                {firstSnippet ? (
+                  <HighlightedText
+                    text={firstSnippet}
+                    query={contentResults.query}
+                    style={styles.contentMatchSnippet}
+                    numberOfLines={3}
+                  />
+                ) : null}
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+      ) : null}
 
       {/* 2-Column Grid Buku (1:1 dengan Web Mobile) */}
       <View style={styles.bookGrid}>
-        {books.map((book) => {
+        {filteredBooks.map((book) => {
           const isLocked = book.is_locked && !isPro;
 
           return (
@@ -202,5 +340,98 @@ const styles = StyleSheet.create({
     color: '#7C756C',
     lineHeight: 14,
     marginTop: 4,
+  },
+  searchBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 14,
+  },
+  searchInputRow: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: '#FFFDF9',
+    borderWidth: 1,
+    borderColor: '#E4D9C6',
+    borderRadius: 14,
+    paddingHorizontal: 12,
+    paddingVertical: 9,
+  },
+  searchInput: {
+    flex: 1,
+    fontSize: 13,
+    color: '#1D1B17',
+    padding: 0,
+  },
+  searchContentBtn: {
+    backgroundColor: '#14523A',
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderRadius: 12,
+  },
+  searchContentBtnText: {
+    fontSize: 12,
+    fontWeight: '800',
+    color: '#FFFFFF',
+  },
+  searchStatusCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: '#FFFDF9',
+    borderWidth: 1,
+    borderColor: '#E4D9C6',
+    borderRadius: 12,
+    padding: 10,
+    marginBottom: 12,
+  },
+  searchStatusText: {
+    fontSize: 12,
+    color: '#5A544C',
+  },
+  contentSearchSection: {
+    marginBottom: 16,
+    gap: 8,
+  },
+  contentSearchHeading: {
+    fontSize: 12,
+    fontWeight: '800',
+    color: '#14523A',
+  },
+  contentMatchCard: {
+    backgroundColor: '#FFFDF9',
+    borderWidth: 1,
+    borderColor: '#E4D9C6',
+    borderRadius: 14,
+    padding: 12,
+    gap: 6,
+  },
+  contentMatchHead: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  contentMatchTitle: {
+    flex: 1,
+    fontSize: 13,
+    fontWeight: '800',
+    color: '#1D1B17',
+  },
+  contentMatchBadge: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#14523A',
+    backgroundColor: '#DCEDE4',
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 8,
+  },
+  contentMatchSnippet: {
+    fontSize: 12,
+    lineHeight: 18,
+    color: '#5A544C',
   },
 });

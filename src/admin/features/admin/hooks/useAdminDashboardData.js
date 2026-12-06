@@ -33,6 +33,7 @@ export const useAdminDashboardData = ({ sessionToken, refreshBooks, refreshEvent
   const [users, setUsers] = useState([]);
   const [transactions, setTransactions] = useState([]);
   const [events, setEvents] = useState([]);
+  const [indexStatusMap, setIndexStatusMap] = useState({});
   const [error, setError] = useState('');
 
   const headers = useMemo(() => authHeaders(sessionToken), [sessionToken]);
@@ -42,16 +43,19 @@ export const useAdminDashboardData = ({ sessionToken, refreshBooks, refreshEvent
     setError('');
     setLoadingDashboard(true);
     try {
-      const [statsPayload, userPayload, transactionPayload, eventPayload] = await Promise.all([
-        apiJson('/api/stats', { headers }),
-        apiJson('/api/users', { headers }),
-        apiJson('/api/transactions', { headers }),
-        apiJson('/api/events'),
-      ]);
+      const [statsPayload, userPayload, transactionPayload, eventPayload, indexPayload] =
+        await Promise.all([
+          apiJson('/api/stats', { headers }),
+          apiJson('/api/users', { headers }),
+          apiJson('/api/transactions', { headers }),
+          apiJson('/api/events'),
+          apiJson('/api/books/index-status', { headers }).catch(() => ({ statusMap: {} })),
+        ]);
       setStats(statsPayload.stats);
       setUsers((userPayload.users || []).map(normalizeUser));
       setTransactions((transactionPayload.transactions || []).map(normalizeTransaction));
       setEvents((eventPayload.events || []).map(normalizeEvent));
+      setIndexStatusMap(indexPayload?.statusMap || {});
       await Promise.all([refreshBooks(), refreshEvents()]);
     } catch (loadError) {
       setError(loadError.message || 'Dashboard tidak dapat dimuat.');
@@ -70,6 +74,7 @@ export const useAdminDashboardData = ({ sessionToken, refreshBooks, refreshEvent
     users,
     transactions,
     events,
+    indexStatusMap,
     error,
     headers,
     loadDashboard,

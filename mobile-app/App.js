@@ -40,6 +40,7 @@ function MainNavigator() {
   isProRef.current = isPro;
   const [activeTab, setActiveTab] = useState('home');
   const [activeBook, setActiveBook] = useState(null);
+  const [readerOptions, setReaderOptions] = useState({ initialPage: 1, initialSearchQuery: '' });
   const [showRiwayat, setShowRiwayat] = useState(false);
   const [authModalVisible, setAuthModalVisible] = useState(false);
   const [exitToastVisible, setExitToastVisible] = useState(false);
@@ -272,7 +273,17 @@ function MainNavigator() {
   // 3. Layar Utama Aplikasi
   const renderCurrentScreen = () => {
     if (activeBook) {
-      return <ReaderScreen book={activeBook} onBack={() => setActiveBook(null)} />;
+      return (
+        <ReaderScreen
+          book={activeBook}
+          initialPage={readerOptions.initialPage}
+          initialSearchQuery={readerOptions.initialSearchQuery}
+          onBack={() => {
+            setActiveBook(null);
+            setReaderOptions({ initialPage: 1, initialSearchQuery: '' });
+          }}
+        />
+      );
     }
 
     if (showRiwayat) {
@@ -283,15 +294,22 @@ function MainNavigator() {
       <View style={styles.screenContainer}>
         {activeTab === 'home' && (
           <HomeScreen
-            onOpenBook={(book) =>
+            onOpenBook={(book, opts = {}) =>
               requireAuth(() => {
                 /* Setelah login, akun gratis yang memilih kitab Pro diarahkan
                  * ke penawaran Pro, bukan ke Reader yang akan ditolak server. */
                 if (book.is_locked && !isProRef.current) setActiveTab('pro');
-                else setActiveBook(book);
+                else {
+                  setReaderOptions({
+                    initialPage: Number(opts?.initialPage) || 1,
+                    initialSearchQuery: String(opts?.initialSearchQuery || ''),
+                  });
+                  setActiveBook(book);
+                }
               })
             }
             onOpenPro={() => setActiveTab('pro')}
+            onRequireAuth={(action) => requireAuth(action)}
           />
         )}
         {activeTab === 'calendar' && <CalendarScreen />}

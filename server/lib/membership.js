@@ -1,5 +1,4 @@
 import crypto from 'crypto';
-import dayjs from 'dayjs';
 import { supabaseServer } from '../db.js';
 import {
   generateId,
@@ -34,7 +33,7 @@ const planDaysFromPeriod = (period) => {
 };
 
 const expiresAtFromNow = (days = DEFAULT_PLAN_DAYS, from = new Date()) =>
-  dayjs(from).add(days, 'day').toISOString();
+  new Date(from.getTime() + days * 86400000).toISOString();
 
 const generateRefNo = () => `0000${crypto.randomInt(10000000, 100000000)}`;
 

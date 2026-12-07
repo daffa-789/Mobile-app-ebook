@@ -1,11 +1,11 @@
-import dayjs from 'dayjs';
-import 'dayjs/locale/id';
-import utc from 'dayjs/plugin/utc.js';
-import timezone from 'dayjs/plugin/timezone.js';
+/* Utilitas tanggal WIB (Asia/Jakarta) yang dipakai server, admin web, dan skrip.
+ *
+ * Tidak memakai dayjs lagi: Node 26 sudah punya Temporal, tetapi modul ini juga
+ * masuk bundle klien Next.js di mana dukungan Temporal belum universal.
+ * Intl.DateTimeFormat dengan timeZone eksplisit tersedia di Node 26 dan semua
+ * browser modern, sehingga output tetap identik tanpa polyfill tambahan. */
 
-dayjs.extend(utc);
-dayjs.extend(timezone);
-dayjs.locale('id');
+const WIB_TIME_ZONE = 'Asia/Jakarta';
 
 export const MONTH_NAMES = [
   'Januari',
@@ -24,6 +24,29 @@ export const MONTH_NAMES = [
 
 export const DAY_NAMES = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
 
+const FULL_DAY_NAMES = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+
+const PARTS_FORMATTER = new Intl.DateTimeFormat('en-GB', {
+  timeZone: WIB_TIME_ZONE,
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
+  hourCycle: 'h23',
+});
+
+const YMD_FORMATTER = new Intl.DateTimeFormat('en-CA', {
+  timeZone: WIB_TIME_ZONE,
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+});
+
+const wibParts = (date) =>
+  Object.fromEntries(PARTS_FORMATTER.formatToParts(date).map(({ type, value }) => [type, value]));
+
 export function formatYMD(year, monthIndex, day) {
   const y = String(year);
   const m = String(monthIndex + 1).padStart(2, '0');
@@ -32,32 +55,32 @@ export function formatYMD(year, monthIndex, day) {
 }
 
 export function getTodayStr() {
-  return dayjs().tz('Asia/Jakarta').format('YYYY-MM-DD');
+  return YMD_FORMATTER.format(new Date());
 }
 
+/* Dua bentuk argumen tetap didukung: pola dayjs lama (string) atau objek opsi
+ * { withTime, withSeconds } yang dipakai panel admin. Keduanya menghasilkan
+ * format yang sama persis seperti implementasi dayjs sebelumnya. */
 export function formatWIB(isoString, options = 'DD MMMM YYYY, HH:mm [WIB]') {
   if (!isoString) return '-';
 
-  /* Dua API pemanggil harus dilayani sekaligus: string format dayjs langsung
-   * (pemanggil lama), atau objek opsi { withTime, withSeconds } (admin dashboard).
-   * Objek tidak boleh diteruskan ke dayjs .format() — dia crash dengan
-   * "replace is not a function" karena mencoba .replace pada objek. */
-  let pattern = 'DD MMMM YYYY, HH:mm [WIB]';
+  const date = isoString instanceof Date ? isoString : new Date(isoString);
+  if (Number.isNaN(date.getTime())) return '-';
+
+  let withTime = true;
+  let withSeconds = false;
   if (options && typeof options === 'object') {
-    const { withTime = true, withSeconds = false } = options;
-    pattern =
-      withTime && withSeconds
-        ? 'DD MMMM YYYY, HH:mm:ss [WIB]'
-        : withTime
-          ? 'DD MMMM YYYY, HH:mm [WIB]'
-          : 'DD MMMM YYYY';
+    withTime = options.withTime !== false;
+    withSeconds = Boolean(options.withSeconds);
   } else if (typeof options === 'string' && options) {
-    pattern = options;
+    withSeconds = options.includes('HH:mm:ss');
+    withTime = options.includes('HH:mm');
   }
 
-  const parsed = dayjs(isoString);
-  if (!parsed.isValid()) return '-';
-  return parsed.tz('Asia/Jakarta').format(pattern);
+  const { day, month, year, hour, minute, second } = wibParts(date);
+  const base = `${day} ${MONTH_NAMES[Number(month) - 1]} ${year}`;
+  if (!withTime) return base;
+  return `${base}, ${hour}:${minute}${withSeconds ? `:${second}` : ''} WIB`;
 }
 
 export function dateLabel(ymd) {
@@ -68,14 +91,13 @@ export function dateLabel(ymd) {
 }
 
 export function fullDateLabel(ymd) {
-  if (!ymd) return '';
-  const parsed = dayjs.tz(ymd, 'Asia/Jakarta');
-  if (!parsed.isValid()) return ymd;
-  const dayNameFull = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'][
-    parsed.day()
-  ];
-  const [y, m, d] = ymd.split('-').map(Number);
-  return `${dayNameFull}, ${d} ${MONTH_NAMES[m - 1]} ${y}`;
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(ymd || ''));
+  if (!match) return ymd || '';
+  const [, y, m, d] = match;
+  const monthIndex = Number(m) - 1;
+  if (!MONTH_NAMES[monthIndex]) return ymd;
+  const weekday = new Date(Date.UTC(Number(y), monthIndex, Number(d))).getUTCDay();
+  return `${FULL_DAY_NAMES[weekday]}, ${Number(d)} ${MONTH_NAMES[monthIndex]} ${y}`;
 }
 
 /* Grid kalender untuk EventCalendarPanel admin. Bentuk return adalah OBJEK

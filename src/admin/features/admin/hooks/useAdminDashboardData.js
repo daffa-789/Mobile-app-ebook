@@ -22,6 +22,7 @@ import { normalizeEvent, normalizeTransaction, normalizeUser } from '@lib/normal
  *   users: Array<object>,
  *   transactions: Array<object>,
  *   events: Array<object>,
+ *   indexStatusMap: object,
  *   error: string,
  *   headers: object,
  *   loadDashboard: () => Promise<void>

@@ -61,6 +61,10 @@ export function getTodayStr() {
 /* Dua bentuk argumen tetap didukung: pola dayjs lama (string) atau objek opsi
  * { withTime, withSeconds } yang dipakai panel admin. Keduanya menghasilkan
  * format yang sama persis seperti implementasi dayjs sebelumnya. */
+/**
+ * @param {string | Date} isoString
+ * @param {string | { withTime?: boolean, withSeconds?: boolean }} options
+ */
 export function formatWIB(isoString, options = 'DD MMMM YYYY, HH:mm [WIB]') {
   if (!isoString) return '-';
 

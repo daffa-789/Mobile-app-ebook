@@ -1,3 +1,4 @@
+import type { ElementType, ReactNode } from 'react';
 import { controls, typography } from './styles.js';
 
 /**
@@ -9,7 +10,21 @@ import { controls, typography } from './styles.js';
  * @param {string} [className]   kelas tambahan untuk pembungkus
  * @param {...object} props      diteruskan ke elemen kontrol (value, onChange, required, dll.)
  */
-export const Field = ({ id, label, as: Control = 'input', className = '', children, ...props }) => {
+export const Field = ({
+  id,
+  label,
+  as: Control = 'input',
+  className = '',
+  children = undefined,
+  ...props
+}: {
+  id: string;
+  label: string;
+  as?: ElementType;
+  className?: string;
+  children?: ReactNode;
+  [key: string]: any;
+}) => {
   const controlClass = Control === 'select' ? controls.select : controls.input;
 
   return (

@@ -3,7 +3,7 @@ import { LogOut, Menu } from 'lucide-react';
 /**
  * AdminHeader — Header bersih dan minimalis tanpa teks breadcrumb root.
  */
-export function AdminHeader({ user, onLogout, onOpenMenu }) {
+export function AdminHeader({ user, onLogout, onOpenMenu, title }) {
   const displayName = user?.name || user?.email || 'Administrator';
   const initials = displayName.slice(0, 2).toUpperCase();
 

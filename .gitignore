@@ -12,6 +12,7 @@ dist-ssr/
 dist-*/
 .next/
 *.local
+*.tsbuildinfo
 
 # Local environment files and secrets (never committed)
 .env

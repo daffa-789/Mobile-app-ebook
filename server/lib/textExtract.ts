@@ -1,0 +1,222 @@
+/**
+ * Ekstraksi teks naskah dari berkas biner untuk pengindeksan otomatis.
+ *
+ * Modul ini sengaja terpisah dari `indexing_service` supaya pustaka berat
+ * (`mammoth`, `pdfjs-dist`) tidak ikut dimuat saat server dingin. Keduanya
+ * diimpor secara dinamis hanya ketika benar-benar ada berkas PDF/DOCX yang
+ * perlu diekstrak.
+ *
+ * Batas yang dijaga:
+ * - Berkas di atas 25 MB tidak diekstrak (mengikuti batas probe halaman PDF).
+ * - PDF di atas 300 halaman ditolak agar penulisan indeks tidak melewati
+ *   batas waktu fungsi serverless; admin masih bisa menempel teks manual.
+ * - PDF hasil pindai tidak punya lapisan teks; fungsi mengembalikan halaman
+ *   kosong dan pemanggil yang memutuskan pesan galatnya.
+ */
+
+import path from 'path';
+import { splitInputPages } from '../../shared/textSearch.js';
+import { createServiceError } from './errors.js';
+import { loadPdfjs } from './pdfjsRuntime.js';
+import { logger } from '../logger.js';
+
+export const EXTRACTABLE_EXTS = new Set(['pdf', 'docx', 'doc']);
+export const MAX_EXTRACT_BYTES = 25 * 1024 * 1024;
+export const MAX_PDF_PAGES = 300;
+
+export const extOfBook = (book) =>
+  String(book?.content_extension || path.extname(book?.content_name || '') || '')
+    .toLowerCase()
+    .replace(/^\./, '');
+
+/** Format yang teksnya dapat diambil sendiri oleh server. */
+export const isExtractableBook = (bookOrExt) => {
+  const ext =
+    typeof bookOrExt === 'string'
+      ? bookOrExt.toLowerCase().replace(/^\./, '')
+      : extOfBook(bookOrExt);
+  return EXTRACTABLE_EXTS.has(ext);
+};
+
+const countWords = (text) =>
+  String(text || '').trim() ? String(text).trim().split(/\s+/).length : 0;
+
+/* pdfjs menolak Buffer Node dengan "Please provide binary data as Uint8Array";
+ * Buffer sebenarnya subclass Uint8Array, jadi salin dulu ke ArrayBuffer sendiri. */
+const toPlainBytes = (input) => {
+  if (input instanceof Uint8Array) {
+    return new Uint8Array(
+      input.buffer.slice(input.byteOffset, input.byteOffset + input.byteLength),
+    );
+  }
+  if (input instanceof ArrayBuffer) return new Uint8Array(input);
+  return null;
+};
+
+/**
+ * Menyusun teks satu halaman PDF dari `getTextContent().items`.
+ *
+ * Item pdfjs bukan kata yang bersih: teks Latin bisa dipisah per potongan,
+ * teks Arab justru per glyph, dan `hasEOL` menandai akhir baris. Spasi
+ * disimpulkan dari jarak koordinat (`transform[4]`) sesuai arah teks, bukan
+ * dengan menempelkan spasi di antara setiap item — cara terakhir merusak kata
+ * Arab menjadi "ﺗ ﺮ ﺟ ﻤ ﺔ".
+ *
+ * NFKC dipakai untuk mengubah bentuk presentasi Arab (ﺗ) kembali ke huruf
+ * dasarnya (ت) agar kata yang diketik pengguna dapat ditemukan.
+ */
+export function joinPdfTextItems(items) {
+  if (!Array.isArray(items)) return '';
+
+  let out = '';
+  let prev = null;
+  let pendingSpace = false;
+
+  for (const item of items) {
+    const str = typeof item?.str === 'string' ? item.str : '';
+    if (!str) {
+      if (item?.hasEOL) {
+        out = `${out.replace(/[ \t]+$/, '')}\n`;
+        prev = null;
+        pendingSpace = false;
+      }
+      continue;
+    }
+
+    const transform = item?.transform;
+    const x = Number(transform?.[4]);
+    const y = Number(transform?.[5]);
+    const width = Number(item?.width) || 0;
+    const height = Math.abs(Number(transform?.[3])) || Number(item?.height) || 10;
+    const hasCoords = Number.isFinite(x) && Number.isFinite(y);
+
+    let needsSpace = false;
+    if (prev?.hasCoords && hasCoords) {
+      const sameLine = Math.abs(y - prev.y) <= Math.max(2, height * 0.5);
+      if (sameLine) {
+        const gap = item.dir === 'rtl' ? prev.x - (x + width) : x - (prev.x + prev.width);
+        /* Ambang Arab lebih longgar: harakat dan penyambung glyph meninggalkan
+         * celah 3–4 unit di dalam satu kata, sedangkan spasi antarkata 6–7.
+         * Dibatasi 4,2 agar ukuran font besar tidak ikut menggeser ambang. */
+        const threshold =
+          item.dir === 'rtl'
+            ? Math.min(4.2, Math.max(2, height * 0.25))
+            : Math.max(1.5, height * 0.18);
+        needsSpace = gap > threshold;
+      } else {
+        out = `${out.replace(/[ \t]+$/, '')}\n`;
+      }
+    } else if (prev) {
+      needsSpace = pendingSpace;
+    }
+
+    const startsWithPunctuation = /^[\s.,;:!?،؛)\]}]/u.test(str);
+    if (needsSpace && out && !/[\s\n]$/.test(out) && !startsWithPunctuation) {
+      out += ' ';
+    }
+
+    out += str;
+    pendingSpace = !/\s$/.test(str);
+    prev = { hasCoords, x, y, width, height };
+
+    if (item.hasEOL) {
+      out = `${out.replace(/[ \t]+$/, '')}\n`;
+      prev = null;
+      pendingSpace = false;
+    }
+  }
+
+  return out
+    .normalize('NFKC')
+    .replace(/[\u200B-\u200F\u202A-\u202E\uFEFF]/g, '')
+    .replace(/[ \t]+\n/g, '\n')
+    .replace(/[ \t]{2,}/g, ' ')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
+/** Ekstrak teks per halaman PDF. Halaman kosong tetap disertakan agar nomor halaman akurat. */
+export async function extractPdfPages(buffer, { maxPages = MAX_PDF_PAGES } = {}) {
+  const bytes = toPlainBytes(buffer);
+  if (!bytes || !bytes.byteLength) return [];
+  if (bytes.byteLength > MAX_EXTRACT_BYTES) {
+    throw createServiceError(
+      `Berkas terlalu besar untuk indeks otomatis (maks ${Math.round(MAX_EXTRACT_BYTES / 1048576)} MB).`,
+      { statusCode: 422 },
+    );
+  }
+
+  let loadingTask;
+  try {
+    const pdfjs = await loadPdfjs();
+    /* verbosity 0: PDF tanpa font tersemat memicu peringatan per halaman;
+     * teksnya tetap terbaca dan tidak perlu memenuhi log produksi. */
+    loadingTask = pdfjs.getDocument({ data: bytes, verbosity: 0 });
+    const doc = await loadingTask.promise;
+
+    const total = Number(doc?.numPages) || 0;
+    if (total > maxPages) {
+      throw createServiceError(
+        `PDF memiliki ${total} halaman, melebihi batas indeks otomatis (${maxPages} halaman).`,
+        { statusCode: 422 },
+      );
+    }
+
+    const pages = [];
+    for (let pageNumber = 1; pageNumber <= total; pageNumber += 1) {
+      const page = await doc.getPage(pageNumber);
+      const content = await page.getTextContent();
+      const text = joinPdfTextItems(content?.items);
+      pages.push({ pageNumber, text, wordCount: countWords(text) });
+      page.cleanup();
+    }
+    return pages;
+  } catch (error: any) {
+    if (error?.statusCode) throw error;
+    logger.warn('INDEX', 'Ekstraksi teks PDF gagal', {
+      pesan: String(error?.message || error).slice(0, 160),
+    });
+    throw createServiceError(
+      'Isi PDF tidak dapat dibaca otomatis. Berkas mungkin rusak atau terkunci.',
+      {
+        statusCode: 422,
+      },
+    );
+  } finally {
+    try {
+      /* pdfjs v6: destroy() ada di loading task, bukan di PDFDocumentProxy. */
+      await loadingTask?.destroy();
+    } catch {
+      // Pelepasan memori bukan bagian dari hasil.
+    }
+  }
+}
+
+/** Ekstrak teks DOCX memakai mammoth, lalu dipaginasi seperti naskah tempelan admin. */
+export async function extractDocxPages(buffer) {
+  let rawText = '';
+  try {
+    const mammothModule = await import('mammoth');
+    const mammoth = mammothModule.default || mammothModule;
+    const result = await mammoth.extractRawText({ buffer });
+    rawText = result?.value || '';
+  } catch (error: any) {
+    logger.warn('INDEX', 'Ekstraksi teks DOCX gagal', {
+      pesan: String(error?.message || error).slice(0, 160),
+    });
+    throw createServiceError(
+      'Dokumen Word tidak dapat dibaca otomatis. Simpan ulang sebagai .docx atau tempel teksnya manual.',
+      { statusCode: 422 },
+    );
+  }
+
+  return splitInputPages(rawText);
+}
+
+/** Titik masuk tunggal: pilih ekstraktor sesuai jenis berkas. */
+export async function extractBookPages(book, buffer) {
+  const ext = extOfBook(book);
+  if (ext === 'pdf') return extractPdfPages(buffer);
+  if (ext === 'docx' || ext === 'doc') return extractDocxPages(buffer);
+  return [];
+}

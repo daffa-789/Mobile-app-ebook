@@ -1,2 +1,2 @@
-// Supabase project ID: pfiowztxlbcclazpdsxe
+// Compatibility path for existing environment tests.
 export * from '../../../shared/supabaseConfig.js';

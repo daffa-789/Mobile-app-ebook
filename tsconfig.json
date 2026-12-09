@@ -15,19 +15,19 @@
         "./src/*"
       ],
       "@features/*": [
-        "./src/admin/features/*"
+        "./src/admin-page/features/*"
       ],
       "@ui/*": [
-        "./src/admin/components/ui/*"
+        "./src/admin-page/components/ui/*"
       ],
       "@lib/*": [
-        "./src/admin/lib/*"
+        "./src/admin-page/lib/*"
       ],
       "@data/*": [
-        "./src/admin/data/*"
+        "./src/admin-page/data/*"
       ],
       "@context/*": [
-        "./src/admin/context/*"
+        "./src/admin-page/context/*"
       ],
       "@shared/*": [
         "./shared/*"

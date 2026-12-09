@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process';
-import { probePort } from './lib/portProbe.js';
+import { probePort } from './lib/portProbe.ts';
 import pc from 'picocolors';
 
 const DEBUG = process.env.CLEAN_PORTS_DEBUG === '1';

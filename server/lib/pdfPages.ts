@@ -10,7 +10,7 @@
  * buku tidak boleh ditolak hanya karena pengayaan metadata tidak berhasil.
  */
 
-import { logger } from '../logger.js';
+import { logger } from '../logger.ts';
 import { loadPdfjs } from './pdfjsRuntime.js';
 
 /** Batas ukuran berkas yang boleh ditelan ke memori untuk dihitung. */

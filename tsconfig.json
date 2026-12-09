@@ -8,6 +8,7 @@
     "allowJs": true,
     "strict": false,
     "noEmit": true,
+    "allowImportingTsExtensions": true,
     "resolveJsonModule": true,
     "moduleDetection": "force",
     "paths": {
@@ -54,6 +55,7 @@
     "mobile-app/**/*",
     "server/**/*",
     "scripts/**/*",
+    "app.config.ts",
     "next.config.mjs",
     "tailwind.config.js",
     ".next/types/**/*.ts",

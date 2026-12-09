@@ -1,10 +1,10 @@
 import { Router } from 'express';
 import { supabaseServer, isDatabaseHealthy } from '../db.js';
 import { requireAdmin, requireAuth } from '../auth.js';
-import { fail } from '../lib/http.js';
+import { fail } from '../lib/http.ts';
 import { LISTEN_PORT, MIDTRANS_IS_PRODUCTION, MIDTRANS_SERVER_KEY } from '../config.js';
-import { isMidtransConfigured } from '../lib/midtrans.js';
-import { environmentMismatch, keyEnvironment, mismatchRemediation } from '../lib/midtransKeys.js';
+import { isMidtransConfigured } from '../lib/midtrans.ts';
+import { environmentMismatch, keyEnvironment, mismatchRemediation } from '../lib/midtransKeys.ts';
 
 export const healthRouter = Router();
 

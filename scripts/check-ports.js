@@ -4,7 +4,7 @@
  * Memeriksa ketersediaan port 3000, 5000, 3001, dan 8081 tanpa mematikan proses yang sedang berjalan.
  */
 
-import { probePort } from './lib/portProbe.js';
+import { probePort } from './lib/portProbe.ts';
 import pc from 'picocolors';
 
 const PORTS_TO_CHECK = [

@@ -16,7 +16,7 @@ import {
   isProductionFlag,
   keyEnvironment,
   mismatchRemediation,
-} from '../server/lib/midtransKeys.js';
+} from '../server/lib/midtransKeys.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);

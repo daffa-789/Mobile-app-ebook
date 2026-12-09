@@ -7,9 +7,9 @@
 
 import { supabaseServer } from '../db.js';
 import { generateId } from '../auth.js';
-import { createServiceError } from '../lib/errors.js';
-import { clippedText, parseBooleanFlag, toDateYmd } from '../lib/validate.js';
-import { logger } from '../logger.js';
+import { createServiceError } from '../lib/errors.ts';
+import { clippedText, parseBooleanFlag, toDateYmd } from '../lib/validate.ts';
+import { logger } from '../logger.ts';
 import { sendEventAnnouncementNow, sendEventReminderNow } from '../lib/eventReminder.js';
 
 const DEFAULT_TIME_START = '19:30';

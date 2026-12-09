@@ -14,7 +14,7 @@ import crypto from 'node:crypto';
 import { OAuth2Client } from 'google-auth-library';
 import { supabaseServer } from '../../db.js';
 import { createSessionToken, generateId, normalizeEmail, toPublicUser } from '../../auth.js';
-import { logger } from '../../logger.js';
+import { logger } from '../../logger.ts';
 
 /**
  * Menukar access_token Supabase (hasil login Google di klien) menjadi sesi

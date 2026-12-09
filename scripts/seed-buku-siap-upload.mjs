@@ -10,7 +10,7 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import '../server/env.js';
 import { supabaseServer } from '../server/db.js';
-import { toWebp, toDataUrl } from '../server/lib/images.js';
+import { toWebp, toDataUrl } from '../server/lib/images.ts';
 import { countPdfPages } from '../server/lib/pdfPages.js';
 
 const BUCKET_NAME = 'buku';

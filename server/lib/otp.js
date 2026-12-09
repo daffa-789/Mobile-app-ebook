@@ -1,14 +1,14 @@
 import crypto from 'crypto';
-import { isMailerConfigured, sendOtpEmail } from '../mailer.js';
-import { sendOtpWhatsApp } from '../whatsapp.js';
+import { isMailerConfigured, sendOtpEmail } from '../mailer.ts';
+import { sendOtpWhatsApp } from '../whatsapp.ts';
 import {
   deleteOtpByEmailPurpose,
   deleteOtpById,
   findLatestOtp,
   incrementOtpAttempts,
   insertOtp,
-} from '../otpStore.js';
-import { logger } from '../logger.js';
+} from '../otpStore.ts';
+import { logger } from '../logger.ts';
 
 const OTP_TTL_MS = 10 * 60 * 1000;
 const OTP_RESEND_COOLDOWN_MS = 60 * 1000;

@@ -6,9 +6,9 @@
  * perilaku produksi dan pengembangan tidak bisa berbeda.
  */
 
-import { errorHandler } from '../server/middleware/errors.js';
+import { errorHandler } from '../server/middleware/errors.ts';
 import { createApiApp } from '../server/app.js';
-import { initOtpStore } from '../server/otpStore.js';
+import { initOtpStore } from '../server/otpStore.ts';
 
 // Panaskan penyimpanan OTP di lingkungan serverless (fungsi bisa dingin kapan saja).
 initOtpStore().catch(() => {});

@@ -1,6 +1,6 @@
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { isProductionFlag } from './lib/midtransKeys.js';
+import { isProductionFlag } from './lib/midtransKeys.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 

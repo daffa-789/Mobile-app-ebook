@@ -12,9 +12,9 @@
 
 import { supabaseServer } from '../../db.js';
 import { generateId, toPublicUser, TRANSACTION_PENDING_STATUS } from '../../auth.js';
-import { insertTransaction, resolvePurchaseGate } from '../../lib/membership.js';
-import { QRIS_ADMIN_FEE, SUBSCRIPTION_PLANS, findPlan } from '../../lib/constants.js';
-import { createServiceError } from '../../lib/errors.js';
+import { insertTransaction, resolvePurchaseGate } from '../../lib/membership.ts';
+import { QRIS_ADMIN_FEE, SUBSCRIPTION_PLANS, findPlan } from '../../lib/constants.ts';
+import { createServiceError } from '../../lib/errors.ts';
 import {
   MIDTRANS_IS_PRODUCTION,
   MIDTRANS_PAYMENT_METHOD_LABEL,
@@ -25,10 +25,10 @@ import {
   createQrisCharge,
   extractQrAction,
   extractQrString,
-} from '../../lib/midtrans.js';
-import { logger } from '../../logger.js';
-import { TRANSACTION_COLUMNS } from './constants.js';
-import { rejectTransaction } from './settlement_service.js';
+} from '../../lib/midtrans.ts';
+import { logger } from '../../logger.ts';
+import { TRANSACTION_COLUMNS } from './constants.ts';
+import { rejectTransaction } from './settlement_service.ts';
 
 /**
  * Memuat transaksi milik pemohon. Pemilik baris atau admin boleh melihat;

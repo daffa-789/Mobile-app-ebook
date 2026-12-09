@@ -1,4 +1,4 @@
-import { formatRupiah } from './formatUtils.js';
+import { formatRupiah } from './formatUtils.ts';
 
 /** Paket default reader dan admin; nilai harga disimpan satu kali. */
 export const DEFAULT_PLAN = {

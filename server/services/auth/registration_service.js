@@ -15,11 +15,11 @@ import {
   toPublicUser,
 } from '../../auth.js';
 import { canExposeDevOtp, consumeOtp, issueOtp } from '../../lib/otp.js';
-import { deleteOtpById } from '../../otpStore.js';
-import { logger } from '../../logger.js';
-import { registerSchema } from '../../lib/validate.js';
-import { normalizePhone } from '../../whatsapp.js';
-import { OTP_VALIDITY_LABEL, firstIssueMessage } from './messages.js';
+import { deleteOtpById } from '../../otpStore.ts';
+import { logger } from '../../logger.ts';
+import { registerSchema } from '../../lib/validate.ts';
+import { normalizePhone } from '../../whatsapp.ts';
+import { OTP_VALIDITY_LABEL, firstIssueMessage } from './messages.ts';
 
 /**
  * Memulai pendaftaran: validasi, cek keunikan email/telepon, lalu terbitkan

@@ -8,9 +8,9 @@
 
 import { Router } from 'express';
 import { requireAdmin, requireAuth } from '../auth.js';
-import { notFound, sendDataUrl, wrap } from '../lib/http.js';
-import { sniffDataUrlImage } from '../lib/sniff.js';
-import { uploadBookFiles } from '../middleware/uploads.js';
+import { notFound, sendDataUrl, wrap } from '../lib/http.ts';
+import { sniffDataUrlImage } from '../lib/sniff.ts';
+import { uploadBookFiles } from '../middleware/uploads.ts';
 import {
   createBook,
   createBookWithContent,

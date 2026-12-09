@@ -12,11 +12,11 @@
 import { supabaseServer } from '../../db.js';
 import { normalizeEmail } from '../../auth.js';
 import { canExposeDevOtp, issueOtp, resendCooldownRemaining } from '../../lib/otp.js';
-import { findLatestOtp } from '../../otpStore.js';
-import { logger } from '../../logger.js';
-import { normalizePhone } from '../../whatsapp.js';
+import { findLatestOtp } from '../../otpStore.ts';
+import { logger } from '../../logger.ts';
+import { normalizePhone } from '../../whatsapp.ts';
 import { resolveOtpChannel } from '../../lib/otpChannel.js';
-import { OTP_VALIDITY_LABEL } from './messages.js';
+import { OTP_VALIDITY_LABEL } from './messages.ts';
 
 /**
  * Mengirim ulang kode verifikasi (tujuan register/reset) dengan masa tunggu.

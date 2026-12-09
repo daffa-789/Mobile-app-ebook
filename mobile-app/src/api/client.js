@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { API_CONFIG } from '../config/constants.js';
-import { getSessionToken } from '../lib/sessionToken.js';
+import { getSessionToken } from '../lib/sessionToken.ts';
 
 export const API_BASE_URL = API_CONFIG.baseUrl;
 export const API_TIMEOUT_MS = API_CONFIG.timeoutMs;

@@ -11,18 +11,18 @@ import path from 'path';
 import mammoth from 'mammoth';
 import { supabaseServer } from '../db.js';
 import { generateId, hasActivePro } from '../auth.js';
-import { safeContentMime } from '../lib/http.js';
-import { createServiceError } from '../lib/errors.js';
-import { toDataUrl, toWebp } from '../lib/images.js';
-import { matchesContentExtension } from '../lib/sniff.js';
-import { safeContentName, toBookResponse, requireThumbnailMime } from '../lib/bookFormat.js';
+import { safeContentMime } from '../lib/http.ts';
+import { createServiceError } from '../lib/errors.ts';
+import { toDataUrl, toWebp } from '../lib/images.ts';
+import { matchesContentExtension } from '../lib/sniff.ts';
+import { safeContentName, toBookResponse, requireThumbnailMime } from '../lib/bookFormat.ts';
 import { PDF_PAGE_PROBE_MAX_BYTES, countPdfPages } from '../lib/pdfPages.js';
-import { BOOK_FIELDS, CONTENT_EXTENSIONS } from '../lib/constants.js';
-import { bookInputSchema, parseBooleanFlag } from '../lib/validate.js';
-import { sanitizeHtml } from '../lib/sanitizeHtml.js';
+import { BOOK_FIELDS, CONTENT_EXTENSIONS } from '../lib/constants.ts';
+import { bookInputSchema, parseBooleanFlag } from '../lib/validate.ts';
+import { sanitizeHtml } from '../lib/sanitizeHtml.ts';
 import { isExtractableBook } from '../lib/textExtract.js';
 import { buildBookIndex, clearMemoryIndexCache, isPlainTextBook } from './indexing_service.js';
-import { logger } from '../logger.js';
+import { logger } from '../logger.ts';
 import {
   CONTENT_BUCKET,
   CONTENT_MAX_BYTES,
@@ -34,7 +34,7 @@ import {
   readContentBuffer,
   removeContent,
   resolveReadUrl,
-} from '../lib/storage.js';
+} from '../lib/storage.ts';
 
 const UPLOAD_PATH_PATTERN = /^naskah\/[a-z0-9-]+\/[A-Za-z0-9._-]+$/;
 

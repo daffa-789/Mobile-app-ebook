@@ -9,10 +9,10 @@
 
 import { supabaseServer } from '../db.js';
 import { hasActivePro } from '../auth.js';
-import { createServiceError } from '../lib/errors.js';
-import { readContentBuffer } from '../lib/storage.js';
+import { createServiceError } from '../lib/errors.ts';
+import { readContentBuffer } from '../lib/storage.ts';
 import { extOfBook, extractBookPages, isExtractableBook } from '../lib/textExtract.js';
-import { logger } from '../logger.js';
+import { logger } from '../logger.ts';
 import {
   aggregateIndexTerms,
   searchPages,

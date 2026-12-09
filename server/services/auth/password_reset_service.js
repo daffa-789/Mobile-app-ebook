@@ -13,10 +13,10 @@
 import { supabaseServer } from '../../db.js';
 import { hashPassword, normalizeEmail } from '../../auth.js';
 import { canExposeDevOtp, consumeOtp, issueOtp } from '../../lib/otp.js';
-import { deleteOtpByEmailPurpose, deleteOtpById } from '../../otpStore.js';
-import { sendGoogleAccountEmail, isMailerConfigured } from '../../mailer.js';
-import { logger } from '../../logger.js';
-import { normalizePhone, isValidPhone } from '../../whatsapp.js';
+import { deleteOtpByEmailPurpose, deleteOtpById } from '../../otpStore.ts';
+import { sendGoogleAccountEmail, isMailerConfigured } from '../../mailer.ts';
+import { logger } from '../../logger.ts';
+import { normalizePhone, isValidPhone } from '../../whatsapp.ts';
 
 /**
  * Meminta kode pemulihan password via WhatsApp atau email.

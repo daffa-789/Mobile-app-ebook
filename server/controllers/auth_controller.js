@@ -10,11 +10,11 @@
  */
 
 import crypto from 'node:crypto';
-import { DB_DOWN_MESSAGE, authFailureMessage, internalErrorDetail, isDbDown } from '../lib/http.js';
-import { createOneTimeCode, redeemOneTimeCode } from '../lib/oneTimeCode.js';
-import { logger } from '../logger.js';
+import { DB_DOWN_MESSAGE, authFailureMessage, internalErrorDetail, isDbDown } from '../lib/http.ts';
+import { createOneTimeCode, redeemOneTimeCode } from '../lib/oneTimeCode.ts';
+import { logger } from '../logger.ts';
 import { createSessionToken, toPublicUser } from '../auth.js';
-import { resolveFrontendOrigin } from '../lib/origin.js';
+import { resolveFrontendOrigin } from '../lib/origin.ts';
 import {
   MOBILE_STATE_PREFIX,
   MOBILE_HANDOFF_HEADERS,
@@ -22,12 +22,12 @@ import {
   buildMobileHandoffHtml,
 } from '../lib/googleHandoff.js';
 import { ALLOWED_ORIGINS, FRONTEND_ORIGIN } from '../config.js';
-import { RESET_UNIFORM_RESPONSE, RESET_UNIFORM_WA_RESPONSE } from '../services/auth/messages.js';
+import { RESET_UNIFORM_RESPONSE, RESET_UNIFORM_WA_RESPONSE } from '../services/auth/messages.ts';
 import {
   authenticateWithPassword,
   exchangeSessionCode,
   loadCurrentUser,
-} from '../services/auth/session_service.js';
+} from '../services/auth/session_service.ts';
 import { beginRegistration, completeRegistration } from '../services/auth/registration_service.js';
 import {
   requestPasswordReset as requestPasswordResetService,

@@ -1,6 +1,6 @@
 import { DEFAULT_SUPABASE_URL } from './env.js';
 import { createClient } from '@supabase/supabase-js';
-import { logger } from './logger.js';
+import { logger } from './logger.ts';
 
 const resolveSupabaseCredentials = (env = process.env) => {
   const url = env.VITE_SUPABASE_URL || env.SUPABASE_URL || DEFAULT_SUPABASE_URL;

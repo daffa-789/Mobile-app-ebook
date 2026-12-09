@@ -9,7 +9,7 @@
 
 import { Router } from 'express';
 import { requireAuth } from '../auth.js';
-import { wrap } from '../lib/http.js';
+import { wrap } from '../lib/http.ts';
 import {
   exchange,
   googleCallback,

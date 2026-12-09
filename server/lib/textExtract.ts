@@ -16,9 +16,9 @@
 
 import path from 'path';
 import { splitInputPages } from '../../shared/textSearch.js';
-import { createServiceError } from './errors.js';
+import { createServiceError } from './errors.ts';
 import { loadPdfjs } from './pdfjsRuntime.js';
-import { logger } from '../logger.js';
+import { logger } from '../logger.ts';
 
 export const EXTRACTABLE_EXTS = new Set(['pdf', 'docx', 'doc']);
 export const MAX_EXTRACT_BYTES = 25 * 1024 * 1024;

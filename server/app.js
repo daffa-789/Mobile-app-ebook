@@ -21,9 +21,9 @@ import {
   securityHeaders,
   trustProxy,
 } from './middleware/security.js';
-import { apiNotFound } from './middleware/errors.js';
-import { requestContext } from './middleware/requestLog.js';
-import { mountRoutes } from './routes/index.js';
+import { apiNotFound } from './middleware/errors.ts';
+import { requestContext } from './middleware/requestLog.ts';
+import { mountRoutes } from './routes/index.ts';
 
 /** Express app siap pakai: konteks request → keamanan → body → rute → 404 API. */
 export function createApiApp() {

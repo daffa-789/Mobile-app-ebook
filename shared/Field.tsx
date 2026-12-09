@@ -1,5 +1,5 @@
 import type { ElementType, ReactNode } from 'react';
-import { controls, typography } from './styles.js';
+import { controls, typography } from './styles.ts';
 
 /**
  * Satu isian formulir: label + kontrol dengan gaya seragam.

@@ -15,12 +15,12 @@
    toleransi skema ada di `pushGuards.js` — keduanya dipakai modul lain juga. */
 
 import { supabaseServer } from '../db.js';
-import { logger } from '../logger.js';
+import { logger } from '../logger.ts';
 import { PUSH_REMINDER_HOUR } from '../config.js';
-import { todayWib } from './time.js';
+import { todayWib } from './time.ts';
 import { sendWebPush } from './webpush.js';
-import { isPushConfigured, vapidConfig, noteSchemaMissing } from './pushGuards.js';
-import { deactivateSubscription } from './pushSubscriptionStore.js';
+import { isPushConfigured, vapidConfig, noteSchemaMissing } from './pushGuards.ts';
+import { deactivateSubscription } from './pushSubscriptionStore.ts';
 
 const addDaysYmd = (ymd, days) => {
   const [y, m, d] = ymd.split('-').map(Number);

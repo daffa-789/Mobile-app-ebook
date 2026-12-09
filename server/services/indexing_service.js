@@ -1,16 +1,17 @@
 /**
  * Service Layer — Pengindeksan Materi & Pencarian Teks Dalam Buku (Ringkas).
  *
- * Tanpa ekstraksi biner PDF/DOCX otomatis di server: indeks dibangun dari
- * teks masukan Admin (`rawText`/`pages`) pada panel admin, atau langsung dari
- * isi berkas teks polos (TXT/MD/CSV/RTF) di Storage.
+ * Sumber teks, berurutan: masukan Admin (`rawText`/`pages`), berkas teks polos
+ * (TXT/MD/CSV/RTF), lalu ekstraksi otomatis PDF/DOCX dari Storage. Ekstraksi
+ * biner berada di `server/lib/textExtract.js` agar pustaka berat tetap dimuat
+ * secara dinamis.
  */
 
-import path from 'path';
 import { supabaseServer } from '../db.js';
 import { hasActivePro } from '../auth.js';
 import { createServiceError } from '../lib/errors.js';
 import { readContentBuffer } from '../lib/storage.js';
+import { extOfBook, extractBookPages, isExtractableBook } from '../lib/textExtract.js';
 import { logger } from '../logger.js';
 import {
   aggregateIndexTerms,
@@ -72,10 +73,7 @@ async function loadBookForIndex(bookId) {
   return data;
 }
 
-const extOf = (book) =>
-  String(book.content_extension || path.extname(book.content_name || '') || '')
-    .toLowerCase()
-    .replace(/^\./, '');
+const extOf = (book) => extOfBook(book);
 
 export const isPlainTextBook = (bookOrExt) => {
   const ext = typeof bookOrExt === 'string' ? bookOrExt.toLowerCase().replace(/^\./, '') : extOf(bookOrExt);
@@ -86,6 +84,9 @@ async function persistIndexToDb(bookId, pages, indexRows) {
   if (!(await checkDbResult(supabaseServer.from('book_index').delete().eq('book_id', bookId)))) return false;
   if (!(await checkDbResult(supabaseServer.from('book_pages').delete().eq('book_id', bookId)))) return false;
 
+  /* Hapus lalu insert: membangun ulang indeks harus membuang token lama.
+   * Pemanggilan ganda dalam satu instance sudah digabung oleh buildInFlight;
+   * benturan lintas instance ditangkap pemanggil dan jatuh ke cache memori. */
   for (let i = 0; i < pages.length; i += 50) {
     const batch = pages.slice(i, i + 50).map((p) => ({
       book_id: bookId,
@@ -109,13 +110,33 @@ async function persistIndexToDb(bookId, pages, indexRows) {
   return true;
 }
 
+const buildInFlight = new Map();
+
 /**
- * Membangun indeks materi buku dari teks masukan Admin (`rawText`/`pages`) atau file TXT Storage.
+ * Membangun indeks materi buku. Sumber teks, berurutan:
+ * 1. `pages`/`rawText` dari Admin (koreksi manual, atau PDF hasil pindai),
+ * 2. isi berkas teks polos (TXT/MD/CSV/RTF) di Storage,
+ * 3. ekstraksi otomatis PDF/DOCX dari Storage.
+ *
+ * Pemanggilan ganda untuk buku yang sama dalam satu instance digabung agar
+ * ekstraksi berat tidak berjalan dua kali.
  */
-export async function buildBookIndex(bookId, { rawText, pages: customPages } = {}) {
+export function buildBookIndex(bookId, options = {}) {
+  const key = `${bookId}:${options.rawText ? 'text' : Array.isArray(options.pages) ? 'pages' : 'auto'}`;
+  const running = buildInFlight.get(key);
+  if (running) return running;
+
+  const task = buildBookIndexOnce(bookId, options).finally(() => buildInFlight.delete(key));
+  buildInFlight.set(key, task);
+  return task;
+}
+
+async function buildBookIndexOnce(bookId, { rawText, pages: customPages } = {}) {
   const book = await loadBookForIndex(bookId);
 
   let pages = [];
+  let source = 'admin-pages';
+
   if (Array.isArray(customPages) && customPages.length > 0) {
     pages = customPages
       .map((p, idx) => {
@@ -129,12 +150,28 @@ export async function buildBookIndex(bookId, { rawText, pages: customPages } = {
       .filter((p) => p.text.length > 0);
   } else if (typeof rawText === 'string' && rawText.trim()) {
     pages = splitInputPages(rawText);
+    source = 'admin-text';
   } else if (book.content_url && isPlainTextBook(book)) {
     const buffer = await readContentBuffer(book.content_url);
     pages = splitInputPages(buffer.toString('utf-8'));
+    source = 'plain-text';
+  } else if (book.content_url && isExtractableBook(book)) {
+    const buffer = await readContentBuffer(book.content_url);
+    pages = await extractBookPages(book, buffer);
+    source = extOfBook(book);
+
+    /* PDF hasil pindai tidak punya lapisan teks. Halaman kosong tetap
+     * disimpan agar nomor halaman akurat, tetapi bila semuanya kosong tidak
+     * ada gunanya menulis indeks. */
+    if (pages.length === 0 || pages.every((p) => !p.text.trim())) {
+      throw createServiceError(
+        'Tidak ada teks yang dapat diekstrak dari berkas ini. Jika PDF hasil pindai, tempel teksnya pada kolom indeks atau unggah PDF yang memiliki lapisan teks.',
+        { statusCode: 422 },
+      );
+    }
   } else {
     throw createServiceError(
-      'Tempel teks naskah atau muat berkas .txt di formulir Ubah Buku untuk mengindeks buku PDF/DOCX.',
+      'Format berkas ini belum mendukung indeks otomatis. Tempel teksnya pada kolom indeks di formulir Ubah Buku.',
       { statusCode: 400 },
     );
   }
@@ -176,6 +213,7 @@ export async function buildBookIndex(bookId, { rawText, pages: customPages } = {
     totalTokens: indexRows.length,
     uniqueTerms: terms.length,
     storage: storageMode,
+    source,
   };
 }
 
@@ -200,10 +238,19 @@ async function ensureBookPages(book) {
   }
   if (error && !isMissingTableError(error)) throw error;
 
-  if (book.content_url && isPlainTextBook(book)) {
-    const built = await buildBookIndex(book.id);
-    const after = memoryCache.get(book.id);
-    return { pages: after?.pages || [], terms: after?.terms || [], source: built.storage };
+  if (book.content_url && (isPlainTextBook(book) || isExtractableBook(book))) {
+    try {
+      const built = await buildBookIndex(book.id);
+      const after = memoryCache.get(book.id);
+      return { pages: after?.pages || [], terms: after?.terms || [], source: built.storage };
+    } catch (err) {
+      /* PDF pindai atau berkas rusak: pencarian tetap boleh berjalan dengan
+       * hasil kosong, bukan menggagalkan seluruh permintaan. */
+      logger.warn('INDEX', 'Indeks otomatis gagal saat pencarian', {
+        bookId: book.id,
+        pesan: String(err?.message || err).slice(0, 140),
+      });
+    }
   }
   return { pages: [], terms: [], source: 'empty' };
 }

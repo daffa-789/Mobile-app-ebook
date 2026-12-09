@@ -86,21 +86,38 @@ test('Sistem Pengindeksan Materi & Pencarian Teks Sorotan Kuning (Ringkas)', asy
     assert.equal(splitInputPages(longTxt).length, paginateText(longTxt).length);
   });
 
-  await t.test('5. Ekstraktor berat dihapus; pdfjs-dist & mammoth tetap di fungsi bawaannya', () => {
-    assert.equal(
-      fs.existsSync(path.join(root, 'server/lib/textExtractor.js')),
-      false,
-      'server/lib/textExtractor.js harus sudah dihapus agar hemat kode',
+  await t.test('5. Ekstraksi teks otomatis terpisah dan dipakai layanan indeks', async () => {
+    const extractSrc = read('server/lib/textExtract.js');
+    assert.ok(extractSrc.includes("import('mammoth')"), 'DOCX diekstrak dengan mammoth');
+    assert.ok(
+      extractSrc.includes("import('pdfjs-dist/legacy/build/pdf.mjs')"),
+      'PDF diekstrak dengan pdfjs',
     );
-    const indexingSrc = read('server/services/indexing_service.js');
-    assert.equal(indexingSrc.includes('pdfjs-dist'), false);
-    assert.equal(indexingSrc.includes('mammoth'), false);
+    assert.ok(extractSrc.includes('export async function extractBookPages'));
 
-    const pdfPagesSrc = read('server/lib/pdfPages.js');
-    assert.ok(pdfPagesSrc.includes('pdfjs-dist'), 'countPdfPages bawaan tetap memakai pdfjs-dist');
+    const indexingSrc = read('server/services/indexing_service.js');
+    assert.ok(indexingSrc.includes('extractBookPages'), 'Layanan indeks memakai ekstraktor');
+    assert.equal(indexingSrc.includes('mammoth'), false, 'Pustaka berat tidak dimuat statis');
+    assert.equal(indexingSrc.includes('pdfjs-dist'), false, 'Pustaka berat tidak dimuat statis');
 
     const booksServiceSrc = read('server/services/books_service.js');
+    assert.ok(booksServiceSrc.includes('isExtractableBook'), 'Unggahan memicu indeks otomatis');
     assert.ok(booksServiceSrc.includes('mammoth'), 'Pembaca DOCX bawaan tetap memakai mammoth');
+
+    const { isExtractableBook, joinPdfTextItems } = await import('../server/lib/textExtract.js');
+    assert.equal(isExtractableBook('pdf'), true);
+    assert.equal(isExtractableBook({ content_name: 'naskah.docx' }), true);
+    assert.equal(isExtractableBook('txt'), false);
+    assert.equal(
+      joinPdfTextItems([
+        { str: 'Mujahadah' },
+        { str: 'syahriyah' },
+        { str: '.', hasEOL: true },
+        { str: 'Wahidiyah' },
+      ]),
+      'Mujahadah syahriyah.\nWahidiyah',
+      'Spasi antar potongan pdfjs disusun tanpa spasi sebelum tanda baca',
+    );
   });
 
   await t.test('6. Route Express, SQL, Admin, dan Mobile UI terpasang aman & terproteksi', () => {

@@ -20,6 +20,7 @@ import { PDF_PAGE_PROBE_MAX_BYTES, countPdfPages } from '../lib/pdfPages.js';
 import { BOOK_FIELDS, CONTENT_EXTENSIONS } from '../lib/constants.js';
 import { bookInputSchema, parseBooleanFlag } from '../lib/validate.js';
 import { sanitizeHtml } from '../lib/sanitizeHtml.js';
+import { isExtractableBook } from '../lib/textExtract.js';
 import { buildBookIndex, clearMemoryIndexCache, isPlainTextBook } from './indexing_service.js';
 import { logger } from '../logger.js';
 import {
@@ -250,19 +251,27 @@ export async function createBookWithContent({
   });
   if (error) throw error;
 
+  /* Indeks dibangun otomatis untuk semua format yang teksnya dapat dibaca
+   * server. Kegagalan (mis. PDF hasil pindai) tidak membatalkan unggahan;
+   * pesannya dikembalikan sebagai peringatan agar admin tahu buku belum
+   * terindeks dan dapat menempel teksnya bila perlu. */
   const hasRawText = typeof indexText === 'string' && indexText.trim().length > 0;
-  if (hasRawText || isPlainTextBook(storedFields.content_extension)) {
+  const ext = storedFields.content_extension;
+  let indexWarning = null;
+
+  if (hasRawText || isPlainTextBook(ext) || isExtractableBook(ext)) {
     try {
       await buildBookIndex(id, hasRawText ? { rawText: indexText } : {});
     } catch (indexErr) {
+      indexWarning = String(indexErr?.message || indexErr).slice(0, 240);
       logger.warn('INDEX', 'Pengindeksan awal buku gagal setelah unggah', {
         bookId: id,
-        pesan: String(indexErr?.message || indexErr).slice(0, 160),
+        pesan: indexWarning.slice(0, 160),
       });
     }
   }
 
-  return id;
+  return { bookId: id, indexWarning };
 }
 
 export async function getThumbnailTarget(id) {
@@ -391,17 +400,23 @@ export async function updateBook({
   }
 
   const hasRawText = typeof indexText === 'string' && indexText.trim().length > 0;
-  if (hasRawText || (contentPath && isPlainTextBook(updatePayload.content_extension))) {
+  const nextExt = updatePayload.content_extension;
+  let indexWarning = null;
+
+  if (hasRawText || (contentPath && (isPlainTextBook(nextExt) || isExtractableBook(nextExt)))) {
     clearMemoryIndexCache(id);
     try {
       await buildBookIndex(id, hasRawText ? { rawText: indexText } : {});
     } catch (indexErr) {
+      indexWarning = String(indexErr?.message || indexErr).slice(0, 240);
       logger.warn('INDEX', 'Pembaruan indeks buku gagal setelah sunting', {
         bookId: id,
-        pesan: String(indexErr?.message || indexErr).slice(0, 160),
+        pesan: indexWarning.slice(0, 160),
       });
     }
   }
+
+  return { indexWarning };
 }
 
 export async function deleteBook(id) {

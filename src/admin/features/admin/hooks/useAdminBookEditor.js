@@ -30,13 +30,17 @@ export const useAdminBookEditor = ({ headers, loadDashboard }) => {
         timeoutMs: 60000,
       });
       await loadDashboard();
+      const cara =
+        res?.source === 'pdf' || res?.source === 'docx'
+          ? 'diekstraksi otomatis dari berkas'
+          : 'dari teks tersimpan';
       toast.success(
-        `Indeks “${book.title}” siap (${res?.indexedPages || 0} hal, ${res?.uniqueTerms || 0} istilah).`,
+        `Indeks “${book.title}” siap (${res?.indexedPages || 0} hal, ${res?.uniqueTerms || 0} istilah, ${cara}).`,
       );
       return res;
     } catch (err) {
-      if (err?.status === 400) {
-        toast.info('Tempel teks atau muat .txt pada kolom indeks lalu simpan.');
+      if (err?.status === 400 || err?.status === 422) {
+        toast.info(err?.message || 'Tempel teks atau muat .txt pada kolom indeks lalu simpan.');
         startEditBook(book);
       } else {
         toast.error(err?.message || 'Indeks buku belum dapat dibangun.');
@@ -105,21 +109,27 @@ export const useAdminBookEditor = ({ headers, loadDashboard }) => {
         }
 
         if (editingBookId) {
-          await apiJson(`/api/books/${encodeURIComponent(editingBookId)}`, {
+          const res = await apiJson(`/api/books/${encodeURIComponent(editingBookId)}`, {
             method: 'PUT',
             headers,
             body: data,
             timeoutMs: 120000,
           });
           toast.success('Buku berhasil diperbarui.');
+          if (res?.indexWarning) {
+            toast.info(`Indeks otomatis belum lengkap: ${res.indexWarning}`);
+          }
         } else {
-          await apiJson('/api/books/upload', {
+          const res = await apiJson('/api/books/upload', {
             method: 'POST',
             headers,
             body: data,
             timeoutMs: 120000,
           });
           toast.success('Buku berhasil ditambahkan.');
+          if (res?.indexWarning) {
+            toast.info(`Indeks otomatis belum lengkap: ${res.indexWarning}`);
+          }
         }
         setBookForm(EMPTY_BOOK_FORM);
         setEditingBookId(null);

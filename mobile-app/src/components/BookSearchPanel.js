@@ -199,7 +199,8 @@ export const BookSearchPanel = ({
               ) : result && result.indexed === false ? (
                 <View style={s.notice}>
                   <Text style={s.noticeTxt}>
-                    Buku PDF/DOCX ini belum memiliki teks indeks. Minta admin mengisi teks indeks di panel Admin.
+                    Buku ini belum memiliki teks yang dapat dicari. Jika PDF hasil pindai, admin
+                    perlu menambahkan teks indeks.
                   </Text>
                 </View>
               ) : preview ? (

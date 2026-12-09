@@ -40,11 +40,12 @@ export async function countPdfPages(buffer) {
     return null;
   }
 
-  let doc;
+  let loadingTask;
   try {
     // Impor dinamis: pdfjs hanya dimuat ketika benar-benar ada berkas PDF.
     const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
-    doc = await pdfjs.getDocument({ data: bytes }).promise;
+    loadingTask = pdfjs.getDocument({ data: bytes });
+    const doc = await loadingTask.promise;
     const pages = Number(doc?.numPages) || 0;
     if (!pages) {
       logger.warn('BUKU', 'pdfjs mengembalikan 0 halaman');
@@ -58,7 +59,8 @@ export async function countPdfPages(buffer) {
     return null;
   } finally {
     try {
-      await doc?.destroy();
+      /* pdfjs v6: destroy() ada di loading task, bukan di PDFDocumentProxy. */
+      await loadingTask?.destroy();
     } catch {
       // Pelepasan memori bukan bagian dari hasil.
     }

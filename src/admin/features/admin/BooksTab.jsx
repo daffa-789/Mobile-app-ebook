@@ -111,6 +111,11 @@ export const BooksTab = ({
         </div>
       </div>
 
+      <p className="px-1 text-[11px] text-ink-500">
+        Indeks pencarian dibangun otomatis saat buku diunggah. Tombol Indeks dipakai untuk membangun
+        ulang, misalnya setelah naskah diganti.
+      </p>
+
       <div className="overflow-hidden rounded-2xl border border-cream-200 bg-ui-card shadow-[0_1px_2px_rgba(20,18,16,0.04)]">
         {books.length === 0 ? (
           <div className="p-12 text-center">
@@ -193,7 +198,7 @@ export const BooksTab = ({
                       disabled={indexingBookId === book.id}
                       onClick={() => onRebuildIndex(book)}
                       className="inline-flex items-center gap-1.5 rounded-xl border border-brand-200 bg-brand-50 px-2.5 py-2 text-xs font-bold text-brand-700 transition hover:bg-brand-100 disabled:opacity-60 cursor-pointer"
-                      title="Bangun indeks pencarian isi buku"
+                      title="Bangun ulang indeks dari berkas (otomatis untuk PDF/DOCX)"
                       aria-label={`Bangun indeks ${book.title}`}
                     >
                       {indexingBookId === book.id ? (

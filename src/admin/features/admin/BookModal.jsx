@@ -240,9 +240,7 @@ export const BookModal = ({
 
           <div className="rounded-2xl border border-cream-200 bg-cream-50 p-3.5 space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className={typography.fieldLabelSoft}>
-                Teks pencarian &amp; indeks (opsional untuk PDF/DOCX)
-              </span>
+              <span className={typography.fieldLabelSoft}>Teks indeks tambahan (opsional)</span>
               <label className="cursor-pointer rounded-lg bg-brand-100 px-2.5 py-1 text-[11px] font-bold text-brand-800 hover:bg-brand-200">
                 Muat dari .txt
                 <input
@@ -260,13 +258,17 @@ export const BookModal = ({
                 />
               </label>
             </div>
+            <p className="text-[11px] text-ink-500">
+              PDF dan DOCX diekstraksi otomatis saat buku disimpan. Kolom ini hanya perlu diisi bila
+              PDF hasil pindai tidak punya lapisan teks, atau hasil ekstraksi ingin dikoreksi.
+            </p>
             <textarea
               rows={3}
               value={bookForm.index_text || ''}
               onChange={(event) =>
                 setBookForm((form) => ({ ...form, index_text: event.target.value }))
               }
-              placeholder="Tempel teks naskah agar PDF/DOCX bisa dicari & disorot kuning (untuk file TXT kosongkan saja). Opsional: pisahkan dengan [HALAMAN 1], [HALAMAN 2]."
+              placeholder="Kosongkan untuk mengandalkan ekstraksi otomatis. Jika menempel teks, pisahkan halaman dengan [HALAMAN 1], [HALAMAN 2]."
               className="w-full rounded-xl border border-cream-300 bg-ui-card px-3 py-2 text-xs text-ink-800 outline-none placeholder:text-ink-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-200"
             />
           </div>

@@ -129,8 +129,13 @@ booksRouter.post(
   requireAdmin,
   uploadBookFiles,
   wrap(async (req, res) => {
-    const bookId = await createBookWithContent(bookUploadFields(req));
-    res.status(201).json({ success: true, message: 'Buku berhasil diunggah', bookId });
+    const { bookId, indexWarning } = await createBookWithContent(bookUploadFields(req));
+    res.status(201).json({
+      success: true,
+      message: 'Buku berhasil diunggah',
+      bookId,
+      ...(indexWarning ? { indexWarning } : {}),
+    });
   }),
 );
 
@@ -279,8 +284,12 @@ booksRouter.put(
   requireAdmin,
   uploadBookFiles,
   wrap(async (req, res) => {
-    await updateBook({ id: req.params.id, ...bookUploadFields(req) });
-    res.json({ success: true, message: 'Buku berhasil diperbarui' });
+    const { indexWarning } = await updateBook({ id: req.params.id, ...bookUploadFields(req) });
+    res.json({
+      success: true,
+      message: 'Buku berhasil diperbarui',
+      ...(indexWarning ? { indexWarning } : {}),
+    });
   }),
 );
 

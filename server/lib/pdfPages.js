@@ -11,6 +11,7 @@
  */
 
 import { logger } from '../logger.js';
+import { loadPdfjs } from './pdfjsRuntime.js';
 
 /** Batas ukuran berkas yang boleh ditelan ke memori untuk dihitung. */
 export const PDF_PAGE_PROBE_MAX_BYTES = 25 * 1024 * 1024;
@@ -43,7 +44,7 @@ export async function countPdfPages(buffer) {
   let loadingTask;
   try {
     // Impor dinamis: pdfjs hanya dimuat ketika benar-benar ada berkas PDF.
-    const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
+    const pdfjs = await loadPdfjs();
     loadingTask = pdfjs.getDocument({ data: bytes });
     const doc = await loadingTask.promise;
     const pages = Number(doc?.numPages) || 0;

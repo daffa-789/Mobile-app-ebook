@@ -17,6 +17,7 @@
 import path from 'path';
 import { splitInputPages } from '../../shared/textSearch.js';
 import { createServiceError } from './errors.js';
+import { loadPdfjs } from './pdfjsRuntime.js';
 import { logger } from '../logger.js';
 
 export const EXTRACTABLE_EXTS = new Set(['pdf', 'docx', 'doc']);
@@ -147,7 +148,7 @@ export async function extractPdfPages(buffer, { maxPages = MAX_PDF_PAGES } = {})
 
   let loadingTask;
   try {
-    const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
+    const pdfjs = await loadPdfjs();
     /* verbosity 0: PDF tanpa font tersemat memicu peringatan per halaman;
      * teksnya tetap terbaca dan tidak perlu memenuhi log produksi. */
     loadingTask = pdfjs.getDocument({ data: bytes, verbosity: 0 });

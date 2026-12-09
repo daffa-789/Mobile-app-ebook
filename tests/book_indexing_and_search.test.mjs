@@ -89,11 +89,16 @@ test('Sistem Pengindeksan Materi & Pencarian Teks Sorotan Kuning (Ringkas)', asy
   await t.test('5. Ekstraksi teks otomatis terpisah dan dipakai layanan indeks', async () => {
     const extractSrc = read('server/lib/textExtract.js');
     assert.ok(extractSrc.includes("import('mammoth')"), 'DOCX diekstrak dengan mammoth');
-    assert.ok(
-      extractSrc.includes("import('pdfjs-dist/legacy/build/pdf.mjs')"),
-      'PDF diekstrak dengan pdfjs',
-    );
+    assert.ok(extractSrc.includes('loadPdfjs()'), 'PDF diekstrak dengan pdfjs');
     assert.ok(extractSrc.includes('export async function extractBookPages'));
+
+    const runtimeSrc = read('server/lib/pdfjsRuntime.js');
+    assert.ok(runtimeSrc.includes("import('pdfjs-dist/legacy/build/pdf.mjs')"));
+    assert.ok(
+      runtimeSrc.includes("import('pdfjs-dist/legacy/build/pdf.worker.mjs')"),
+      'Worker pdfjs harus diimpor literal agar Vercel menyertakannya',
+    );
+    assert.ok(read('server/lib/pdfPages.js').includes('loadPdfjs'));
 
     const indexingSrc = read('server/services/indexing_service.js');
     assert.ok(indexingSrc.includes('extractBookPages'), 'Layanan indeks memakai ekstraktor');

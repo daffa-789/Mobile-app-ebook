@@ -20,7 +20,7 @@ const activeJwtSecret = resolveJwtSecret(process.env);
 
 if (!JWT_SECRET) {
   console.warn(
-    '\x1b[33m[AUTH] ⚠️  JWT_SECRET belum diset — memakai secret acak yang berganti tiap proses, sehingga semua sesi development hangus saat server restart. Set JWT_SECRET di server/.env.\x1b[0m',
+    '\x1b[33m[AUTH] ⚠️  JWT_SECRET belum diset — memakai secret acak yang berganti tiap proses, sehingga semua sesi development hangus saat server restart. Set JWT_SECRET di .env root.\x1b[0m',
   );
 }
 const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '12h';

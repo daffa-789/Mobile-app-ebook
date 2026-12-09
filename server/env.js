@@ -1,6 +1,5 @@
-// Central environment loader. E2E runs never load the production .env files.
+// Load the single root environment file. E2E credentials use dedicated E2E_* keys.
 import dotenv from 'dotenv';
-import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
@@ -20,7 +19,7 @@ const configureE2eEnvironment = () => {
 
   if (!projectRef || !supabaseUrl || !secretKey) {
     throw new Error(
-      '[E2E] Konfigurasi belum lengkap. Isi .env.e2e di root dengan URL, project ref, serta secret key dari project Supabase khusus tes.',
+      '[E2E] Konfigurasi belum lengkap. Isi E2E_SUPABASE_URL, E2E_SUPABASE_PROJECT_REF, dan E2E_SUPABASE_SECRET_KEY pada .env root dengan kredensial project khusus tes.',
     );
   }
 
@@ -100,13 +99,8 @@ const configureE2eEnvironment = () => {
 };
 
 if (isE2eEnvironment) {
-  const e2eEnvPath = path.join(rootDir, '.env.e2e');
-  if (fs.existsSync(e2eEnvPath)) {
-    dotenv.config({ path: e2eEnvPath, override: true });
-  }
+  dotenv.config({ path: path.join(rootDir, '.env'), override: true });
   configureE2eEnvironment();
 } else {
   dotenv.config({ path: path.join(rootDir, '.env'), override: true });
-  dotenv.config({ path: path.join(here, '.env'), override: true });
-  dotenv.config({ override: true });
 }

@@ -6,7 +6,7 @@ Suite E2E memakai layanan Supabase sungguhan, tetapi wajib diarahkan ke project 
 
 1. Buat project Supabase terpisah khusus E2E. Jangan salin data produksi atau gunakan project staging yang dipakai bersama QA.
 2. Pada project yang masih kosong, jalankan `supabase_database/full_setup.sql` melalui SQL Editor Supabase. Skrip itu menghapus dan membuat ulang tabel, jadi jangan jalankan pada project yang sudah menyimpan data.
-3. Buat `.env.e2e` langsung di root repo. Isi URL, project ref, dan secret API key dari project tes tersebut. Key ini melewati RLS, jadi simpan hanya di `.env.e2e` lokal dan jangan pernah commit atau kirim melalui chat. Key lama `service_role` juga diterima.
+3. Simpan `E2E_SUPABASE_URL`, `E2E_SUPABASE_PROJECT_REF`, dan `E2E_SUPABASE_SECRET_KEY` pada `.env` root, menggunakan kredensial dari project khusus tes. Key ini melewati RLS, jadi jangan pernah commit atau kirim melalui chat. Key lama `service_role` juga diterima.
 
 ## Menjalankan suite
 
@@ -14,4 +14,4 @@ Jalankan `npm run test:e2e`. Sebelum setiap tier, suite meng-upsert tiga akun, d
 
 Tes pembayaran, email, WhatsApp, OAuth, push, dan cron dinonaktifkan di proses E2E. QRIS diharapkan menjawab sebagai gateway tidak tersedia; tidak ada transaksi sungguhan yang dibuat.
 
-`.env.e2e` sudah tercakup oleh aturan `.env*` di `.gitignore`; jangan commit kredensial project tes.
+`.env` root sudah tercakup oleh aturan `.env*` di `.gitignore`; jangan commit kredensial project tes.

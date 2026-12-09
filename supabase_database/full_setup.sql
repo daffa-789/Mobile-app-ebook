@@ -313,6 +313,22 @@ ALTER TABLE public.events ADD COLUMN IF NOT EXISTS reminder_hour VARCHAR(5) DEFA
 NOTIFY pgrst, 'reload schema';
 
 -- ════════════════════════════════════════════════════════════════════════════
+-- PATCH pembersihan fitur yang sudah dipensiunkan — idempoten.
+-- Menghapus sisa tabel/RPC carousel dan rate limit terdistribusi.
+-- ════════════════════════════════════════════════════════════════════════════
+
+DROP TABLE IF EXISTS public.carousel_slides CASCADE;
+DROP TABLE IF EXISTS public.api_rate_limit_buckets CASCADE;
+
+DROP FUNCTION IF EXISTS public.increment_api_rate_limit(TEXT, INTEGER);
+DROP FUNCTION IF EXISTS public.decrement_api_rate_limit(TEXT, INTEGER);
+DROP FUNCTION IF EXISTS public.reset_api_rate_limit(TEXT, INTEGER);
+
+ALTER TABLE public.events DROP COLUMN IF EXISTS show_in_carousel;
+
+NOTIFY pgrst, 'reload schema';
+
+-- ════════════════════════════════════════════════════════════════════════════
 -- PATCH Naskah di Storage — idempoten, aman untuk basis data yang sudah berisi data.
 --
 -- Naskah buku disimpan di bucket privat `buku`, bukan sebagai data URL di

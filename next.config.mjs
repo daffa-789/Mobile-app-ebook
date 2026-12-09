@@ -2,7 +2,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 /* @next/env dikirim sebagai CJS; impor lewat createRequire karena next.config.mjs
- * adalah ESM. Muat .env/.env.local sebelum nextConfig dievaluasi agar blok `env`
+ * adalah ESM. Muat .env sebelum nextConfig dievaluasi agar blok `env`
  * di bawah pasti membaca VITE_SUPABASE_* di semua konteks (build lokal, Vercel). */
 const { loadEnvConfig } = createRequire(import.meta.url)('@next/env');
 loadEnvConfig(process.cwd());
@@ -40,7 +40,7 @@ const nextConfig = {
    * blok ini, klien admin (landing & /admin) kehilangan kunci anonim Supabase →
    * supabase = null → unggah naskah lewat upload-intent + uploadToSignedUrl
    * gagal ("Supabase Storage belum terkonfigurasi"). Nilai dibaca saat build:
-   * dari .env lokal maupun env proyek Vercel (keduanya memakai nama VITE_*). */
+   * dari .env root maupun env proyek Vercel (keduanya memakai nama VITE_*). */
   env: {
     VITE_SUPABASE_URL: process.env.VITE_SUPABASE_URL,
     VITE_SUPABASE_ANON_KEY: process.env.VITE_SUPABASE_ANON_KEY,

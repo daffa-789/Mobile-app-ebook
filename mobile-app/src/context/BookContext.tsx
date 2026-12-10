@@ -1,8 +1,8 @@
 import { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { apiRequest } from '../api/client.js';
-import { useAuth } from './AuthContext.js';
-import { normalizeBook, normalizeEvent, normalizeSubscription } from '../lib/catalog.js';
+import { apiRequest } from '../api/client.ts';
+import { useAuth } from './AuthContext.tsx';
+import { normalizeBook, normalizeEvent, normalizeSubscription } from '../lib/catalog.ts';
 
 const BookContext = createContext(null);
 

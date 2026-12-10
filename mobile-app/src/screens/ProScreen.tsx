@@ -17,11 +17,11 @@ import {
   checkPaymentStatus,
   cancelPayment,
   getQrImageUrl,
-} from '../api/payments.js';
-import { generateQrPng } from '../lib/qr.js';
-import { formatRupiah } from '../lib/catalog.js';
-import { getProDurationSummary } from '../lib/proMembership.js';
-import { copyTextWithToast } from '../lib/clipboard.js';
+} from '../api/payments.ts';
+import { generateQrPng } from '../lib/qr.ts';
+import { formatRupiah } from '../lib/catalog.ts';
+import { getProDurationSummary } from '../lib/proMembership.ts';
+import { copyTextWithToast } from '../lib/clipboard.ts';
 
 export const ProScreen = ({ onOpenAuth }) => {
   const { user, isPro, entitlementNow, refreshSession } = useAuth();
@@ -197,7 +197,7 @@ export const ProScreen = ({ onOpenAuth }) => {
   });
   const expiryText = null;
   /* Satu-satunya aksi di kartu QRIS: salin tautan gambar, lalu popup
-   * "berhasil di salin". Detailnya ada di lib/clipboard.js supaya layar
+   * "berhasil di salin". Detailnya ada di lib/clipboard.ts supaya layar
    * ini tetap fokus pada tampilan. */
   const handleCopyQrLink = async () => {
     const result = await copyTextWithToast(simulatorQrLink);

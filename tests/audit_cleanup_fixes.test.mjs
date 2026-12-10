@@ -49,7 +49,7 @@ test('Audit fixes: admin AppContext, mobile AuthScreen styles, and Profile serve
 
   await t.test('ReaderScreen & BookContext have dead PDF notice and carousel fetch removed', () => {
     const readerSrc = read('mobile-app/src/screens/ReaderScreen.tsx');
-    const bookCtxSrc = read('mobile-app/src/context/BookContext.js');
+    const bookCtxSrc = read('mobile-app/src/context/BookContext.tsx');
 
     assert.ok(!readerSrc.includes('pdfNoticeCard'), 'Unreachable pdfNoticeCard removed');
     assert.ok(!readerSrc.includes("from '../theme'"), 'Unused theme import removed');

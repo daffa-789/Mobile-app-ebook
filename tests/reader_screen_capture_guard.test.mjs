@@ -123,7 +123,7 @@ test('modul native menaikkan versi & runtime 0.1.9', () => {
   assert.equal(appJson.expo.android.versionCode, 11);
   assert.deepEqual(appJson.expo.runtimeVersion, { policy: 'appVersion' });
   assert.match(
-    read('mobile-app/src/config/constants.js'),
+    read('mobile-app/src/config/constants.ts'),
     /export const APP_VERSION = '0\.1\.9'/,
     'versi di layar Profil harus sama dengan expo.version',
   );

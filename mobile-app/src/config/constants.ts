@@ -1,5 +1,5 @@
 /**
- * @file mobile-app/src/config/constants.js
+ * @file mobile-app/src/config/constants.ts
  * @description Centralized configuration and environment constants for Mobile App.
  */
 

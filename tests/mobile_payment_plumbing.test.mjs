@@ -12,7 +12,7 @@ import {
   crc32,
   adler32,
   bytesToBase64,
-} from '../mobile-app/src/lib/qr.js';
+} from '../mobile-app/src/lib/qr.ts';
 
 test('Mobile Payment QRIS & Plumbing Suite', async (t) => {
   const SAMPLE_QRIS =
@@ -89,7 +89,7 @@ test('Mobile Payment QRIS & Plumbing Suite', async (t) => {
   });
 
   await t.test('8. payments.js exports required payment methods', async () => {
-    const payments = await import('../mobile-app/src/api/payments.js');
+    const payments = await import('../mobile-app/src/api/payments.ts');
     assert.strictEqual(typeof payments.createPaymentCharge, 'function');
     assert.strictEqual(typeof payments.checkPaymentStatus, 'function');
     assert.strictEqual(typeof payments.cancelPayment, 'function');
@@ -98,7 +98,7 @@ test('Mobile Payment QRIS & Plumbing Suite', async (t) => {
   });
 
   await t.test('9. getQrImageUrl constructs valid endpoint url', async () => {
-    const { getQrImageUrl } = await import('../mobile-app/src/api/payments.js');
+    const { getQrImageUrl } = await import('../mobile-app/src/api/payments.ts');
     const url = getQrImageUrl('ORDER-12345');
     assert.ok(url.includes('/payments/qris/ORDER-12345/qr.png'));
     assert.strictEqual(getQrImageUrl(null), null);

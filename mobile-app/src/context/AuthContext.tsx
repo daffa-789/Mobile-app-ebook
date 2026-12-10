@@ -10,6 +10,7 @@ import { safeDecodeUriComponent } from '../lib/authUrl';
 const AuthContext = createContext(null);
 
 const MAX_TIMEOUT_MS = 2_147_483_647;
+const isDateValue = (value: unknown): value is Date => value instanceof Date;
 
 const hasActiveProEntitlement = (user, now = Date.now()) => {
   const hasProFlag =
@@ -26,8 +27,8 @@ const hasActiveProEntitlement = (user, now = Date.now()) => {
   // Pro tanpa tanggal kedaluwarsa adalah akses manual admin, sama seperti backend.
   if (expiresAt === null || expiresAt === undefined || expiresAt === '') return true;
 
-  const expiresAtMs = expiresAt instanceof Date ? expiresAt.getTime() : Date.parse(expiresAt);
-  const nowMs = now instanceof Date ? now.getTime() : Number(now);
+  const expiresAtMs = isDateValue(expiresAt) ? expiresAt.getTime() : Date.parse(expiresAt);
+  const nowMs = Number(now);
   return Number.isFinite(expiresAtMs) && Number.isFinite(nowMs) && expiresAtMs > nowMs;
 };
 
@@ -49,7 +50,7 @@ export const AuthProvider = ({ children }) => {
   const proExpiryMs =
     rawProExpiry === null || rawProExpiry === undefined || rawProExpiry === ''
       ? null
-      : rawProExpiry instanceof Date
+      : isDateValue(rawProExpiry)
         ? rawProExpiry.getTime()
         : Date.parse(rawProExpiry);
 

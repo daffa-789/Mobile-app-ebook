@@ -414,10 +414,10 @@ suite.test('F23: Mobile Shell & Bottom Tabs Architecture', async () => {
 });
 
 suite.test('F24: Mobile Editorial Elegan Theme Tokens Matching component.json', async () => {
-  const themePath = path.resolve(rootDir, 'mobile-app/src/theme.js');
-  assert.ok(fs.existsSync(themePath), 'mobile-app/src/theme.js must exist');
+  const themePath = path.resolve(rootDir, 'mobile-app/src/theme.ts');
+  assert.ok(fs.existsSync(themePath), 'mobile-app/src/theme.ts must exist');
 
-  const themeModule = await import('../../mobile-app/src/theme.js');
+  const themeModule = await import('../../mobile-app/src/theme.ts');
   const theme = themeModule.theme;
 
   const componentJsonPath = path.resolve(rootDir, 'component.json');
@@ -442,8 +442,8 @@ suite.test('F24: Mobile Editorial Elegan Theme Tokens Matching component.json', 
 });
 
 suite.test('F25: Mobile Auth & SecureStore DTO Contract Alignment', async () => {
-  const authContextPath = path.resolve(rootDir, 'mobile-app/src/context/AuthContext.js');
-  assert.ok(fs.existsSync(authContextPath), 'mobile-app/src/context/AuthContext.js must exist');
+  const authContextPath = path.resolve(rootDir, 'mobile-app/src/context/AuthContext.tsx');
+  assert.ok(fs.existsSync(authContextPath), 'mobile-app/src/context/AuthContext.tsx must exist');
 
   const authContent = fs.readFileSync(authContextPath, 'utf-8');
   assert.ok(
@@ -492,8 +492,8 @@ suite.test('F28: Mobile Anti-Screenshot Guard Specification', async () => {
 });
 
 suite.test('F29: Mobile Offline Manuscript Cache & Storage Manifest', async () => {
-  const bookContextPath = path.resolve(rootDir, 'mobile-app/src/context/BookContext.js');
-  assert.ok(fs.existsSync(bookContextPath), 'BookContext.js must exist');
+  const bookContextPath = path.resolve(rootDir, 'mobile-app/src/context/BookContext.tsx');
+  assert.ok(fs.existsSync(bookContextPath), 'BookContext.tsx must exist');
 
   const bookContext = fs.readFileSync(bookContextPath, 'utf-8');
   assert.ok(

@@ -12,13 +12,13 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createSecureOauthState, safeDecodeUriComponent } from '../mobile-app/src/lib/authUrl.js';
+import { createSecureOauthState, safeDecodeUriComponent } from '../mobile-app/src/lib/authUrl.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (relative) => fs.readFileSync(path.join(ROOT, relative), 'utf8');
 
 test('state OAuth memakai CSPRNG, bukan Math.random', () => {
-  const lib = read('mobile-app/src/lib/authUrl.js');
+  const lib = read('mobile-app/src/lib/authUrl.ts');
   assert.ok(!lib.includes('Math.random'), 'helper tidak boleh memakai PRNG yang bisa diprediksi');
   assert.match(lib, /randomUUID|getRandomValues/);
 
@@ -40,7 +40,7 @@ test('decode URI aman pada input rusak', () => {
   assert.equal(safeDecodeUriComponent('%E0%A4%A'), '%E0%A4%A');
   assert.equal(safeDecodeUriComponent(undefined, 'fallback'), 'fallback');
 
-  for (const file of ['mobile-app/App.tsx', 'mobile-app/src/context/AuthContext.js']) {
+  for (const file of ['mobile-app/App.tsx', 'mobile-app/src/context/AuthContext.tsx']) {
     const src = read(file);
     assert.match(src, /safeDecodeUriComponent\(/, `${file} memakai helper decode aman`);
     assert.ok(
@@ -51,7 +51,7 @@ test('decode URI aman pada input rusak', () => {
 });
 
 test('sesi browser Google diserialisasi dan konfigurasi native tidak melempar', () => {
-  const src = read('mobile-app/src/context/AuthContext.js');
+  const src = read('mobile-app/src/context/AuthContext.tsx');
   assert.match(src, /browserSessionRef/);
   assert.match(src, /if \(browserSessionRef\.current\)/, 'tab kedua dicegah');
   assert.match(src, /sessionPromise\.then\(releaseSession, releaseSession\)/);
@@ -74,7 +74,7 @@ test('pembatalan QRIS menunggu server dan polling tidak tumpang tindih', () => {
 });
 
 test('fallback API rilis memakai HTTPS, dev tetap emulator', () => {
-  const src = read('mobile-app/src/config/constants.js');
+  const src = read('mobile-app/src/config/constants.ts');
   assert.match(src, /IS_RELEASE_BUILD/);
   assert.match(src, /https:\/\/mobile-app-ebook\.vercel\.app\/api/);
   assert.ok(!src.includes('mobile-app-expo-sooty.vercel.app'), 'domain lama dihapus');
@@ -117,7 +117,7 @@ test('komentar versi sudah mengikuti 0.1.9', () => {
     /TIDAK bisa dikirim lewat EAS Update/,
     'batas OTA native wajib didokumentasikan',
   );
-  const constants = read('mobile-app/src/config/constants.js');
+  const constants = read('mobile-app/src/config/constants.ts');
   assert.ok(!constants.includes('Rilis v0.1.5 memakai Hermes'), 'komentar versi lama dibuang');
   assert.match(constants, /APP_VERSION = '0\.1\.9'/);
 });
@@ -134,9 +134,9 @@ test('rilis 0.1.9: modul native terlarang tetap tidak dipakai', () => {
     'mobile-app/src/screens/AuthScreen.tsx',
     'mobile-app/src/screens/ProScreen.tsx',
     'mobile-app/src/screens/ProfileScreen.tsx',
-    'mobile-app/src/context/AuthContext.js',
-    'mobile-app/src/config/constants.js',
-    'mobile-app/src/lib/authUrl.js',
+    'mobile-app/src/context/AuthContext.tsx',
+    'mobile-app/src/config/constants.ts',
+    'mobile-app/src/lib/authUrl.ts',
   ];
   for (const file of mobileFiles) {
     const src = read(file);

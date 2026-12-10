@@ -1,6 +1,6 @@
 /**
  * @file tests/m2_challenger_mobile_timeout.test.mjs
- * @description Adversarial empirical stress test for mobile-app/src/api/client.js:
+ * @description Adversarial empirical stress test for mobile-app/src/api/client.ts:
  *  - AbortController timeout on delayed server response
  *  - EXPO_PUBLIC_API_TIMEOUT_MS env variable propagation
  *  - Fast request success and timer cleanup
@@ -216,7 +216,7 @@ test('Mobile API Client Environment Variable Threshold Test in Subprocess', asyn
       const scriptCode = `
       import { register } from 'node:module';
       register('./tests/helpers/rn_loader.mjs', import.meta.url);
-      const client = await import('./mobile-app/src/api/client.js');
+      const client = await import('./mobile-app/src/api/client.ts');
 
       const start = Date.now();
       try {

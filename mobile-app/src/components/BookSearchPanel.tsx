@@ -10,7 +10,7 @@ import {
   View,
 } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { apiRequest } from '../api/client.js';
+import { apiRequest } from '../api/client.ts';
 import { HighlightedText } from './HighlightedText';
 
 /**

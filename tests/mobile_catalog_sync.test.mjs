@@ -9,7 +9,7 @@ import {
   htmlToPlainText,
   paginateText,
   buildReaderFallback,
-} from '../mobile-app/src/lib/catalog.js';
+} from '../mobile-app/src/lib/catalog.ts';
 
 test('Mobile Catalog Synchronization & Helpers Suite', async (t) => {
   await t.test('1. formatRupiah formats currency correctly', () => {

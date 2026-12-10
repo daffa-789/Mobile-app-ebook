@@ -324,7 +324,7 @@ suite.test('TC2.14: Anti-Screenshot Guard Lifecycle Specification', () => {
 });
 
 suite.test('TC2.15: Mobile Offline Catalog Network Failure Fallback', () => {
-  // Verification of fallback catalog behavior in mobile-app/src/context/BookContext.js
+  // Verification of fallback catalog behavior in mobile-app/src/context/BookContext.tsx
   const defaultBooks = [
     { id: 'buku-1', title: 'Kitab Sholawat Wahidiyah Lengkap' },
     { id: 'buku-2', title: 'Kuliah Wahidiyah & Pokok Ajaran' },

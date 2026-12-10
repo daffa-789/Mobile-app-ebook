@@ -22,8 +22,8 @@ import Pdf from 'react-native-pdf';
 import { usePreventScreenCapture } from 'expo-screen-capture';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useBooks } from '../context/BookContext';
-import { apiRequest } from '../api/client.js';
-import { htmlToPlainText, paginateText, buildReaderFallback } from '../lib/catalog.js';
+import { apiRequest } from '../api/client.ts';
+import { htmlToPlainText, paginateText, buildReaderFallback } from '../lib/catalog.ts';
 import { HighlightedText } from '../components/HighlightedText';
 import { BookSearchPanel } from '../components/BookSearchPanel';
 

@@ -1,6 +1,6 @@
 /**
  * @file tests/m2_mobile_calendar.test.mjs
- * @description Uji unit helper kalender mobile-app (`mobile-app/src/lib/calendar.js`)
+ * @description Uji unit helper kalender mobile-app (`mobile-app/src/lib/calendar.ts`)
  * dan penjaga agar layar Agenda tidak kembali memakai bulan yang di-hardcode.
  */
 
@@ -22,7 +22,7 @@ import {
   parseIsoDate,
   shiftMonth,
   toIsoDate,
-} from '../mobile-app/src/lib/calendar.js';
+} from '../mobile-app/src/lib/calendar.ts';
 
 const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 

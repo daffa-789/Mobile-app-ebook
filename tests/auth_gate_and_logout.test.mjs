@@ -62,8 +62,8 @@ describe('Kompatibilitas startup autentikasi native dan web', () => {
 
 describe('Auth Gate & Logout Behavior Verification', () => {
   it('1. AuthContext: initial state must not force auto-login if storage is empty', () => {
-    const authContextPath = path.resolve(rootDir, 'mobile-app/src/context/AuthContext.js');
-    assert.ok(fs.existsSync(authContextPath), 'AuthContext.js exists');
+    const authContextPath = path.resolve(rootDir, 'mobile-app/src/context/AuthContext.tsx');
+    assert.ok(fs.existsSync(authContextPath), 'AuthContext.tsx exists');
 
     const src = fs.readFileSync(authContextPath, 'utf-8');
 
@@ -85,7 +85,7 @@ describe('Auth Gate & Logout Behavior Verification', () => {
   });
 
   it('2. AuthContext: provides login, register, and clean logout with SecureStore sync', () => {
-    const authContextPath = path.resolve(rootDir, 'mobile-app/src/context/AuthContext.js');
+    const authContextPath = path.resolve(rootDir, 'mobile-app/src/context/AuthContext.tsx');
     const src = fs.readFileSync(authContextPath, 'utf-8');
 
     assert.ok(src.includes('const login = async'), 'login function exists');
@@ -343,7 +343,7 @@ describe('Auth Gate & Logout Behavior Verification', () => {
     assert.ok(helpSrc.includes('guest ?'), 'urutan menu tamu dan pengguna tetap berbeda');
   });
 
-  it('9. api/client.js: 401 tanpa token tidak memicu auto-logout tamu', () => {
+  it('9. api/client.ts: 401 tanpa token tidak memicu auto-logout tamu', () => {
     const src = fs.readFileSync(path.resolve(rootDir, 'mobile-app/src/api/client.ts'), 'utf-8');
     assert.ok(
       src.includes('res.status === 401 && token && !isSessionFreeEndpoint(endpoint)'),

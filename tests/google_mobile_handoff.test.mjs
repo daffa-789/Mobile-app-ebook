@@ -112,7 +112,7 @@ test('Handoff OAuth mobile: URL intent, HTML aman, dan callback tanpa 302 buta',
       'utf8',
     );
     const ctxSrc = fs.readFileSync(
-      path.join(ROOT_DIR, 'mobile-app', 'src', 'context', 'AuthContext.js'),
+      path.join(ROOT_DIR, 'mobile-app', 'src', 'context', 'AuthContext.tsx'),
       'utf8',
     );
 

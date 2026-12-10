@@ -7,7 +7,7 @@ import {
   MS_PER_DAY,
   PRO_PLAN_DURATION_DAYS,
   getProDurationSummary,
-} from '../mobile-app/src/lib/proMembership.js';
+} from '../mobile-app/src/lib/proMembership.ts';
 
 const ROOT_DIR = process.cwd();
 const read = (rel) => fs.readFileSync(path.join(ROOT_DIR, rel), 'utf8');
@@ -103,7 +103,7 @@ test('Durasi masa langganan Pro mobile (sebelah Paket Bulanan)', async (t) => {
 
   await t.test('ProScreen & AuthContext memasang badge durasi di sebelah Paket Bulanan', () => {
     const proSrc = read('mobile-app/src/screens/ProScreen.tsx');
-    const authCtxSrc = read('mobile-app/src/context/AuthContext.js');
+    const authCtxSrc = read('mobile-app/src/context/AuthContext.tsx');
 
     assert.match(proSrc, /planHeaderRow[\s\S]*Paket Bulanan[\s\S]*durationSummary\.badgeLabel/);
     assert.match(proSrc, /getProDurationSummary\(\{/);

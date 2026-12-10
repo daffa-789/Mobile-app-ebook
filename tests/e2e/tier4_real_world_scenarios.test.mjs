@@ -181,8 +181,8 @@ suite.test(
       'Adaptive icon background matches theme emerald design',
     );
 
-    // 2. Verify design tokens in theme.js
-    const themeModule = await import('../../mobile-app/src/theme.js');
+    // 2. Verify design tokens in theme.ts
+    const themeModule = await import('../../mobile-app/src/theme.ts');
     const theme = themeModule.theme;
     assert.equal(theme.colors.primary, '#14523A', 'Primary brand is emerald');
     assert.equal(theme.colors.background, '#FBF8F3', 'Canvas is warm cream');

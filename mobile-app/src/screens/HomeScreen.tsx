@@ -14,7 +14,7 @@ import { Feather } from '@expo/vector-icons';
 import { theme } from '../theme';
 import { useBooks } from '../context/BookContext';
 import { useAuth } from '../context/AuthContext';
-import { apiRequest } from '../api/client.js';
+import { apiRequest } from '../api/client.ts';
 import { HighlightedText } from '../components/HighlightedText';
 
 const CARD_GAP = 16;

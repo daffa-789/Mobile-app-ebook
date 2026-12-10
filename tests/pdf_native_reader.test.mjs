@@ -103,5 +103,5 @@ test('modul native baru menaikkan versi & versionCode (tidak boleh lewat OTA lam
   assert.equal(appJson.expo.android.versionCode, 11);
   assert.deepEqual(appJson.expo.runtimeVersion, { policy: 'appVersion' });
   assert.equal(appJson.expo.jsEngine, undefined, 'Hermes V1 tidak boleh dimatikan');
-  assert.match(read('mobile-app/src/config/constants.js'), /export const APP_VERSION = '0\.1\.9'/);
+  assert.match(read('mobile-app/src/config/constants.ts'), /export const APP_VERSION = '0\.1\.9'/);
 });

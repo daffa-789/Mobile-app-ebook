@@ -29,7 +29,7 @@ test('SDK Google Sign-In native tetap terdaftar pada rilis 0.1.9', () => {
 });
 
 test('helper native memaksa pemilih akun dan aman di platform non-Android', () => {
-  const src = read('mobile-app/src/lib/googleNative.js');
+  const src = read('mobile-app/src/lib/googleNative.ts');
 
   assert.match(src, /Platform\.OS !== 'android'/, 'web/iOS tidak boleh memuat SDK native');
   assert.match(src, /await import\('@react-native-google-signin\/google-signin'\)/);
@@ -48,7 +48,7 @@ test('helper native memaksa pemilih akun dan aman di platform non-Android', () =
 });
 
 test('AuthContext memakai native dulu, browser hanya sebagai fallback', () => {
-  const src = read('mobile-app/src/context/AuthContext.js');
+  const src = read('mobile-app/src/context/AuthContext.tsx');
 
   assert.match(src, /const startGoogleLogin = async/);
   assert.match(src, /signInWithGoogleNative\(\)/);

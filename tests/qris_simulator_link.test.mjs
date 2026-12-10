@@ -55,7 +55,7 @@ test('kartu QRIS minimal: hanya Salin Tautan dan tombol X', () => {
 });
 
 test('popup "berhasil di salin" memakai clipboard bawaan, bukan modul native baru', () => {
-  const lib = read('mobile-app/src/lib/clipboard.js');
+  const lib = read('mobile-app/src/lib/clipboard.ts');
   const src = read('mobile-app/src/screens/ProScreen.tsx');
 
   assert.match(lib, /COPIED_MESSAGE = 'berhasil di salin'/, 'teks popup persis sesuai permintaan');
@@ -146,7 +146,7 @@ test('modul native terlarang clipboard/media-library/sharing tetap tidak dipakai
 });
 
 test('PNG QR di layar valid dan base64-nya sama dengan byte aslinya', async () => {
-  const { generateQrPng, bytesToBase64 } = await import('../mobile-app/src/lib/qr.js');
+  const { generateQrPng, bytesToBase64 } = await import('../mobile-app/src/lib/qr.ts');
   const contoh =
     '00020101021226600016ID.CO.SHOPEE.WWW011893600523000000000102152026110800000015204581253033605802ID5914Wahidiyah Book6006Kediri61056411562070703A016304ABCD';
   const { dataUri, png } = generateQrPng(contoh, { cellSize: 8, margin: 4 });

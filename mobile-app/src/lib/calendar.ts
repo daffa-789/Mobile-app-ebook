@@ -1,5 +1,5 @@
 /**
- * @file mobile-app/src/lib/calendar.js
+ * @file mobile-app/src/lib/calendar.ts
  * @description Perhitungan kalender murni (tanpa React) untuk layar Agenda:
  * grid bulan, label tanggal Indonesia, dan pemetaan agenda ke hari.
  */

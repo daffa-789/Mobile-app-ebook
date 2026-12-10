@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { API_CONFIG } from '../config/constants.js';
+import { API_CONFIG } from '../config/constants.ts';
 import { getSessionToken } from '../lib/sessionToken.ts';
 
 type ApiRequestOptions = RequestInit & {
@@ -60,7 +60,7 @@ export function buildApiUrl(baseUrl: string | null | undefined, endpoint: string
 
 /**
  * Ambil token otentikasi dari SecureStore (jika tersedia) atau fallback ke AsyncStorage.
- * Implementasi terpusat & migrasi aman dikelola oleh getSessionToken() di sessionToken.js.
+ * Implementasi terpusat & migrasi aman dikelola oleh getSessionToken() di sessionToken.ts.
  */
 export async function getStoredToken() {
   try {

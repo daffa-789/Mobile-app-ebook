@@ -167,7 +167,7 @@ test('splash bawaan (grid + lingkaran) dan ikon monokrom "A" sudah dihapus', () 
 
 test('APP_VERSION mengikuti expo.version agar versi tampil tidak basi setelah OTA', () => {
   const constants = fs.readFileSync(
-    path.join(root, 'mobile-app', 'src', 'config', 'constants.js'),
+    path.join(root, 'mobile-app', 'src', 'config', 'constants.ts'),
     'utf8',
   );
   const match = constants.match(/export const APP_VERSION = '([^']+)'/);

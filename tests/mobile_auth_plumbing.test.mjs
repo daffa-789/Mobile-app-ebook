@@ -12,7 +12,7 @@ const ROOT_DIR = process.cwd();
 
 test('Mobile Auth Plumbing & Invariants Suite', async (t) => {
   const clientPath = path.join(ROOT_DIR, 'mobile-app', 'src', 'api', 'client.js');
-  const authContextPath = path.join(ROOT_DIR, 'mobile-app', 'src', 'context', 'AuthContext.js');
+  const authContextPath = path.join(ROOT_DIR, 'mobile-app', 'src', 'context', 'AuthContext.tsx');
   const verificationScreenPath = path.join(
     ROOT_DIR,
     'mobile-app',
@@ -23,9 +23,9 @@ test('Mobile Auth Plumbing & Invariants Suite', async (t) => {
   const appJsonPath = path.join(ROOT_DIR, 'app.json');
   const serverRoutesPath = path.join(ROOT_DIR, 'server', 'routes', 'auth_routes.js');
 
-  await t.test('1. mobile-app/src/api/client.js exports SESSION_FREE_ENDPOINTS', async () => {
+  await t.test('1. mobile-app/src/api/client.ts exports SESSION_FREE_ENDPOINTS', async () => {
     const { SESSION_FREE_ENDPOINTS, isSessionFreeEndpoint } = await import(
-      `../mobile-app/src/api/client.js?t=${Date.now()}`
+      `../mobile-app/src/api/client.ts?t=${Date.now()}`
     );
 
     assert.ok(Array.isArray(SESSION_FREE_ENDPOINTS), 'SESSION_FREE_ENDPOINTS must be an array');
@@ -46,8 +46,8 @@ test('Mobile Auth Plumbing & Invariants Suite', async (t) => {
     assert.strictEqual(isSessionFreeEndpoint('/api/subscriptions/my'), false);
   });
 
-  await t.test('2. mobile-app/src/api/client.js getAuthHeaders', async () => {
-    const { getAuthHeaders } = await import(`../mobile-app/src/api/client.js?t=${Date.now()}`);
+  await t.test('2. mobile-app/src/api/client.ts getAuthHeaders', async () => {
+    const { getAuthHeaders } =     await import(`../mobile-app/src/api/client.ts?t=${Date.now()}`);
 
     const headersWithToken = await getAuthHeaders('test-jwt-token');
     assert.strictEqual(headersWithToken.Authorization, 'Bearer test-jwt-token');
@@ -208,11 +208,11 @@ test('Mobile Auth Plumbing & Invariants Suite', async (t) => {
 
   await t.test('Versi yang ditampilkan sama dengan versi APK', async () => {
     const appConfig = JSON.parse(fs.readFileSync(appJsonPath, 'utf8'));
-    const { APP_VERSION } = await import('../mobile-app/src/config/constants.js');
+    const { APP_VERSION } = await import('../mobile-app/src/config/constants.ts');
     assert.equal(APP_VERSION, appConfig.expo.version);
   });
 
-  await t.test('6. AuthContext.js implements OTP and Google session methods', () => {
+  await t.test('6. AuthContext.tsx implements OTP and Google session methods', () => {
     const authContent = fs.readFileSync(authContextPath, 'utf8');
     assert.ok(
       authContent.includes('verifyRegistration'),

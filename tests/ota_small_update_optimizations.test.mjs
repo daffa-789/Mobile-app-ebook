@@ -18,8 +18,8 @@ const read = (relative) => fs.readFileSync(path.join(ROOT_DIR, relative), 'utf8'
 const appSrc = read('mobile-app/App.tsx');
 const authSrc = read('mobile-app/src/screens/AuthScreen.tsx');
 const profileSrc = read('mobile-app/src/screens/ProfileScreen.tsx');
-const otaLibSrc = read('mobile-app/src/lib/ota.js');
-const hookSrc = read('mobile-app/src/hooks/useOtaUpdate.js');
+const otaLibSrc = read('mobile-app/src/lib/ota.ts');
+const hookSrc = read('mobile-app/src/hooks/useOtaUpdate.ts');
 const promptSrc = read('mobile-app/src/components/OtaUpdatePrompt.tsx');
 const appConfig = JSON.parse(read('app.json'));
 
@@ -56,7 +56,7 @@ test('Optimasi update kecil & rilis native 0.1.9', async (t) => {
   await t.test('Lapisan OTA modular: lib murni, hook status, komponen UI', () => {
     assert.ok(
       otaLibSrc.includes('import * as Updates') && !otaLibSrc.includes('react-native'),
-      'lib/ota.js tidak boleh bergantung pada React/UI',
+      'lib/ota.ts tidak boleh bergantung pada React/UI',
     );
     for (const fn of [
       'isOtaSupported',
@@ -66,7 +66,7 @@ test('Optimasi update kecil & rilis native 0.1.9', async (t) => {
       'applyOtaUpdate',
       'OTA_CHECK_THROTTLE_MS',
     ]) {
-      assert.ok(otaLibSrc.includes(fn), `lib/ota.js mengekspor ${fn}`);
+      assert.ok(otaLibSrc.includes(fn), `lib/ota.ts mengekspor ${fn}`);
     }
     assert.ok(hookSrc.includes("from '../lib/ota'"), 'hook memakai lapisan lib bersama');
     assert.ok(hookSrc.includes('AppState.addEventListener'));

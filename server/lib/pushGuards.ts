@@ -10,7 +10,7 @@
    push berbagi, sama seperti sebelum modul ini dipisahkan. */
 
 import { logger } from '../logger.ts';
-import { VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT } from '../config.js';
+import { VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT } from '../config.ts';
 import { isValidVapidPublicKey, isValidVapidPrivateKey } from './webpush.ts';
 
 /** Kirim hanya bila seluruh kunci VAPID tersedia dan sah. */

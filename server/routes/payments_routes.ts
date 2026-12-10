@@ -9,9 +9,9 @@
 
 import { Router } from 'express';
 import rateLimit from 'express-rate-limit';
-import { requireAuth } from '../auth.js';
+import { requireAuth } from '../auth.ts';
 import { wrap } from '../lib/http.ts';
-import { paymentRateLimiter, qrisStatusRateLimiter } from '../middleware/security.js';
+import { paymentRateLimiter, qrisStatusRateLimiter } from '../middleware/security.ts';
 import {
   cancelQris,
   createQrisCharge,

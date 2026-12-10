@@ -91,7 +91,7 @@ test('trustAllCerts dimatikan agar unduhan PDF tidak memakai trust manager koson
 test('konten PDF tetap diambil dari endpoint terproteksi /content-url', () => {
   const src = readerSrc();
   assert.match(src, /\/api\/books\/\$\{encodeURIComponent\(book\.id\)\}\/content-url/);
-  const routes = read('server/routes/books_routes.js');
+  const routes = read('server/routes/books_routes.ts');
   const routeStart = routes.indexOf("'/books/:id/content-url'");
   assert.ok(routeStart >= 0, 'endpoint content-url harus tetap ada');
   assert.match(routes.slice(routeStart, routeStart + 260), /requireAuth/);

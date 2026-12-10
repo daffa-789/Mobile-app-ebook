@@ -9,7 +9,7 @@
  * dikenal → nominal cocok. Transisi status tetap lewat `settlement_service`.
  */
 
-import { supabaseServer } from '../../db.js';
+import { supabaseServer } from '../../db.ts';
 import { isTransactionSettled, verifySignatureKey } from '../../lib/midtrans.ts';
 import { FAILED_MIDTRANS_STATUSES, TRANSACTION_COLUMNS } from './constants.ts';
 import { rejectTransaction, settleTransaction } from './settlement_service.ts';

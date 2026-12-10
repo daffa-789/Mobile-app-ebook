@@ -16,7 +16,7 @@ const providers = {
  * 2. Auto-detect jika FONNTE_TOKEN terdeteksi di .env.
  * 3. Fallback ke DemoProvider jika kredensial gateway kosong.
  *
- * @returns {import('./base.js').BaseWhatsAppProvider}
+ * @returns {import('./base.ts').BaseWhatsAppProvider}
  */
 export function getActiveWhatsAppProvider() {
   const chosenName = (process.env.WHATSAPP_PROVIDER || '').trim().toLowerCase();

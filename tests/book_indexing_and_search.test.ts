@@ -87,7 +87,7 @@ test('Sistem Pengindeksan Materi & Pencarian Teks Sorotan Kuning (Ringkas)', asy
   });
 
   await t.test('5. Ekstraksi teks otomatis terpisah dan dipakai layanan indeks', async () => {
-    const extractSrc = read('server/lib/textExtract.js');
+    const extractSrc = read('server/lib/textExtract.ts');
     assert.ok(extractSrc.includes("import('mammoth')"), 'DOCX diekstrak dengan mammoth');
     assert.ok(extractSrc.includes('loadPdfjs()'), 'PDF diekstrak dengan pdfjs');
     assert.ok(extractSrc.includes('export async function extractBookPages'));
@@ -98,18 +98,18 @@ test('Sistem Pengindeksan Materi & Pencarian Teks Sorotan Kuning (Ringkas)', asy
       runtimeSrc.includes("import('pdfjs-dist/legacy/build/pdf.worker.mjs')"),
       'Worker pdfjs harus diimpor literal agar Vercel menyertakannya',
     );
-    assert.ok(read('server/lib/pdfPages.js').includes('loadPdfjs'));
+    assert.ok(read('server/lib/pdfPages.ts').includes('loadPdfjs'));
 
-    const indexingSrc = read('server/services/indexing_service.js');
+    const indexingSrc = read('server/services/indexing_service.ts');
     assert.ok(indexingSrc.includes('extractBookPages'), 'Layanan indeks memakai ekstraktor');
     assert.equal(indexingSrc.includes('mammoth'), false, 'Pustaka berat tidak dimuat statis');
     assert.equal(indexingSrc.includes('pdfjs-dist'), false, 'Pustaka berat tidak dimuat statis');
 
-    const booksServiceSrc = read('server/services/books_service.js');
+    const booksServiceSrc = read('server/services/books_service.ts');
     assert.ok(booksServiceSrc.includes('isExtractableBook'), 'Unggahan memicu indeks otomatis');
     assert.ok(booksServiceSrc.includes('mammoth'), 'Pembaca DOCX bawaan tetap memakai mammoth');
 
-    const { isExtractableBook, joinPdfTextItems } = await import('../server/lib/textExtract.js');
+    const { isExtractableBook, joinPdfTextItems } = await import('../server/lib/textExtract.ts');
     assert.equal(isExtractableBook('pdf'), true);
     assert.equal(isExtractableBook({ content_name: 'naskah.docx' }), true);
     assert.equal(isExtractableBook('txt'), false);
@@ -126,7 +126,7 @@ test('Sistem Pengindeksan Materi & Pencarian Teks Sorotan Kuning (Ringkas)', asy
   });
 
   await t.test('6. Route Express, SQL, Admin, dan Mobile UI terpasang aman & terproteksi', () => {
-    const routesSrc = read('server/routes/books_routes.js');
+    const routesSrc = read('server/routes/books_routes.ts');
     const searchPos = routesSrc.indexOf("'/books/search'");
     const statusPos = routesSrc.indexOf("'/books/index-status'");
     const idPos = routesSrc.indexOf("'/books/:id'");

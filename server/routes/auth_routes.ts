@@ -8,7 +8,7 @@
  */
 
 import { Router } from 'express';
-import { requireAuth } from '../auth.js';
+import { requireAuth } from '../auth.ts';
 import { wrap } from '../lib/http.ts';
 import {
   exchange,
@@ -23,7 +23,7 @@ import {
   resendVerification,
   resetPassword,
   verifyRegistration,
-} from '../controllers/auth_controller.js';
+} from '../controllers/auth_controller.ts';
 
 export const authRouter = Router();
 

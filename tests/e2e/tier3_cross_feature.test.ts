@@ -9,7 +9,7 @@ import { fileURLToPath } from 'url';
 import writeXlsxFile from 'write-excel-file/node';
 import { startTestServer, getTestTokens, KNOWN_USERS } from './helpers/testServer.ts';
 import { createTestSuite, assert, createMinimalPdfBuffer } from './helpers/testHelpers.ts';
-import { countPdfPages } from '../../server/lib/pdfPages.js';
+import { countPdfPages } from '../../server/lib/pdfPages.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);

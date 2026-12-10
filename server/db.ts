@@ -1,4 +1,4 @@
-import { DEFAULT_SUPABASE_URL } from './env.js';
+import { DEFAULT_SUPABASE_URL } from './env.ts';
 import { createClient } from '@supabase/supabase-js';
 import { logger } from './logger.ts';
 

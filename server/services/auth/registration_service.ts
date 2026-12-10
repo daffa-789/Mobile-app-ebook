@@ -6,15 +6,15 @@
  * bertipe `statusCode`; pemetaan ke HTTP adalah tanggung jawab controller.
  */
 
-import { supabaseServer } from '../../db.js';
+import { supabaseServer } from '../../db.ts';
 import {
   createSessionToken,
   generateId,
   hashPassword,
   normalizeEmail,
   toPublicUser,
-} from '../../auth.js';
-import { canExposeDevOtp, consumeOtp, issueOtp } from '../../lib/otp.js';
+} from '../../auth.ts';
+import { canExposeDevOtp, consumeOtp, issueOtp } from '../../lib/otp.ts';
 import { deleteOtpById } from '../../otpStore.ts';
 import { logger } from '../../logger.ts';
 import { registerSchema } from '../../lib/validate.ts';
@@ -81,7 +81,7 @@ export async function beginRegistration({ name, email, phone, password, clientIp
     }
   }
 
-  const targetIdentifier = chosenMethod === 'whatsapp' ? normalizedPhone : normalizedEmail;
+  const targetIdentifier = normalizedEmail;
 
   const { code, deliveredBy } = await issueOtp({
     email: normalizedEmail,
@@ -104,8 +104,7 @@ export async function beginRegistration({ name, email, phone, password, clientIp
     deliveredBy,
   });
 
-  const targetLabel =
-    chosenMethod === 'whatsapp' ? `nomor WhatsApp ${normalizedPhone}` : `email ${normalizedEmail}`;
+  const targetLabel = `email ${normalizedEmail}`;
   const deliveryFailed = deliveredBy === 'demo';
 
   return {

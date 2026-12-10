@@ -15,7 +15,7 @@ import {
   createMinimalPdfBuffer,
   checkMonorepoIntegrity,
 } from './helpers/testHelpers.ts';
-import { countPdfPages } from '../../server/lib/pdfPages.js';
+import { countPdfPages } from '../../server/lib/pdfPages.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);

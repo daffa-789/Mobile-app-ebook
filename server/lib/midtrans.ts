@@ -6,7 +6,7 @@ import {
   MIDTRANS_QRIS_ACQUIRER,
   MIDTRANS_QRIS_EXPIRY_MINUTES,
   MIDTRANS_SERVER_KEY,
-} from '../config.js';
+} from '../config.ts';
 import { environmentMismatch, mismatchRemediation } from './midtransKeys.ts';
 
 const DEFAULT_QRIS_EXPIRY_MINUTES = 15;

@@ -11,7 +11,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { MOBILE_HANDOFF_HEADERS } from '../server/lib/googleHandoff.js';
+import { MOBILE_HANDOFF_HEADERS } from '../server/lib/googleHandoff.ts';
 
 const ROOT_DIR = process.cwd();
 const read = (relative) => fs.readFileSync(path.join(ROOT_DIR, relative), 'utf8');

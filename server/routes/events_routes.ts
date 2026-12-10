@@ -6,7 +6,7 @@
  */
 
 import { Router } from 'express';
-import { requireAdmin, requireAuth } from '../auth.js';
+import { requireAdmin, requireAuth } from '../auth.ts';
 import { wrap } from '../lib/http.ts';
 import {
   createEvent,
@@ -14,7 +14,7 @@ import {
   listEvents,
   sendEventReminderManually,
   updateEvent,
-} from '../services/events_service.js';
+} from '../services/events_service.ts';
 
 export const eventsRouter = Router();
 

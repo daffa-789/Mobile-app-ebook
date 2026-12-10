@@ -9,19 +9,19 @@
 
 import path from 'path';
 import mammoth from 'mammoth';
-import { supabaseServer } from '../db.js';
-import { generateId, hasActivePro } from '../auth.js';
+import { supabaseServer } from '../db.ts';
+import { generateId, hasActivePro } from '../auth.ts';
 import { safeContentMime } from '../lib/http.ts';
 import { createServiceError } from '../lib/errors.ts';
 import { toDataUrl, toWebp } from '../lib/images.ts';
 import { matchesContentExtension } from '../lib/sniff.ts';
 import { safeContentName, toBookResponse, requireThumbnailMime } from '../lib/bookFormat.ts';
-import { PDF_PAGE_PROBE_MAX_BYTES, countPdfPages } from '../lib/pdfPages.js';
+import { PDF_PAGE_PROBE_MAX_BYTES, countPdfPages } from '../lib/pdfPages.ts';
 import { BOOK_FIELDS, CONTENT_EXTENSIONS } from '../lib/constants.ts';
 import { bookInputSchema, parseBooleanFlag } from '../lib/validate.ts';
 import { sanitizeHtml } from '../lib/sanitizeHtml.ts';
-import { isExtractableBook } from '../lib/textExtract.js';
-import { buildBookIndex, clearMemoryIndexCache, isPlainTextBook } from './indexing_service.js';
+import { isExtractableBook } from '../lib/textExtract.ts';
+import { buildBookIndex, clearMemoryIndexCache, isPlainTextBook } from './indexing_service.ts';
 import { logger } from '../logger.ts';
 import {
   CONTENT_BUCKET,
@@ -43,8 +43,45 @@ const MAX_CONTENT_MB = Math.round(CONTENT_MAX_BYTES / 1048576);
 const CONTENT_FORMAT_MESSAGE =
   'Konten mendukung PDF, TXT, DOC/DOCX, RTF, ODT, EPUB, Markdown, atau CSV.';
 
+type StoredContentFields = {
+  content_url: string;
+  content_name: string;
+  content_extension: string;
+  content_size: number;
+  pages?: number;
+};
+
+type BookRow = {
+  id?: string;
+  title?: string;
+  pages?: number;
+  is_locked?: boolean;
+  cover_url?: string | null;
+  content_url?: string | null;
+  content_name?: string | null;
+  content_extension?: string | null;
+  content_size?: number | null;
+  created_at?: string;
+  updated_at?: string;
+};
+
+type BookUpdate = {
+  title: string;
+  pages?: number;
+  is_locked: boolean;
+  updated_at: string;
+  cover_url?: string;
+  content_url?: string;
+  content_name?: string;
+  content_extension?: string;
+  content_size?: number;
+};
+
 /** Berkasnya sudah ada di penyimpanan; diperiksa ukuran dan isi aslinya. */
-const storedContentFields = async (contentPath, originalName) => {
+const storedContentFields = async (
+  contentPath: string,
+  originalName?: string,
+): Promise<StoredContentFields> => {
   if (typeof contentPath !== 'string' || !UPLOAD_PATH_PATTERN.test(contentPath)) {
     throw createServiceError('Lokasi konten tidak valid. Unggah ulang berkasnya.', {
       statusCode: 415,
@@ -71,7 +108,7 @@ const storedContentFields = async (contentPath, originalName) => {
       { statusCode: 415 },
     );
   }
-  const fields = {
+  const fields: StoredContentFields = {
     content_url: contentRef(contentPath),
     content_name: String(originalName || path.basename(contentPath)),
     content_extension: extension.replace(/^\./, ''),
@@ -101,14 +138,14 @@ const assertCanRead = (book, viewer) => {
   }
 };
 
-const loadBookRow = async (id, columns) => {
+const loadBookRow = async (id: string, columns: string): Promise<BookRow | null> => {
   const { data, error } = await supabaseServer
     .from('books')
     .select(columns)
     .eq('id', id)
     .maybeSingle();
   if (error) throw error;
-  return data;
+  return data as unknown as BookRow | null;
 };
 
 /**
@@ -119,7 +156,10 @@ const loadBookRow = async (id, columns) => {
  * @param {'oldest'|'title_asc'|'title_desc'|'newest'} [options.sort] - Metode pengurutan
  * @returns {Promise<Array<object>>} Daftar buku terformat
  */
-export async function listBooks({ search, sort } = {}) {
+export async function listBooks({
+  search,
+  sort,
+}: { search?: unknown; sort?: unknown } = {}) {
   let query = supabaseServer.from('books').select(BOOK_FIELDS);
 
   if (search && typeof search === 'string') {
@@ -355,7 +395,7 @@ export async function updateBook({
     throw createServiceError('Judul buku wajib diisi', { statusCode: 400 });
   }
 
-  const updatePayload = {
+  const updatePayload: BookUpdate = {
     title: String(title).trim(),
     pages: Number(pages) || 1,
     is_locked: parseBooleanFlag(isLocked),

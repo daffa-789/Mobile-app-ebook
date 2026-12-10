@@ -1,7 +1,7 @@
 import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
-import { supabaseServer } from './db.js';
+import { supabaseServer } from './db.ts';
 
 const JWT_SECRET = process.env.JWT_SECRET || '';
 

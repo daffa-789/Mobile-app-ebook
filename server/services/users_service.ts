@@ -8,8 +8,8 @@
  */
 
 import crypto from 'crypto';
-import { supabaseServer } from '../db.js';
-import { generateId, hashPassword, normalizeEmail, toPublicUser } from '../auth.js';
+import { supabaseServer } from '../db.ts';
+import { generateId, hashPassword, normalizeEmail, toPublicUser } from '../auth.ts';
 import { createServiceError } from '../lib/errors.ts';
 import { ENDED_SUBSCRIPTION_STATUS } from '../lib/membership.ts';
 import { parseBooleanFlag } from '../lib/validate.ts';

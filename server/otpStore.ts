@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { supabaseServer } from './db.js';
+import { supabaseServer } from './db.ts';
 import { logger } from './logger.ts';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));

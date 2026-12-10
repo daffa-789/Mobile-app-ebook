@@ -14,6 +14,23 @@ const OTP_TTL_MS = 10 * 60 * 1000;
 const OTP_RESEND_COOLDOWN_MS = 60 * 1000;
 const OTP_MAX_ATTEMPTS = 5;
 
+type OtpIssueInput = {
+  email?: string | null;
+  phone?: string | null;
+  identifier?: string | null;
+  purpose: string;
+  payload?: unknown;
+  deliveryMethod?: string;
+};
+
+type OtpConsumeInput = {
+  email?: string | null;
+  phone?: string | null;
+  identifier?: string | null;
+  purpose: string;
+  code: string;
+};
+
 const hashOtp = (identifier, purpose, code) =>
   crypto.createHash('sha256').update(`${purpose}:${identifier}:${code}`).digest('hex');
 
@@ -54,7 +71,7 @@ export async function issueOtp({
   purpose,
   payload = null,
   deliveryMethod = 'email',
-}) {
+}: OtpIssueInput) {
   const target = identifier || (deliveryMethod === 'whatsapp' && phone ? phone : email);
   const code = String(crypto.randomInt(100000, 1000000));
 
@@ -93,7 +110,13 @@ export async function issueOtp({
   return { code, deliveredBy, identifier: target };
 }
 
-export async function consumeOtp({ email, phone, identifier, purpose, code }) {
+export async function consumeOtp({
+  email,
+  phone,
+  identifier,
+  purpose,
+  code,
+}: OtpConsumeInput) {
   const target = identifier || phone || email;
   const row = await findLatestOtp(target, purpose);
 

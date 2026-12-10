@@ -1,6 +1,6 @@
-import { healthRouter } from './health_routes.js';
-import { authRouter } from './auth_routes.js';
-import { booksRouter } from './books_routes.js';
+import { healthRouter } from './health_routes.ts';
+import { authRouter } from './auth_routes.ts';
+import { booksRouter } from './books_routes.ts';
 import { usersRouter } from './users_routes.ts';
 import { transactionsRouter } from './transactions_routes.ts';
 import { paymentsRouter } from './payments_routes.ts';

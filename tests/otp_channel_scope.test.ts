@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { normalizeOtpPurpose, resolveOtpChannel } from '../server/lib/otpChannel.js';
+import { normalizeOtpPurpose, resolveOtpChannel } from '../server/lib/otpChannel.ts';
 
 /* Keputusan pemilik (26 Nov 2026): provider WhatsApp (Fonnte) HANYA dipakai
  * untuk lupa kata sandi — dan hanya kalau pengguna memakai nomor telepon.
@@ -36,13 +36,13 @@ test('Cakupan saluran OTP: WhatsApp hanya untuk lupa kata sandi', async (t) => {
   });
 
   await t.test('server: pendaftaran selalu menerbitkan OTP lewat email', () => {
-    const src = read('server/services/auth/registration_service.js');
+    const src = read('server/services/auth/registration_service.ts');
     assert.match(src, /const chosenMethod = 'email';/);
     assert.doesNotMatch(src, /deliveryMethod:\s*'whatsapp'/);
   });
 
   await t.test('server: WhatsApp hanya muncul di cabang reset ber-nomor', () => {
-    const src = read('server/services/auth/password_reset_service.js');
+    const src = read('server/services/auth/password_reset_service.ts');
     assert.match(src, /deliveryMethod:\s*'whatsapp'/);
     assert.match(src, /deliveryMethod:\s*'email'/);
     const beforeWhatsappBranch = src.split(/deliveryMethod:\s*'whatsapp'/)[0];
@@ -57,7 +57,7 @@ test('Cakupan saluran OTP: WhatsApp hanya untuk lupa kata sandi', async (t) => {
   });
 
   await t.test('server: kirim ulang memakai resolveOtpChannel, bukan method klien mentah', () => {
-    const src = read('server/services/auth/otp_resend_service.js');
+    const src = read('server/services/auth/otp_resend_service.ts');
     assert.match(src, /const deliveryMethod = resolveOtpChannel\(\{ method, purpose \}\);/);
     assert.doesNotMatch(src, /deliveryMethod:\s*method\b/);
     assert.doesNotMatch(src, /deliveryMethod:\s*'whatsapp'/);
@@ -65,15 +65,15 @@ test('Cakupan saluran OTP: WhatsApp hanya untuk lupa kata sandi', async (t) => {
   });
 
   await t.test('server: WhatsApp benar-benar dikirim hanya bila saluran whatsapp', () => {
-    const src = read('server/lib/otp.js');
+    const src = read('server/lib/otp.ts');
     assert.match(src, /if \(deliveryMethod === 'whatsapp' && \(phone \|\| target\)\)/);
   });
 
   await t.test('server: pengingat agenda lewat Web Push, bukan WhatsApp/email OTP', () => {
-    const reminder = read('server/lib/eventReminder.js');
-    assert.match(reminder, /from '\.\/webpush\.js'/);
+    const reminder = read('server/lib/eventReminder.ts');
+    assert.match(reminder, /from '\.\/webpush\.ts'/);
     assert.doesNotMatch(reminder, /whatsapp\.js|mailer\.js/);
-    const events = read('server/services/events_service.js');
+    const events = read('server/services/events_service.ts');
     assert.doesNotMatch(events, /sendOtpWhatsApp|sendOtpEmail/);
   });
 

@@ -7,11 +7,11 @@
  * secara dinamis.
  */
 
-import { supabaseServer } from '../db.js';
-import { hasActivePro } from '../auth.js';
+import { supabaseServer } from '../db.ts';
+import { hasActivePro } from '../auth.ts';
 import { createServiceError } from '../lib/errors.ts';
 import { readContentBuffer } from '../lib/storage.ts';
-import { extOfBook, extractBookPages, isExtractableBook } from '../lib/textExtract.js';
+import { extOfBook, extractBookPages, isExtractableBook } from '../lib/textExtract.ts';
 import { logger } from '../logger.ts';
 import {
   aggregateIndexTerms,

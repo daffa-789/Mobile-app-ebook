@@ -5,12 +5,12 @@
  * notifikasi push. Route hanya menerjemahkan hasilnya menjadi respons HTTP.
  */
 
-import { supabaseServer } from '../db.js';
-import { generateId } from '../auth.js';
+import { supabaseServer } from '../db.ts';
+import { generateId } from '../auth.ts';
 import { createServiceError } from '../lib/errors.ts';
 import { clippedText, parseBooleanFlag, toDateYmd } from '../lib/validate.ts';
 import { logger } from '../logger.ts';
-import { sendEventAnnouncementNow, sendEventReminderNow } from '../lib/eventReminder.js';
+import { sendEventAnnouncementNow, sendEventReminderNow } from '../lib/eventReminder.ts';
 
 const DEFAULT_TIME_START = '19:30';
 const DEFAULT_TIME_END = '21:00';
@@ -19,7 +19,19 @@ const DEFAULT_ORGANIZER = 'DPP PSW';
 
 const TIME_PATTERN = /^\d{2}:\d{2}$/;
 
-const toEventRow = (body = {}) => {
+type EventInput = {
+  title?: unknown;
+  event_date?: unknown;
+  time_start?: unknown;
+  time_end?: unknown;
+  location?: unknown;
+  category?: unknown;
+  description?: unknown;
+  organizer?: unknown;
+  broadcast_notification?: unknown;
+};
+
+const toEventRow = (body: EventInput = {}) => {
   const timeStart = TIME_PATTERN.test(String(body.time_start || ''))
     ? body.time_start
     : DEFAULT_TIME_START;
@@ -83,7 +95,7 @@ export async function listEvents() {
  * @param {Object} body - Data masukan agenda
  * @returns {Promise<{ eventId: string, announcementSent: number, reminderSent: number }>}
  */
-export async function createEvent(body = {}) {
+export async function createEvent(body: EventInput = {}) {
   const row = toEventRow(body);
   requireEventFields(row);
   const id = generateId('evt');
@@ -116,7 +128,7 @@ export async function createEvent(body = {}) {
  * @param {{ id: string, body: Object }} params - ID agenda dan isi perubahan
  * @returns {Promise<{ reminderSent: number }>}
  */
-export async function updateEvent({ id, body = {} }) {
+export async function updateEvent({ id, body = {} }: { id: string; body?: EventInput }) {
   const row = toEventRow(body);
   requireEventFields(row);
 
@@ -150,7 +162,7 @@ export async function deleteEvent(id) {
  * @param {{ id: string, type: string }} params - ID agenda dan tipe pengingat ('auto' | 'announcement' | 'reminder')
  * @returns {Promise<{ sent: number, failed?: number, skipped?: boolean, reason?: string, pruned?: number }>}
  */
-export async function sendEventReminderManually({ id, type }) {
+export async function sendEventReminderManually({ id, type }: { id: string; type: string }) {
   const { data: event, error } = await supabaseServer
     .from('events')
     .select('id, title, event_date')

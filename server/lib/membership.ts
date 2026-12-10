@@ -1,5 +1,5 @@
 import crypto from 'crypto';
-import { supabaseServer } from '../db.js';
+import { supabaseServer } from '../db.ts';
 import {
   generateId,
   hasActivePro,
@@ -7,7 +7,7 @@ import {
   settleExpiredMembership,
   toPublicUser,
   TRANSACTION_PENDING_STATUS,
-} from '../auth.js';
+} from '../auth.ts';
 import { logger } from '../logger.ts';
 import { QRIS_ADMIN_FEE, SUBSCRIPTION_PLANS, findPlan } from './constants.ts';
 import { toPositiveNumber } from './validate.ts';

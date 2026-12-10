@@ -19,14 +19,14 @@ import {
 } from '../lib/http.ts';
 import { fetchQrImage } from '../lib/midtrans.ts';
 import { logger } from '../logger.ts';
-import { loadTransactionForViewer, createQrisOrder } from '../services/payment/order_service.js';
+import { loadTransactionForViewer, createQrisOrder } from '../services/payment/order_service.ts';
 import {
   cancelQrisForUser,
   reconcilePendingQris,
   resolveQrisStatus,
 } from '../services/payment/status_service.ts';
 import { handleMidtransNotification } from '../services/payment/notification_service.ts';
-import { TRANSACTION_PENDING_STATUS } from '../auth.js';
+import { TRANSACTION_PENDING_STATUS } from '../auth.ts';
 
 /* Galat konfigurasi bukan kegagalan gateway: pesannya sudah memuat langkah
  * perbaikan, jadi jangan ditimpa oleh pesan generik "Gagal membuat transaksi

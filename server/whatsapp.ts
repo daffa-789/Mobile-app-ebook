@@ -1,4 +1,4 @@
-import './env.js';
+import './env.ts';
 import { logger } from './logger.ts';
 import {
   getActiveWhatsAppProvider,

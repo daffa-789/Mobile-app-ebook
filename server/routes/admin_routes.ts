@@ -1,6 +1,6 @@
 import { Router } from 'express';
-import { supabaseServer } from '../db.js';
-import { requireAdmin, requireAuth } from '../auth.js';
+import { supabaseServer } from '../db.ts';
+import { requireAdmin, requireAuth } from '../auth.ts';
 import { wrap } from '../lib/http.ts';
 import { ACTIVE_SUBSCRIPTION_STATUS } from '../lib/membership.ts';
 

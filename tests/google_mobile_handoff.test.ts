@@ -15,11 +15,11 @@ import {
   MOBILE_HANDOFF_SCRIPT,
   buildMobileAuthUrls,
   buildMobileHandoffHtml,
-} from '../server/lib/googleHandoff.js';
+} from '../server/lib/googleHandoff.ts';
 
 const ROOT_DIR = process.cwd();
 const controllerSrc = fs.readFileSync(
-  path.join(ROOT_DIR, 'server', 'controllers', 'auth_controller.js'),
+  path.join(ROOT_DIR, 'server', 'controllers', 'auth_controller.ts'),
   'utf8',
 );
 

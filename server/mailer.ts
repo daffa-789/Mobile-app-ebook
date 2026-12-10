@@ -2,7 +2,7 @@ import { OAuth2Client } from 'google-auth-library';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import './env.js';
+import './env.ts';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 

@@ -60,9 +60,9 @@ test('AuthContext memakai native dulu, browser hanya sebagai fallback', () => {
 });
 
 test('server memverifikasi idToken sebelum menerbitkan sesi', () => {
-  const controller = read('server/controllers/auth_controller.js');
-  const routes = read('server/routes/auth_routes.js');
-  const service = read('server/services/auth/google_oauth_service.js');
+  const controller = read('server/controllers/auth_controller.ts');
+  const routes = read('server/routes/auth_routes.ts');
+  const service = read('server/services/auth/google_oauth_service.ts');
   const client = read('mobile-app/src/api/client.ts');
 
   assert.match(controller, /export async function googleNative/);

@@ -6,8 +6,8 @@
  * bertipe `statusCode`; pemetaan ke HTTP adalah tanggung jawab controller.
  */
 
-import { supabaseServer } from '../../db.js';
-import { createSessionToken, normalizeEmail, toPublicUser, verifyPassword } from '../../auth.js';
+import { supabaseServer } from '../../db.ts';
+import { createSessionToken, normalizeEmail, toPublicUser, verifyPassword } from '../../auth.ts';
 import { logger } from '../../logger.ts';
 import { loginSchema } from '../../lib/validate.ts';
 import { redeemOneTimeCode } from '../../lib/oneTimeCode.ts';

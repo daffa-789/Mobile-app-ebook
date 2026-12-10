@@ -10,8 +10,8 @@
  * berpola `outcome` — pemetaan ke status HTTP menjadi tanggung jawab controller.
  */
 
-import { supabaseServer } from '../../db.js';
-import { generateId, toPublicUser, TRANSACTION_PENDING_STATUS } from '../../auth.js';
+import { supabaseServer } from '../../db.ts';
+import { generateId, toPublicUser, TRANSACTION_PENDING_STATUS } from '../../auth.ts';
 import { insertTransaction, resolvePurchaseGate } from '../../lib/membership.ts';
 import { QRIS_ADMIN_FEE, SUBSCRIPTION_PLANS, findPlan } from '../../lib/constants.ts';
 import { createServiceError } from '../../lib/errors.ts';
@@ -19,7 +19,7 @@ import {
   MIDTRANS_IS_PRODUCTION,
   MIDTRANS_PAYMENT_METHOD_LABEL,
   MIDTRANS_QRIS_EXPIRY_MINUTES,
-} from '../../config.js';
+} from '../../config.ts';
 import {
   assertMidtransReady,
   createQrisCharge,
@@ -79,7 +79,7 @@ export async function createQrisOrder({ planId, userId, fallbackUser, phone }) {
 
   const trimmedPlanId = String(planId || '').trim();
   if (trimmedPlanId && !SUBSCRIPTION_PLANS.some((p) => p.id === trimmedPlanId)) {
-    throw createServiceError(400, 'Paket langganan tidak valid.');
+    throw createServiceError('Paket langganan tidak valid.', { statusCode: 400 });
   }
 
   const plan = findPlan(planId);

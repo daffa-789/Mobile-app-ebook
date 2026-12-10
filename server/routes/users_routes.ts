@@ -6,7 +6,7 @@
  */
 
 import { Router } from 'express';
-import { requireAdmin, requireAuth } from '../auth.js';
+import { requireAdmin, requireAuth } from '../auth.ts';
 import { badRequest, internalErrorDetail, wrap } from '../lib/http.ts';
 import { parseBooleanFlag } from '../lib/validate.ts';
 import { logger } from '../logger.ts';

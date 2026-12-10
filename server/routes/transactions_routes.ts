@@ -1,8 +1,8 @@
 import { Router } from 'express';
-import { requireAdmin, requireAuth } from '../auth.js';
+import { requireAdmin, requireAuth } from '../auth.ts';
 import { badRequest, fail, internalErrorDetail, replyAlreadyPro, wrap } from '../lib/http.ts';
 import { isOneOf } from '../lib/validate.ts';
-import { paymentRateLimiter } from '../middleware/security.js';
+import { paymentRateLimiter } from '../middleware/security.ts';
 import {
   createManualTransaction,
   listTransactions,

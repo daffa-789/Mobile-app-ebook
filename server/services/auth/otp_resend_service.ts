@@ -9,13 +9,13 @@
  * alih-alih menumpang pada modul registrasi atau pemulihan sandi.
  */
 
-import { supabaseServer } from '../../db.js';
-import { normalizeEmail } from '../../auth.js';
-import { canExposeDevOtp, issueOtp, resendCooldownRemaining } from '../../lib/otp.js';
+import { supabaseServer } from '../../db.ts';
+import { normalizeEmail } from '../../auth.ts';
+import { canExposeDevOtp, issueOtp, resendCooldownRemaining } from '../../lib/otp.ts';
 import { findLatestOtp } from '../../otpStore.ts';
 import { logger } from '../../logger.ts';
 import { normalizePhone } from '../../whatsapp.ts';
-import { resolveOtpChannel } from '../../lib/otpChannel.js';
+import { resolveOtpChannel } from '../../lib/otpChannel.ts';
 import { OTP_VALIDITY_LABEL } from './messages.ts';
 
 /**

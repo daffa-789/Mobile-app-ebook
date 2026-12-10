@@ -11,8 +11,8 @@
  * (§6.2 panduan) tidak pernah digandakan di tiga tempat.
  */
 
-import { supabaseServer } from '../../db.js';
-import { TRANSACTION_PENDING_STATUS } from '../../auth.js';
+import { supabaseServer } from '../../db.ts';
+import { TRANSACTION_PENDING_STATUS } from '../../auth.ts';
 import {
   activatePaidMembership,
   restorePendingTransaction,

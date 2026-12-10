@@ -8,7 +8,7 @@
  */
 
 import crypto from 'node:crypto';
-import { supabaseServer } from '../db.js';
+import { supabaseServer } from '../db.ts';
 
 const DEFAULT_TTL_MS = 60 * 1000;
 const PURPOSE = 'oauth_session';

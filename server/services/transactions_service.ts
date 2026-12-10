@@ -6,13 +6,13 @@
  * @module server/services/transactions_service
  */
 
-import { supabaseServer } from '../db.js';
+import { supabaseServer } from '../db.ts';
 import {
   decideTransactionVerification,
   generateId,
   toPublicUser,
   TRANSACTION_PENDING_STATUS,
-} from '../auth.js';
+} from '../auth.ts';
 import {
   activatePaidMembership,
   insertTransaction,

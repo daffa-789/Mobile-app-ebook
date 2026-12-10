@@ -9,7 +9,7 @@ import {
   CSP_REPORT_ONLY,
   QRIS_STATUS_RATE_LIMIT,
   TRUST_PROXY,
-} from '../config.js';
+} from '../config.ts';
 
 /* CSP ditegakkan di produksi dan report-only di development; lihat
  * CSP_REPORT_ONLY di config.js untuk override lewat CSP_ENFORCE (VULN-09).

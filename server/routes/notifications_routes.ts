@@ -15,7 +15,7 @@ import {
   removeSubscription,
   countActiveSubscriptions,
 } from '../lib/pushSubscriptionStore.ts';
-import { VAPID_PUBLIC_KEY } from '../config.js';
+import { VAPID_PUBLIC_KEY } from '../config.ts';
 import { clippedText } from '../lib/validate.ts';
 
 export const notificationsRouter = Router();

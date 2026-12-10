@@ -82,7 +82,7 @@ test('fallback API rilis memakai HTTPS, dev tetap emulator', () => {
 });
 
 test('server: idToken dibatasi umurnya, endpoint native dibatasi lajunya', () => {
-  const service = read('server/services/auth/google_oauth_service.js');
+  const service = read('server/services/auth/google_oauth_service.ts');
   assert.match(service, /MAX_ID_TOKEN_AGE_SECONDS/);
   assert.match(service, /payload\.iat/);
   assert.match(
@@ -91,23 +91,23 @@ test('server: idToken dibatasi umurnya, endpoint native dibatasi lajunya', () =>
     'verifikasi inti utuh',
   );
 
-  const middleware = read('server/middleware/security.js');
+  const middleware = read('server/middleware/security.ts');
   assert.match(middleware, /googleAuthRateLimiter/);
-  const app = read('server/app.js');
+  const app = read('server/app.ts');
   assert.match(app, /'\/api\/auth\/google\/native'/);
   assert.match(app, /'\/api\/auth\/google\/mobile-start'/);
   assert.match(app, /googleAuthRateLimiter\)/);
   /* Rute tetap tipis — limiter tidak boleh mengubah deklarasi router. */
   assert.match(
-    read('server/routes/auth_routes.js'),
+    read('server/routes/auth_routes.ts'),
     /authRouter\.post\('\/google\/native', wrap\(googleNative\)\)/,
   );
 
-  assert.match(read('server/config.js'), /process\.env\.VERCEL \? 1/, 'trust proxy di Vercel');
+  assert.match(read('server/config.ts'), /process\.env\.VERCEL \? 1/, 'trust proxy di Vercel');
 });
 
 test('komentar versi sudah mengikuti 0.1.9', () => {
-  const health = read('server/routes/health_routes.js');
+  const health = read('server/routes/health_routes.ts');
   assert.ok(!health.includes('APK v0.1.5 menyematkan'), 'komentar APK lama dibuang');
   assert.ok(!health.includes('versionCode 7'), 'versionCode lama dibuang');
   assert.match(health, /v0\.1\.9/);

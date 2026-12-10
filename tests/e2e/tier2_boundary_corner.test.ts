@@ -15,7 +15,7 @@ import {
   createLargeBuffer,
   checkMonorepoIntegrity,
 } from './helpers/testHelpers.ts';
-import { countPdfPages, PDF_PAGE_PROBE_MAX_BYTES } from '../../server/lib/pdfPages.js';
+import { countPdfPages, PDF_PAGE_PROBE_MAX_BYTES } from '../../server/lib/pdfPages.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);

@@ -103,7 +103,7 @@ test('tautan simulator tetap URL gambar PNG, bukan payload EMVCo', () => {
 });
 
 test('server hanya mengirim URL internal Midtrans di mode sandbox', () => {
-  const src = read('server/services/payment/order_service.js');
+  const src = read('server/services/payment/order_service.ts');
 
   const guards = src.match(/MIDTRANS_IS_PRODUCTION \? \{\} : \{ qrMidtransUrl/g) || [];
   assert.equal(guards.length, 2, 'jalur created dan reused wajib sama-sama dijaga flag produksi');
@@ -111,7 +111,7 @@ test('server hanya mengirim URL internal Midtrans di mode sandbox', () => {
 });
 
 test('server menyusun URL gambar QR bila Midtrans hanya mengirim qr_string', () => {
-  const src = read('server/services/payment/order_service.js');
+  const src = read('server/services/payment/order_service.ts');
 
   assert.match(
     src,

@@ -7,7 +7,7 @@
  */
 
 import { Router } from 'express';
-import { requireAdmin, requireAuth } from '../auth.js';
+import { requireAdmin, requireAuth } from '../auth.ts';
 import { notFound, sendDataUrl, wrap } from '../lib/http.ts';
 import { sniffDataUrlImage } from '../lib/sniff.ts';
 import { uploadBookFiles } from '../middleware/uploads.ts';
@@ -23,7 +23,7 @@ import {
   loadHtmlContent,
   parseBookInput,
   updateBook,
-} from '../services/books_service.js';
+} from '../services/books_service.ts';
 import {
   buildBookIndex,
   getBookIndex,
@@ -31,7 +31,7 @@ import {
   getBooksIndexStatus,
   searchAllBooks,
   searchBookContent,
-} from '../services/indexing_service.js';
+} from '../services/indexing_service.ts';
 
 export const booksRouter = Router();
 

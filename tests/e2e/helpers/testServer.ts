@@ -23,11 +23,11 @@ type TestResponse = {
 process.env.E2E_TEST_MODE = '1';
 process.env.NODE_ENV = 'test';
 
-await import('../../../server/env.js');
+await import('../../../server/env.ts');
 const [{ createApiApp }, { createSessionToken }, { supabaseServer }] = await Promise.all([
-  import('../../../server/app.js'),
-  import('../../../server/auth.js'),
-  import('../../../server/db.js'),
+  import('../../../server/app.ts'),
+  import('../../../server/auth.ts'),
+  import('../../../server/db.ts'),
 ]);
 
 export const KNOWN_USERS = {

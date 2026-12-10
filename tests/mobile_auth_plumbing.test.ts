@@ -21,7 +21,7 @@ test('Mobile Auth Plumbing & Invariants Suite', async (t) => {
     'VerificationScreen.tsx',
   );
   const appJsonPath = path.join(ROOT_DIR, 'app.json');
-  const serverRoutesPath = path.join(ROOT_DIR, 'server', 'routes', 'auth_routes.js');
+  const serverRoutesPath = path.join(ROOT_DIR, 'server', 'routes', 'auth_routes.ts');
 
   await t.test('1. mobile-app/src/api/client.ts exports SESSION_FREE_ENDPOINTS', async () => {
     const { SESSION_FREE_ENDPOINTS, isSessionFreeEndpoint } = await import(

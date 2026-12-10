@@ -7,7 +7,7 @@
  */
 
 import { errorHandler } from '../server/middleware/errors.ts';
-import { createApiApp } from '../server/app.js';
+import { createApiApp } from '../server/app.ts';
 import { initOtpStore } from '../server/otpStore.ts';
 
 // Panaskan penyimpanan OTP di lingkungan serverless (fungsi bisa dingin kapan saja).

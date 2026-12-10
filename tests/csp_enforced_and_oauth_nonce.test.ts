@@ -19,8 +19,8 @@ import vm from 'node:vm';
 import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { CSP_DIRECTIVES } from '../server/config.js';
-import { MOBILE_HANDOFF_HEADERS } from '../server/lib/googleHandoff.js';
+import { CSP_DIRECTIVES } from '../server/config.ts';
+import { MOBILE_HANDOFF_HEADERS } from '../server/lib/googleHandoff.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (relative) => fs.readFileSync(path.join(ROOT, relative), 'utf8');
@@ -33,7 +33,7 @@ const policyFromConfig = Object.entries(CSP_DIRECTIVES)
   .join('; ');
 
 test('googleMobileStart menerbitkan nonce 128-bit dan menguncinya di state', () => {
-  const src = read('server/controllers/auth_controller.js');
+  const src = read('server/controllers/auth_controller.ts');
   const start = src.slice(
     src.indexOf('export async function googleMobileStart'),
     src.indexOf('const parseCookies'),
@@ -53,7 +53,7 @@ test('googleMobileStart menerbitkan nonce 128-bit dan menguncinya di state', () 
 });
 
 test('callback mobile menolak state tanpa nonce; alur web tetap kompatibel', () => {
-  const src = read('server/controllers/auth_controller.js');
+  const src = read('server/controllers/auth_controller.ts');
   const callback = src.slice(src.indexOf('export async function googleCallback'));
 
   assert.match(callback, /let expectedNonce = null;/);
@@ -69,7 +69,7 @@ test('callback mobile menolak state tanpa nonce; alur web tetap kompatibel', () 
 });
 
 test('pembanding nonce constant-time dan pengecekan bersifat opsional', () => {
-  const service = read('server/services/auth/google_oauth_service.js');
+  const service = read('server/services/auth/google_oauth_service.ts');
   assert.match(service, /expectedNonce = ''/, 'alur web tanpa nonce tetap diterima');
   assert.match(service, /expectedNonce && !nonceMatches\(payload\.nonce, expectedNonce\)/);
   assert.match(service, /crypto\.timingSafeEqual/);
@@ -99,7 +99,7 @@ test('CSP ditegakkan di produksi, report-only di dev, override tetap ada', () =>
         [
           '--input-type=module',
           '-e',
-          "import { CSP_REPORT_ONLY } from './server/config.js'; process.stdout.write(String(CSP_REPORT_ONLY));",
+          "import { CSP_REPORT_ONLY } from './server/config.ts'; process.stdout.write(String(CSP_REPORT_ONLY));",
         ],
         { cwd: ROOT, env, encoding: 'utf8' },
       ).trim() === 'true'

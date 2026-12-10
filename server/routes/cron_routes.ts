@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import { Router } from 'express';
-import { settleExpiredMembership } from '../auth.js';
-import { sweepDueReminders } from '../lib/eventReminder.js';
+import { settleExpiredMembership } from '../auth.ts';
+import { sweepDueReminders } from '../lib/eventReminder.ts';
 import { logger } from '../logger.ts';
 
 export const cronRouter = Router();

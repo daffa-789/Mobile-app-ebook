@@ -4,7 +4,7 @@
  * dan hanya URL-nya yang dicatat di kolom content_url.
  */
 
-import { supabaseServer } from '../db.js';
+import { supabaseServer } from '../db.ts';
 
 export const CONTENT_BUCKET = 'buku';
 export const CONTENT_PATH_PREFIX = 'naskah';

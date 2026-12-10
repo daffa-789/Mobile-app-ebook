@@ -14,11 +14,11 @@
    Penyimpanan langganan ada di `pushSubscriptionStore.js`; gerbang VAPID dan
    toleransi skema ada di `pushGuards.js` — keduanya dipakai modul lain juga. */
 
-import { supabaseServer } from '../db.js';
+import { supabaseServer } from '../db.ts';
 import { logger } from '../logger.ts';
-import { PUSH_REMINDER_HOUR } from '../config.js';
+import { PUSH_REMINDER_HOUR } from '../config.ts';
 import { todayWib } from './time.ts';
-import { sendWebPush } from './webpush.js';
+import { sendWebPush } from './webpush.ts';
 import { isPushConfigured, vapidConfig, noteSchemaMissing } from './pushGuards.ts';
 import { deactivateSubscription } from './pushSubscriptionStore.ts';
 
@@ -88,7 +88,11 @@ const buildEventPayload = (event, { type = 'auto' } = {}) => {
 
 /* ── Kirim ke seluruh langganan ────────────────────────────────────────── */
 
-const broadcastPush = async ({ payload, ttl = 24 * 60 * 60, urgency = 'normal' }) => {
+const broadcastPush = async ({
+  payload,
+  ttl = 24 * 60 * 60,
+  urgency = 'normal',
+}): Promise<PushResult> => {
   if (!isPushConfigured()) {
     return { sent: 0, failed: 0, skipped: true, reason: 'vapid-not-configured' };
   }
@@ -148,13 +152,31 @@ const broadcastPush = async ({ payload, ttl = 24 * 60 * 60, urgency = 'normal' }
 /** Kolom minimum yang dibutuhkan sebuah pesan push agenda. */
 const EVENT_PUSH_COLUMNS = 'id, title, event_date, time_start, time_end, location';
 
+type EventPushRow = {
+  id: string;
+  title: string;
+  event_date: string;
+  time_start?: string | null;
+  time_end?: string | null;
+  location?: string | null;
+  reminder_sent_at?: string | null;
+};
+
+type PushResult = {
+  sent: number;
+  failed?: number;
+  pruned?: number;
+  skipped: boolean;
+  reason?: string;
+};
+
 /**
  * Muat satu baris agenda untuk pengiriman push, dengan toleransi skema.
  * `schemaMissing` sengaja dipisah dari `event: null` agar pemanggil tetap
  * bisa membedakan "tabel belum ada" (fitur dilewati tenang) dari
  * "agenda tidak ditemukan" — dua hal yang dilaporkan dengan `reason` berbeda.
  */
-const loadEventRow = async (eventId, columns = EVENT_PUSH_COLUMNS) => {
+const loadEventRow = async (eventId: string, columns = EVENT_PUSH_COLUMNS) => {
   const { data: event, error } = await supabaseServer
     .from('events')
     .select(columns)
@@ -165,11 +187,11 @@ const loadEventRow = async (eventId, columns = EVENT_PUSH_COLUMNS) => {
     if (noteSchemaMissing(error)) return { event: null, schemaMissing: true };
     throw error;
   }
-  return { event, schemaMissing: false };
+  return { event: event as unknown as EventPushRow | null, schemaMissing: false };
 };
 
 /** Kirim PENGUMUMAN untuk SATU agenda ke seluruh perangkat jemaah yang aktif. */
-export const sendEventAnnouncementNow = async (eventId) => {
+export const sendEventAnnouncementNow = async (eventId: string): Promise<PushResult> => {
   if (!isPushConfigured()) {
     return { sent: 0, skipped: true, reason: 'vapid-not-configured' };
   }
@@ -191,7 +213,10 @@ export const sendEventAnnouncementNow = async (eventId) => {
 };
 
 /** Kirim pengingat untuk SATU agenda, bila agendanya jatuh tempo besok (atau force). */
-export const sendEventReminderNow = async (eventId, { force = false, type = 'auto' } = {}) => {
+export const sendEventReminderNow = async (
+  eventId: string,
+  { force = false, type = 'auto' }: { force?: boolean; type?: string } = {},
+): Promise<PushResult> => {
   if (!isPushConfigured()) {
     return { sent: 0, skipped: true, reason: 'vapid-not-configured' };
   }

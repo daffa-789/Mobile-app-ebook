@@ -10,9 +10,9 @@
  * (`./messages.js`) — jangan menambah cabang pesan di sini.
  */
 
-import { supabaseServer } from '../../db.js';
-import { hashPassword, normalizeEmail } from '../../auth.js';
-import { canExposeDevOtp, consumeOtp, issueOtp } from '../../lib/otp.js';
+import { supabaseServer } from '../../db.ts';
+import { hashPassword, normalizeEmail } from '../../auth.ts';
+import { canExposeDevOtp, consumeOtp, issueOtp } from '../../lib/otp.ts';
 import { deleteOtpByEmailPurpose, deleteOtpById } from '../../otpStore.ts';
 import { sendGoogleAccountEmail, isMailerConfigured } from '../../mailer.ts';
 import { logger } from '../../logger.ts';

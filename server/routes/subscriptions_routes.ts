@@ -1,6 +1,6 @@
 import { Router } from 'express';
-import { supabaseServer } from '../db.js';
-import { requireAuth } from '../auth.js';
+import { supabaseServer } from '../db.ts';
+import { requireAuth } from '../auth.ts';
 import { wrap } from '../lib/http.ts';
 import { findPlan } from '../lib/constants.ts';
 

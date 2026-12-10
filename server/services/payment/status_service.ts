@@ -9,9 +9,9 @@
  * agar jalur polling, webhook, dan pembatalan memakai klaim bersyarat yang sama.
  */
 
-import { supabaseServer } from '../../db.js';
-import { TRANSACTION_PENDING_STATUS } from '../../auth.js';
-import { MIDTRANS_PAYMENT_METHOD_LABEL } from '../../config.js';
+import { supabaseServer } from '../../db.ts';
+import { TRANSACTION_PENDING_STATUS } from '../../auth.ts';
+import { MIDTRANS_PAYMENT_METHOD_LABEL } from '../../config.ts';
 import {
   cancelQrisTransaction,
   expireQrisTransaction,

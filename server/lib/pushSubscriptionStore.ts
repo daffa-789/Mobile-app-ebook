@@ -5,8 +5,8 @@
    siaran pengumuman butuh keduanya. Skema yang belum lengkap ditangani lewat
    penjaga bersama di `pushGuards.js` agar tidak ada dua versi toleransi galat. */
 
-import { supabaseServer } from '../db.js';
-import { generateId } from '../auth.js';
+import { supabaseServer } from '../db.ts';
+import { generateId } from '../auth.ts';
 import { noteSchemaMissing } from './pushGuards.ts';
 
 /** Simpan atau segarkan satu perangkat berlangganan, kunci sebagai `is_active`. */

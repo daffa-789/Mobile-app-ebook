@@ -20,7 +20,7 @@ import {
   responseCompression,
   securityHeaders,
   trustProxy,
-} from './middleware/security.js';
+} from './middleware/security.ts';
 import { apiNotFound } from './middleware/errors.ts';
 import { requestContext } from './middleware/requestLog.ts';
 import { mountRoutes } from './routes/index.ts';

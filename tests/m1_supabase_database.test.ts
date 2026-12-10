@@ -35,7 +35,7 @@ test('Milestone 1 — Supabase Database & Configuration Verification', async (t)
     const sharedPath = path.join(rootDir, 'shared/supabaseConfig.ts');
     assert.ok(fs.existsSync(sharedPath), 'shared/supabaseConfig.ts harus menjadi sumber tunggal');
 
-    const consumers = ['server/db.js', 'src/admin/lib/supabaseConfig.js'];
+    const consumers = ['server/db.ts', 'src/admin/lib/supabaseConfig.js'];
 
     for (const relPath of [...consumers, 'shared/supabaseConfig.ts']) {
       const content = fs.readFileSync(path.join(rootDir, relPath), 'utf8');
@@ -49,14 +49,14 @@ test('Milestone 1 — Supabase Database & Configuration Verification', async (t)
       );
     }
 
-    const dbSrc = fs.readFileSync(path.join(rootDir, 'server/db.js'), 'utf8');
+    const dbSrc = fs.readFileSync(path.join(rootDir, 'server/db.ts'), 'utf8');
     assert.ok(
-      dbSrc.includes("from './env.js'"),
-      'server/db.js harus membaca konfigurasi dari env.js',
+      dbSrc.includes("from './env.ts'"),
+      'server/db.ts harus membaca konfigurasi dari env.ts',
     );
     assert.ok(
       !/https:\/\/[a-z0-9]+\.supabase\.co/.test(dbSrc),
-      'server/db.js tidak boleh menyimpan URL proyek hardcoded',
+      'server/db.ts tidak boleh menyimpan URL proyek hardcoded',
     );
 
     const sharedSrc = fs.readFileSync(sharedPath, 'utf8');
@@ -123,11 +123,11 @@ test('Milestone 1 — Supabase Database & Configuration Verification', async (t)
   );
 
   await t.test(
-    '6. server/db.js testConnection() connects successfully to Supabase Cloud',
+    '6. server/db.ts testConnection() connects successfully to Supabase Cloud',
     async () => {
-      const { testConnection } = await import('../server/db.js');
+      const { testConnection } = await import('../server/db.ts');
       const isConnected = await testConnection();
-      assert.equal(isConnected, true, 'server/db.js testConnection() should return true');
+      assert.equal(isConnected, true, 'server/db.ts testConnection() should return true');
     },
   );
 });

@@ -13,33 +13,33 @@ import crypto from 'node:crypto';
 import { DB_DOWN_MESSAGE, authFailureMessage, internalErrorDetail, isDbDown } from '../lib/http.ts';
 import { createOneTimeCode, redeemOneTimeCode } from '../lib/oneTimeCode.ts';
 import { logger } from '../logger.ts';
-import { createSessionToken, toPublicUser } from '../auth.js';
+import { createSessionToken, toPublicUser } from '../auth.ts';
 import { resolveFrontendOrigin } from '../lib/origin.ts';
 import {
   MOBILE_STATE_PREFIX,
   MOBILE_HANDOFF_HEADERS,
   buildMobileAuthUrls,
   buildMobileHandoffHtml,
-} from '../lib/googleHandoff.js';
-import { ALLOWED_ORIGINS, FRONTEND_ORIGIN } from '../config.js';
+} from '../lib/googleHandoff.ts';
+import { ALLOWED_ORIGINS, FRONTEND_ORIGIN } from '../config.ts';
 import { RESET_UNIFORM_RESPONSE, RESET_UNIFORM_WA_RESPONSE } from '../services/auth/messages.ts';
 import {
   authenticateWithPassword,
   exchangeSessionCode,
   loadCurrentUser,
 } from '../services/auth/session_service.ts';
-import { beginRegistration, completeRegistration } from '../services/auth/registration_service.js';
+import { beginRegistration, completeRegistration } from '../services/auth/registration_service.ts';
 import {
   requestPasswordReset as requestPasswordResetService,
   resetPassword as resetPasswordService,
-} from '../services/auth/password_reset_service.js';
-import { resendVerificationOtp } from '../services/auth/otp_resend_service.js';
+} from '../services/auth/password_reset_service.ts';
+import { resendVerificationOtp } from '../services/auth/otp_resend_service.ts';
 import {
   loginWithGoogleSupabase,
   verifyGoogleOAuthCode,
   verifyGoogleIdToken,
   findOrCreateGoogleUser,
-} from '../services/auth/google_oauth_service.js';
+} from '../services/auth/google_oauth_service.ts';
 
 /** Pemetaan seragam kegagalan tak terduga (database mati → 503, lainnya 500). */
 const replyAuthFailure = (res, error, { dbMessage = DB_DOWN_MESSAGE } = {}) => {
@@ -57,8 +57,17 @@ const replyAuthFailure = (res, error, { dbMessage = DB_DOWN_MESSAGE } = {}) => {
 };
 
 /** Penolakan bisnis dari service → respons JSON dengan status semantiknya. */
-const rejectOutcome = (res, result) => {
-  const body = { success: false, message: result.message };
+const rejectOutcome = (
+  res,
+  result: { status?: number; message?: string; retryAfterSeconds?: number },
+) => {
+  if (typeof result.status !== 'number' || typeof result.message !== 'string') {
+    throw new TypeError('Hasil penolakan autentikasi tidak memiliki status atau pesan.');
+  }
+  const body: { success: false; message: string; retryAfterSeconds?: number } = {
+    success: false,
+    message: result.message,
+  };
   if (result.retryAfterSeconds !== undefined) body.retryAfterSeconds = result.retryAfterSeconds;
   return res.status(result.status).json(body);
 };
@@ -291,7 +300,8 @@ export async function googleMobileStart(req, res) {
         message: 'Google OAuth belum dikonfigurasi di server.',
       });
     }
-    const frontendOrigin = resolveFrontendOrigin({ FRONTEND_ORIGIN }, req, ALLOWED_ORIGINS) || '';
+    const frontendOrigin =
+      resolveFrontendOrigin({ ...process.env, FRONTEND_ORIGIN }, req, ALLOWED_ORIGINS) || '';
     const redirectUri =
       process.env.GOOGLE_OAUTH_REDIRECT_URI || `${frontendOrigin}/api/auth/google/callback`;
 
@@ -320,8 +330,8 @@ export async function googleMobileStart(req, res) {
   }
 }
 
-const parseCookies = (header) => {
-  const out = {};
+const parseCookies = (header: string): Record<string, string> => {
+  const out: Record<string, string> = {};
   if (!header) return out;
   for (const part of header.split(';')) {
     const idx = part.indexOf('=');
@@ -338,7 +348,11 @@ export async function googleCallback(req, res) {
   /* Tujuan redirect hanya boleh berasal dari konfigurasi atau allowlist —
    * tidak pernah dari `Host`/`X-Forwarded-Proto` mentah (VULN-04).
    */
-  const frontendOrigin = resolveFrontendOrigin({ FRONTEND_ORIGIN }, req, ALLOWED_ORIGINS);
+  const frontendOrigin = resolveFrontendOrigin(
+    { ...process.env, FRONTEND_ORIGIN },
+    req,
+    ALLOWED_ORIGINS,
+  );
 
   if (!frontendOrigin) {
     logger.error('GOOGLE_OAUTH', 'Origin frontend tidak dapat ditentukan; redirect dibatalkan', {

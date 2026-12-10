@@ -1,4 +1,4 @@
-import './env.js';
+import './env.ts';
 
 import express from 'express';
 import fs from 'fs';
@@ -13,19 +13,19 @@ import {
   MIDTRANS_CLIENT_KEY,
   MIDTRANS_IS_PRODUCTION,
   MIDTRANS_SERVER_KEY,
-} from './config.js';
+} from './config.ts';
 import { clientKeyNotice, environmentMismatch, mismatchRemediation } from './lib/midtransKeys.ts';
 import { errorHandler } from './middleware/errors.ts';
-import { createApiApp } from './app.js';
+import { createApiApp } from './app.ts';
 import { NON_SPA_EXTENSIONS } from './lib/constants.ts';
 import { initOtpStore } from './otpStore.ts';
-import { canExposeDevOtp } from './lib/otp.js';
+import { canExposeDevOtp } from './lib/otp.ts';
 import { isMailerConfigured } from './mailer.ts';
 import { getWhatsAppProviderInfo, isWhatsAppConfigured } from './whatsapp.ts';
-import { startReminderScheduler } from './lib/eventReminder.js';
+import { startReminderScheduler } from './lib/eventReminder.ts';
 import { startMembershipSweeper } from './lib/membership.ts';
 import { logger, banner } from './logger.ts';
-import { testConnection } from './db.js';
+import { testConnection } from './db.ts';
 
 const handleFatal = (label, error) => {
   logger.error('FATAL', `${label} — proses dihentikan`, {

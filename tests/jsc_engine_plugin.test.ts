@@ -79,7 +79,7 @@ test('unduh terjadi langsung dari domain sendiri (same-origin), bukan ke GitHub'
   const nextConfig = fs.readFileSync(path.join(root, 'next.config.mjs'), 'utf8');
   const sources = {
     'next.config.mjs': nextConfig,
-    server: fs.readFileSync(path.join(root, 'server', 'routes', 'health_routes.js'), 'utf8'),
+    server: fs.readFileSync(path.join(root, 'server', 'routes', 'health_routes.ts'), 'utf8'),
   };
 
   assert.ok(

@@ -12,8 +12,8 @@
 
 import crypto from 'node:crypto';
 import { OAuth2Client } from 'google-auth-library';
-import { supabaseServer } from '../../db.js';
-import { createSessionToken, generateId, normalizeEmail, toPublicUser } from '../../auth.js';
+import { supabaseServer } from '../../db.ts';
+import { createSessionToken, generateId, normalizeEmail, toPublicUser } from '../../auth.ts';
 import { logger } from '../../logger.ts';
 
 /**

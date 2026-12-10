@@ -59,7 +59,7 @@ test('Audit fixes: admin AppContext, mobile AuthScreen styles, and Profile serve
 
   await t.test('VerificationScreen & otp_resend_service align reset OTP purpose', () => {
     const verificationSrc = read('mobile-app/src/screens/VerificationScreen.tsx');
-    const resendSrc = read('server/services/auth/otp_resend_service.js');
+    const resendSrc = read('server/services/auth/otp_resend_service.ts');
 
     assert.match(verificationSrc, /mode === 'reset-password' \? 'reset' : 'register'/);
     assert.match(

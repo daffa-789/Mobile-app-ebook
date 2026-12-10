@@ -26,7 +26,7 @@ import { apiRequest } from '../api/client.ts';
 import { htmlToPlainText, paginateText, buildReaderFallback } from '../lib/catalog.ts';
 import { HighlightedText } from '../components/HighlightedText';
 import { BookSearchPanel } from '../components/BookSearchPanel';
-import { getErrorMessage } from '../lib/errors';
+import { getErrorMessage, getReaderErrorMessage } from '../lib/errors';
 import type { Book } from '../types';
 
 type ReaderScreenProps = {
@@ -113,7 +113,7 @@ export const ReaderScreen = ({
       .catch((error) => {
         if (!isMounted) return;
         setPdfError(
-          getErrorMessage(error, 'Gagal menyiapkan PDF. Periksa koneksi lalu coba lagi.'),
+          getReaderErrorMessage(error, 'Gagal menyiapkan PDF. Periksa koneksi lalu coba lagi.'),
         );
         setPdfStatus('error');
       });
@@ -172,7 +172,12 @@ export const ReaderScreen = ({
           const fallback = book.sample_text || buildReaderFallback(book);
           setFullContentText(fallback);
           setPages(paginateText(fallback));
-          setContentError('Memuat pratinjau lokal: tidak dapat terhubung ke server.');
+          setContentError(
+            getReaderErrorMessage(
+              err,
+              'Tak dapat menghubungi server. Periksa koneksi lalu coba lagi.',
+            ),
+          );
         }
       } finally {
         if (isMounted) setIsLoadingContent(false);

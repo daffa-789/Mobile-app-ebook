@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import {
   ActivityIndicator,
   View,
@@ -56,7 +56,7 @@ type HomeScreenProps = {
 };
 
 export const HomeScreen = ({ onOpenBook, onOpenPro, onRequireAuth }: HomeScreenProps) => {
-  const { books } = useBooks();
+  const { books, error: catalogError, loading: catalogLoading, refreshBooks } = useBooks();
   const { isPro, user } = useAuth();
 
   const [searchInput, setSearchInput] = useState('');
@@ -68,16 +68,6 @@ export const HomeScreen = ({ onOpenBook, onOpenPro, onRequireAuth }: HomeScreenP
   // Kunci lebar maksimal pada 440px (rasio mobile phone) dan hitung 2 kolom presisi
   const effectiveWidth = Math.min(windowWidth, 424);
   const cardWidth = Math.floor((effectiveWidth - 32 - CARD_GAP) / 2);
-
-  const filteredBooks = useMemo(() => {
-    const needle = searchInput.trim().toLowerCase();
-    if (!needle) return books;
-    return books.filter((b) =>
-      String(b.title || '')
-        .toLowerCase()
-        .includes(needle),
-    );
-  }, [books, searchInput]);
 
   const handleSearchContent = async () => {
     const q = searchInput.trim();
@@ -108,6 +98,26 @@ export const HomeScreen = ({ onOpenBook, onOpenPro, onRequireAuth }: HomeScreenP
       contentContainerStyle={styles.contentContainer}
       showsVerticalScrollIndicator={false}
     >
+      {/* Katalog gagal disegarkan: daftar di bawah bisa jadi data lama.
+          Sebelumnya galat ini disembunyikan, jadi pengguna mengira buku yang
+          tak terbuka itu karena buku rusak, bukan karena server tak terjangkau. */}
+      {catalogError ? (
+        <View style={styles.catalogWarning}>
+          <Feather name="wifi-off" size={14} color="#854D0E" />
+          <Text style={styles.catalogWarningText}>
+            Katalog tak dapat diperbarui — daftar buku di bawah mungkin data lama.
+          </Text>
+          <TouchableOpacity
+            onPress={() => {
+              void refreshBooks();
+            }}
+            activeOpacity={0.8}
+          >
+            <Text style={styles.catalogWarningAction}>Coba Lagi</Text>
+          </TouchableOpacity>
+        </View>
+      ) : null}
+
       {/* Bilah pencarian isi buku Wahidiyah (kata/kalimat + sorotan kuning) */}
       <View style={styles.searchBox}>
         <View style={styles.searchInputRow}>
@@ -122,7 +132,7 @@ export const HomeScreen = ({ onOpenBook, onOpenPro, onRequireAuth }: HomeScreenP
                 setSearchError('');
               }
             }}
-            placeholder="Cari judul atau kata di isi buku..."
+            placeholder="Cari kata di isi buku..."
             placeholderTextColor="#9A938A"
             returnKeyType="search"
             onSubmitEditing={handleSearchContent}
@@ -217,9 +227,16 @@ export const HomeScreen = ({ onOpenBook, onOpenPro, onRequireAuth }: HomeScreenP
         </View>
       ) : null}
 
+      {catalogLoading && books.length === 0 ? (
+        <View style={styles.catalogLoading}>
+          <ActivityIndicator size="small" color="#14523A" />
+          <Text style={styles.catalogLoadingText}>Memuat katalog buku...</Text>
+        </View>
+      ) : null}
+
       {/* 2-Column Grid Buku (1:1 dengan Web Mobile) */}
       <View style={styles.bookGrid}>
-        {filteredBooks.map((book) => {
+        {books.map((book) => {
           const isLocked = book.is_locked && !isPro;
 
           return (
@@ -387,6 +404,37 @@ const styles = StyleSheet.create({
     color: '#7C756C',
     lineHeight: 14,
     marginTop: 4,
+  },
+  catalogWarning: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: '#FFF7E6',
+    borderWidth: 1,
+    borderColor: '#FDE047',
+    borderRadius: 12,
+    padding: 10,
+    marginBottom: 12,
+  },
+  catalogWarningText: {
+    flex: 1,
+    fontSize: 12,
+    color: '#854D0E',
+  },
+  catalogWarningAction: {
+    fontSize: 12,
+    fontWeight: '800',
+    color: '#14523A',
+  },
+  catalogLoading: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingVertical: 12,
+  },
+  catalogLoadingText: {
+    fontSize: 12,
+    color: '#5A544C',
   },
   searchBox: {
     flexDirection: 'row',

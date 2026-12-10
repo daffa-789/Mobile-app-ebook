@@ -26,6 +26,16 @@ export const API_CONFIG = {
   timeoutMs: Number(process.env.EXPO_PUBLIC_API_TIMEOUT_MS) || 20000,
 };
 
+/* Tanpa EXPO_PUBLIC_API_URL, Android memakai 10.0.2.2 — alias host untuk
+ * EMULATOR saja. Di perangkat fisik alamat itu tak terjangkau, jadi katalog
+ * dan naskah gagal diambil walau aplikasi tetap jalan. Peringatan hanya di
+ * log dev; di build rilis URL produksi sudah dikunci. */
+if (!IS_RELEASE_BUILD && !process.env.EXPO_PUBLIC_API_URL) {
+  console.warn(
+    '[config] EXPO_PUBLIC_API_URL belum di-set. Emulator: 10.0.2.2 (localhost). Perangkat fisik: set EXPO_PUBLIC_API_URL=http://<IP-LAN>:5000/api',
+  );
+}
+
 const GOOGLE_CALLBACK_PATH = '/api/auth/google/callback';
 
 export const OAUTH_CONFIG = {

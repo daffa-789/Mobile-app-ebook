@@ -181,8 +181,12 @@ function MainNavigator() {
     if (!user || !pendingActionRef.current) return undefined;
     const action = pendingActionRef.current;
     pendingActionRef.current = null;
-    const timer = setTimeout(() => action(), 0);
-    return () => clearTimeout(timer);
+    /* Timer sengaja tak dibatalkan saat `user` berubah lagi (profil sesi
+     * disegarkan tak lama setelah login). Sebelumnya cleanup membatalkan
+     * timer itu, sehingga aksi tertunda hilang dan buku tak pernah dibuka.
+     * `pendingActionRef` dikosongkan di atas, jadi aksi tetap jalan sekali. */
+    setTimeout(() => action(), 0);
+    return undefined;
   }, [user]);
 
   // Back Android: tutup layer teratas / kembali ke Beranda dari tab lain;

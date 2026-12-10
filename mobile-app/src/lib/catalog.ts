@@ -85,7 +85,11 @@ export function normalizeBook(raw: unknown, index = 0): Book | null {
         ? absoluteApiUrl(`/books/${id}/thumbnail`)
         : null;
 
-  const fileType = String(raw.file_type || raw.extension || 'txt').toLowerCase();
+  /* Server mengirim `content_extension` (bukan `file_type`). Tanpa ini semua
+   * PDF terbaca sebagai "txt" dan pembaca bisa salah memilih mode dokumen. */
+  const fileType = String(
+    raw.file_type || raw.content_extension || raw.extension || 'txt',
+  ).toLowerCase();
   const contentName = raw.content_name || raw.filename || '';
   const sampleText = raw.sample_text || '';
 

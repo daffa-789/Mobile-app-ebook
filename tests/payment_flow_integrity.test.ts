@@ -29,7 +29,7 @@ test('Alur pembayaran: uang yang masuk tidak boleh hilang', async (t) => {
     assert.match(
       src,
       /\.in\('status',\s*\[TRANSACTION_PENDING_STATUS,\s*'rejected'\]\)/,
-      'klaim settle harus attacking baris rejected juga, bukan hanya pending',
+      'klaim settle harus menerima baris rejected juga, bukan hanya pending',
     );
     /* Hanya fungsi settleTransaction yang berubah. rejectTransaction WAJIB
      * tetap memakai .eq('pending') supaya tidak menimpa baris yang sudah

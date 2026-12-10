@@ -7,7 +7,7 @@ import path from 'node:path';
  * Regresi 10 Desember 2026 — dua hal yang membuat aplikasi berat:
  *
  * 1. Sampul buku disimpan di database sebagai data URL base64 (ratusan KB).
- *    Responseserved ikut membawa payload itu di SETIAP daftar buku, jadi
+ *    Respons server ikut membawa payload itu di SETIAP daftar buku, jadi
  *    satu GET /api/books untuk 20 buku membawa ratusan KB gambar yang
  *    sebenarnya bisa dilayani sendiri lewat /api/books/:id/thumbnail.
  * 2. Berkas .docx adalah ZIP: 25 MB terkompresi bisa mengembang jadi

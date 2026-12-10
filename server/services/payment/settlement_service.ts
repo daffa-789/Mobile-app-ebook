@@ -50,7 +50,7 @@ export async function settleTransaction(
    * kedaluwarsa di sisi lokal) sementara QR-nya masih bisa dibayar di
    * Midtrans. Saat webhook/'settlement' tiba, baris itu sudah 'rejected'
    * — klaim `pending` akan gagal, uang hilang, dan Pro tak pernah aktif.
-   * Gargnanama: webhook sudah dicek signature-nya dan nominalnya cocok di
+   * Catatan: webhook sudah dicek signature-nya dan nominalnya cocok di
    * notification_service, jadi menerima baris 'rejected' di sini aman. */
   const { data: claimed, error: claimError } = await requireSupabaseServer()
     .from('transactions')

@@ -73,7 +73,7 @@ export function normalizeBook(raw: unknown, index = 0): Book | null {
   const isLocked = Boolean(raw.is_locked || raw.is_pro || raw.requires_pro);
 
   /* URL thumbnail cover. Server mengirim `cover_path` (path relatif ke API)
-   * supaya payload base64 samplah tak ikut travels di setiap daftar buku —
+   * supaya payload base64 sampul tak ikut terkirim di setiap daftar buku —
    * React Native butuh URL absolut, jadi path-nya absolut-kan di sini. */
   const rawCoverUrl = raw.cover_path || raw.cover_url || raw.thumbnail_url;
   const coverUrl =

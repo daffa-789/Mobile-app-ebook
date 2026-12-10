@@ -117,13 +117,13 @@ test('pembaca PDF native dan Hermes V1 tidak boleh regresi', () => {
   assert.notEqual(buildProps?.android?.useHermesV1, false);
 });
 
-test('modul native menaikkan versi & runtime 0.2.0', () => {
-  assert.equal(appJson.expo.version, '0.2.0');
-  assert.equal(appJson.expo.android.versionCode, 12);
+test('modul native menaikkan versi & runtime 0.2.1', () => {
+  assert.equal(appJson.expo.version, '0.2.1');
+  assert.equal(appJson.expo.android.versionCode, 13);
   assert.deepEqual(appJson.expo.runtimeVersion, { policy: 'appVersion' });
   assert.match(
     read('mobile-app/src/config/constants.ts'),
-    /export const APP_VERSION = '0\.2\.0'/,
+    /export const APP_VERSION = '0\.2\.1'/,
     'versi di layar Profil harus sama dengan expo.version',
   );
 });

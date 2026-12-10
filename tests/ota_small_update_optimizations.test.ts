@@ -24,7 +24,7 @@ const hookSrc = read('mobile-app/src/hooks/useOtaUpdate.ts');
 const promptSrc = read('mobile-app/src/components/OtaUpdatePrompt.tsx');
 const appConfig = JSON.parse(read('app.json'));
 
-test('Optimasi update kecil & rilis native 0.2.0', async (t) => {
+test('Optimasi update kecil & rilis native 0.2.1', async (t) => {
   await t.test('CSP enforced dan report-only identik', () => {
     assert.equal(
       MOBILE_HANDOFF_HEADERS['Content-Security-Policy-Report-Only'],
@@ -34,10 +34,10 @@ test('Optimasi update kecil & rilis native 0.2.0', async (t) => {
   });
 
   await t.test(
-    'Versi 0.2.0 naik karena modul native screen capture, bukan karena update JS',
+    'Versi 0.2.1 naik karena modul native screen capture, bukan karena update JS',
     () => {
-      assert.equal(appConfig.expo.version, '0.2.0');
-      assert.equal(appConfig.expo.android.versionCode, 12);
+      assert.equal(appConfig.expo.version, '0.2.1');
+      assert.equal(appConfig.expo.android.versionCode, 13);
       assert.deepEqual(appConfig.expo.runtimeVersion, { policy: 'appVersion' });
       const pkg = JSON.parse(read('package.json'));
       assert.ok(

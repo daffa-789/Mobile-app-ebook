@@ -115,9 +115,9 @@ test('unduh terjadi langsung dari domain sendiri (same-origin), bukan ke GitHub'
   assert.match(nextConfig, /application\/vnd\.android\.package-archive/);
 });
 
-test('rilis 0.2.0 mempertahankan Hermes V1, minSdk 24, dan plugin fitur', () => {
-  assert.equal(appJson.expo.version, '0.2.0', 'versi rilisan harus 0.2.0');
-  assert.equal(appJson.expo.android.versionCode, 12, 'versionCode rilis final harus 12');
+test('rilis 0.2.1 mempertahankan Hermes V1, minSdk 24, dan plugin fitur', () => {
+  assert.equal(appJson.expo.version, '0.2.1', 'versi rilisan harus 0.2.1');
+  assert.equal(appJson.expo.android.versionCode, 13, 'versionCode rilis final harus 13');
   assert.ok(appJson.expo.android.versionCode > 4);
 
   const buildProperties = pluginOptions(appJson.expo.plugins, 'expo-build-properties');
@@ -131,7 +131,7 @@ test('rilis 0.2.0 mempertahankan Hermes V1, minSdk 24, dan plugin fitur', () => 
     'expo-font',
     '@react-native-google-signin/google-signin',
   ]) {
-    assert.ok(plugins.includes(plugin), `${plugin} tidak boleh hilang dari build 0.2.0`);
+    assert.ok(plugins.includes(plugin), `${plugin} tidak boleh hilang dari build 0.2.1`);
   }
   assert.equal(appJson.expo.jsEngine, undefined, 'jsEngine jsc tidak didukung SDK 58');
   assert.equal(appJson.expo.runtimeVersion?.policy, 'appVersion');

@@ -1,5 +1,5 @@
 /**
- * @file tests/e2e/tier1_feature_coverage.test.mjs
+ * @file tests/e2e/tier1_feature_coverage.test.ts
  * @description Tier 1 E2E Test Suite: Feature Coverage across F1 through F36.
  * Verifies all 36 features across Landing Page, Admin Dashboard, Mobile App, and Express Backend.
  */
@@ -8,13 +8,13 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import writeXlsxFile from 'write-excel-file/node';
-import { startTestServer, getTestTokens, KNOWN_USERS } from './helpers/testServer.mjs';
+import { startTestServer, getTestTokens, KNOWN_USERS } from './helpers/testServer.ts';
 import {
   createTestSuite,
   assert,
   createMinimalPdfBuffer,
   checkMonorepoIntegrity,
-} from './helpers/testHelpers.mjs';
+} from './helpers/testHelpers.ts';
 import { countPdfPages } from '../../server/lib/pdfPages.js';
 
 const __filename = fileURLToPath(import.meta.url);

@@ -1,13 +1,24 @@
 const PDF_CONTENT_DATA_URL = 'data:application/pdf;base64,JVBERi0xLjQK';
 const FIXED_CREATED_AT = '2024-01-01T00:00:00.000Z';
 
+type E2eUser = {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+  isPro: boolean;
+};
+
 const assertNoError = (label, error) => {
   if (error) {
     throw new Error(`[E2E] Gagal menyiapkan fixture ${label}: ${error.message}`);
   }
 };
 
-export async function seedE2eDatabase(supabase, knownUsers) {
+export async function seedE2eDatabase(
+  supabase: { from: (table: string) => any } | null | undefined,
+  knownUsers: Record<string, E2eUser>,
+) {
   if (!supabase) {
     throw new Error('[E2E] Supabase test belum terhubung. Periksa konfigurasi .env.e2e.');
   }

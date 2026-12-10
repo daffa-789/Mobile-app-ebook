@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { register } from 'node:module';
 
-register('./helpers/rn_loader.mjs', import.meta.url);
+register('./helpers/rn_loader.ts', import.meta.url);
 const { buildApiUrl } = await import('../mobile-app/src/api/client.ts');
 
 console.log('--- STRESS TESTING buildApiUrl ---');

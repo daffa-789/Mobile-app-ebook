@@ -1,5 +1,5 @@
 /**
- * @file tests/helpers/rn_mock.mjs
+ * @file tests/helpers/rn_mock.ts
  * @description In-memory mock of react-native for Node.js test execution.
  */
 

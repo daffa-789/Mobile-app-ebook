@@ -1,5 +1,5 @@
 /**
- * @file tests/e2e/helpers/testHelpers.mjs
+ * @file tests/e2e/helpers/testHelpers.ts
  * @description Assertion, mock, and test reporting utilities for the Wahidiyah Book E2E test suite.
  */
 

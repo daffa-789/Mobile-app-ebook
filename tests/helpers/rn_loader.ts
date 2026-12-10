@@ -1,5 +1,5 @@
 /**
- * @file tests/helpers/rn_loader.mjs
+ * @file tests/helpers/rn_loader.ts
  * @description Node.js ESM loader hooks to redirect react-native & async-storage to test mocks,
  * and support extensionless relative imports used by React Native / Metro.
  */
@@ -7,8 +7,8 @@
 import fs from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const rnMockUrl = new URL('./rn_mock.mjs', import.meta.url).href;
-const storageMockUrl = new URL('./async_storage_mock.mjs', import.meta.url).href;
+const rnMockUrl = new URL('./rn_mock.ts', import.meta.url).href;
+const storageMockUrl = new URL('./async_storage_mock.ts', import.meta.url).href;
 
 export async function resolve(specifier, context, nextResolve) {
   if (specifier === 'react-native') {

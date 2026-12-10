@@ -1,12 +1,24 @@
 /**
- * @file tests/e2e/helpers/testServer.mjs
+ * @file tests/e2e/helpers/testServer.ts
  * @description Ephemeral in-memory test server manager for E2E tests.
  * Launches the unified Express API app on OS-assigned port 0, provides
  * typed request abstractions and authentic tokens for Admin, Pro, and Regular roles.
  */
 
 import http from 'http';
-import { seedE2eDatabase } from '../fixtures/seedE2eDatabase.mjs';
+import { seedE2eDatabase } from '../fixtures/seedE2eDatabase.ts';
+
+type TestRequestOptions = Omit<RequestInit, 'body'> & {
+  token?: string;
+  body?: RequestInit['body'] | Record<string, unknown> | Uint8Array<ArrayBufferLike>;
+};
+
+type TestResponse = {
+  status: number;
+  headers: Headers;
+  data: any;
+  ok: boolean;
+};
 
 process.env.E2E_TEST_MODE = '1';
 process.env.NODE_ENV = 'test';
@@ -52,8 +64,8 @@ export async function startTestServer() {
   const app = createApiApp();
   const server = http.createServer(app);
 
-  await new Promise((resolve) => {
-    server.listen(0, '127.0.0.1', resolve);
+  await new Promise<void>((resolve) => {
+    server.listen(0, '127.0.0.1', () => resolve());
   });
 
   const address = server.address();
@@ -65,23 +77,31 @@ export async function startTestServer() {
    * @param {string} endpoint - API path, e.g. '/api/books'
    * @param {RequestInit & { token?: string }} [options]
    */
-  async function request(endpoint, options = {}) {
+  async function request(endpoint: string, options: TestRequestOptions = {}): Promise<TestResponse> {
     const { token, headers = {}, body, ...rest } = options;
-    const reqHeaders = { ...headers };
+    const reqHeaders: Record<string, string> = Object.fromEntries(new Headers(headers).entries());
 
     if (token) {
       reqHeaders['Authorization'] = `Bearer ${token}`;
     }
 
-    let reqBody = body;
-    if (
-      body &&
-      typeof body === 'object' &&
-      !(body instanceof FormData) &&
-      !(body instanceof Uint8Array)
-    ) {
+    let reqBody: BodyInit | null | undefined;
+    if (body instanceof Uint8Array) {
+      const bytes = Uint8Array.from(body);
+      reqBody = new Blob([bytes.buffer as ArrayBuffer]);
+    } else if (body instanceof FormData) {
+      reqBody = body;
+    } else if (body !== null && typeof body === 'object') {
       reqHeaders['Content-Type'] = reqHeaders['Content-Type'] || 'application/json';
       reqBody = JSON.stringify(body);
+    } else if (body === undefined) {
+      reqBody = undefined;
+    } else if (body === null) {
+      reqBody = null;
+    } else if (typeof body === 'string') {
+      reqBody = body;
+    } else {
+      throw new TypeError('Test request body must be a supported fetch body or JSON value');
     }
 
     const res = await fetch(`${baseUrl}${endpoint}`, {
@@ -112,8 +132,8 @@ export async function startTestServer() {
   }
 
   const close = () =>
-    new Promise((resolve) => {
-      server.close(resolve);
+    new Promise<void>((resolve) => {
+      server.close(() => resolve());
     });
 
   return { server, baseUrl, port, close, request };

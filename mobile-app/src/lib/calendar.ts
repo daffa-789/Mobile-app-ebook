@@ -144,7 +144,7 @@ export const formatFullDate = (isoDate) => {
  * @returns {Set<number>}
  */
 export const eventDaysInMonth = (events, year, monthIndex) => {
-  const days = new Set();
+  const days = new Set<number>();
   for (const event of events || []) {
     const parsed = parseIsoDate(event?.event_date);
     if (parsed && parsed.year === year && parsed.monthIndex === monthIndex) {

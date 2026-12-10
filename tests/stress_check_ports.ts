@@ -7,7 +7,7 @@ function stripAnsi(str) {
 }
 
 function startServer(port) {
-  return new Promise((resolve, reject) => {
+  return new Promise<net.Server>((resolve, reject) => {
     const server = net.createServer((socket) => {
       socket.write('echo\n');
     });
@@ -19,7 +19,7 @@ function startServer(port) {
 }
 
 function stopServer(server) {
-  return new Promise((resolve) => {
+  return new Promise<void>((resolve) => {
     server.close(() => resolve());
   });
 }

@@ -1,5 +1,5 @@
 /**
- * @file tests/m2_mobile_calendar.test.mjs
+ * @file tests/m2_mobile_calendar.test.ts
  * @description Uji unit helper kalender mobile-app (`mobile-app/src/lib/calendar.ts`)
  * dan penjaga agar layar Agenda tidak kembali memakai bulan yang di-hardcode.
  */

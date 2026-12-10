@@ -4,7 +4,7 @@ import zlib from 'node:zlib';
 import { register } from 'node:module';
 
 // Register ESM loader for react-native mocks
-register('./helpers/rn_loader.mjs', import.meta.url);
+register('./helpers/rn_loader.ts', import.meta.url);
 
 import {
   generateQrMatrix,

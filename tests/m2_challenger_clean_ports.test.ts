@@ -1,5 +1,5 @@
 /**
- * @file tests/m2_challenger_clean_ports.test.mjs
+ * @file tests/m2_challenger_clean_ports.test.ts
  * @description Adversarial empirical stress test for scripts/clean-ports.js:
  *  - Verifies idle execution across 3000, 5000, 3001, 8081
  *  - Verifies process identification and forced kill of occupied Node.js listeners
@@ -9,12 +9,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn, execSync } from 'node:child_process';
+import type { ChildProcessWithoutNullStreams } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, '..');
+
+type ZombieServer = {
+  pid: number | undefined;
+  process: ChildProcessWithoutNullStreams;
+};
 
 function stripAnsi(str) {
   return str.replace(/\u001b\[[0-9;]*m/g, '');
@@ -30,7 +36,7 @@ function spawnZombieNodeServer(port) {
     });
   `;
 
-  return new Promise((resolve, reject) => {
+  return new Promise<ZombieServer>((resolve, reject) => {
     const child = spawn(process.execPath, ['--input-type=module', '-e', code], {
       stdio: ['ignore', 'pipe', 'inherit'],
     });
@@ -138,10 +144,10 @@ test('Port Automation Clean Suite (ports 3000, 5000, 3001, 8081)', async (t) => 
       } finally {
         // Safety cleanup if still alive
         try {
-          process.kill(zombie1.pid);
+          if (zombie1.pid !== undefined) process.kill(zombie1.pid);
         } catch (_) {}
         try {
-          process.kill(zombie2.pid);
+          if (zombie2.pid !== undefined) process.kill(zombie2.pid);
         } catch (_) {}
       }
     },

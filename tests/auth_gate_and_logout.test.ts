@@ -4,23 +4,35 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { runInNewContext } from 'node:vm';
 import { parse } from '@babel/parser';
+import type { CallExpression, FunctionDeclaration } from '@babel/types';
 
 const rootDir = process.cwd();
+
+type BrowserWindow = {
+  location?: { search: string };
+  window?: BrowserWindow;
+  __openAuthModal?: () => void;
+};
 
 function runBrowserAuthEffect(platform, browserWindow) {
   const source = fs.readFileSync(path.resolve(rootDir, 'mobile-app/App.tsx'), 'utf8');
   const ast = parse(source, { sourceType: 'module', plugins: ['jsx', 'typescript'] });
   const navigator = ast.program.body.find(
-    (node) => node.type === 'FunctionDeclaration' && node.id.name === 'MainNavigator',
+    (node): node is FunctionDeclaration =>
+      node.type === 'FunctionDeclaration' && node.id?.name === 'MainNavigator',
   );
+  assert.ok(navigator, 'MainNavigator function must exist');
   const effect = navigator.body.body
     .filter((node) => node.type === 'ExpressionStatement')
     .map((node) => node.expression)
     .find(
-      (node) =>
+      (node): node is CallExpression =>
         node.type === 'CallExpression' &&
-        node.callee.object?.name === 'React' &&
-        node.callee.property?.name === 'useEffect' &&
+        node.callee.type === 'MemberExpression' &&
+        node.callee.object.type === 'Identifier' &&
+        node.callee.object.name === 'React' &&
+        node.callee.property.type === 'Identifier' &&
+        node.callee.property.name === 'useEffect' &&
         source.slice(node.start, node.end).includes('__openAuthModal'),
     );
   assert.ok(effect, 'Efek autentikasi browser harus ditemukan di MainNavigator');
@@ -38,7 +50,7 @@ function runBrowserAuthEffect(platform, browserWindow) {
 describe('Kompatibilitas startup autentikasi native dan web', () => {
   for (const platform of ['android', 'ios']) {
     it(`${platform}: window tanpa location tidak menyebabkan crash`, () => {
-      const nativeWindow = {};
+      const nativeWindow: BrowserWindow = {};
       nativeWindow.window = nativeWindow;
       assert.deepEqual(runBrowserAuthEffect(platform, nativeWindow), []);
       assert.equal(nativeWindow.__openAuthModal, undefined);
@@ -46,13 +58,13 @@ describe('Kompatibilitas startup autentikasi native dan web', () => {
   }
 
   it('web: query auth=1 tetap membuka autentikasi', () => {
-    const browserWindow = { location: { search: '?auth=1' } };
+    const browserWindow: BrowserWindow = { location: { search: '?auth=1' } };
     assert.deepEqual(runBrowserAuthEffect('web', browserWindow), [true]);
     assert.equal(typeof browserWindow.__openAuthModal, 'function');
   });
 
   it('web: tanpa query, autentikasi hanya dibuka lewat callback', () => {
-    const browserWindow = { location: { search: '' } };
+    const browserWindow: BrowserWindow = { location: { search: '' } };
     const opened = runBrowserAuthEffect('web', browserWindow);
     assert.deepEqual(opened, []);
     browserWindow.__openAuthModal();

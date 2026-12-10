@@ -9,15 +9,24 @@ const FIGCRAFT_CLI = 'C:/Program Files/ArtCraft/FigCraft/figcraft-cli.exe';
 const TARGET_FIGCRAFT = path.join(ROOT_DIR, 'project-resources', 'design', 'Design APP.figcraft');
 const EXPORTED_JSON = path.join(ROOT_DIR, 'dist/challenger_doc.json');
 
+type FigcraftNode = {
+  [key: string]: any;
+};
+
+type FigcraftDocument = {
+  pages: string[];
+  nodes: Record<string, FigcraftNode>;
+};
+
 // Helper to convert fresh AST from .figcraft
-function loadDocumentAst() {
+function loadDocumentAst(): FigcraftDocument {
   assert.ok(fs.existsSync(TARGET_FIGCRAFT), `Design APP.figcraft must exist at ${TARGET_FIGCRAFT}`);
   assert.ok(fs.existsSync(FIGCRAFT_CLI), `FigCraft CLI must exist at ${FIGCRAFT_CLI}`);
 
   // Re-export freshly to guarantee no stale cache
   execSync(`"${FIGCRAFT_CLI}" convert "${TARGET_FIGCRAFT}" "${EXPORTED_JSON}"`, { stdio: 'pipe' });
   const raw = fs.readFileSync(EXPORTED_JSON, 'utf8');
-  return JSON.parse(raw);
+  return JSON.parse(raw) as FigcraftDocument;
 }
 
 test('Challenger M1.1: Empirical Stress-Test & Boundary Verification of Design APP.figcraft', async (t) => {

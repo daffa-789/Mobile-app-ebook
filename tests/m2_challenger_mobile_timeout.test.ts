@@ -1,5 +1,5 @@
 /**
- * @file tests/m2_challenger_mobile_timeout.test.mjs
+ * @file tests/m2_challenger_mobile_timeout.test.ts
  * @description Adversarial empirical stress test for mobile-app/src/api/client.ts:
  *  - AbortController timeout on delayed server response
  *  - EXPO_PUBLIC_API_TIMEOUT_MS env variable propagation
@@ -19,8 +19,14 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, '..');
 
+type AdversarialServer = {
+  port: number;
+  baseUrl: string;
+  close: () => Promise<void>;
+};
+
 // Register our ESM loader to intercept react-native & storage imports
-register('./helpers/rn_loader.mjs', import.meta.url);
+register('./helpers/rn_loader.ts', import.meta.url);
 
 // Helper to create an adversarial mock HTTP server
 function createAdversarialServer() {
@@ -75,13 +81,20 @@ function createAdversarialServer() {
     res.end(JSON.stringify({ success: false, message: 'Endpoint not found' }));
   });
 
-  return new Promise((resolve) => {
+  return new Promise<AdversarialServer>((resolve) => {
     app.listen(0, '127.0.0.1', () => {
-      port = app.address().port;
+      const address = app.address();
+      if (!address || typeof address === 'string') {
+        throw new Error('Adversarial server did not bind to a TCP port');
+      }
+      port = address.port;
       resolve({
         port,
         baseUrl: `http://127.0.0.1:${port}/api`,
-        close: () => new Promise((r) => app.close(r)),
+        close: () =>
+          new Promise<void>((resolve) => {
+            app.close(() => resolve());
+          }),
       });
     });
   });
@@ -215,7 +228,7 @@ test('Mobile API Client Environment Variable Threshold Test in Subprocess', asyn
       // Run an isolated node process with EXPO_PUBLIC_API_TIMEOUT_MS=120
       const scriptCode = `
       import { register } from 'node:module';
-      register('./tests/helpers/rn_loader.mjs', import.meta.url);
+      register('./tests/helpers/rn_loader.ts', import.meta.url);
       const client = await import('./mobile-app/src/api/client.ts');
 
       const start = Date.now();

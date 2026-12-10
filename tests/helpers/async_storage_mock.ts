@@ -1,5 +1,5 @@
 /**
- * @file tests/helpers/async_storage_mock.mjs
+ * @file tests/helpers/async_storage_mock.ts
  * @description In-memory mock of @react-native-async-storage/async-storage.
  */
 

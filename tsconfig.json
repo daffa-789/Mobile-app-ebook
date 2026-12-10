@@ -55,6 +55,7 @@
     "mobile-app/**/*",
     "server/**/*",
     "scripts/**/*",
+    "tests/**/*",
     "app.config.ts",
     "next.config.mjs",
     "tailwind.config.js",

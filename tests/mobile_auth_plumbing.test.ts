@@ -6,7 +6,7 @@ import { register } from 'node:module';
 import vm from 'node:vm';
 
 // Register ESM loader for react-native mocks
-register('./helpers/rn_loader.mjs', import.meta.url);
+register('./helpers/rn_loader.ts', import.meta.url);
 
 const ROOT_DIR = process.cwd();
 

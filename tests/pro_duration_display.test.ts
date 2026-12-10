@@ -26,7 +26,7 @@ test('Durasi masa langganan Pro mobile (sebelah Paket Bulanan)', async (t) => {
 
     const freeUser = getProDurationSummary({
       isPro: false,
-      user: { id: 'u-1', is_pro: false },
+      user: {},
       now: 1_700_000_000_000,
     });
     assert.equal(freeUser.badgeLabel, 'Masa 30 hari');
@@ -85,7 +85,7 @@ test('Durasi masa langganan Pro mobile (sebelah Paket Bulanan)', async (t) => {
       const purchaseDate = new Date(now - 10 * MS_PER_DAY).toISOString();
       const computedFromCreated = getProDurationSummary({
         isPro: true,
-        user: { is_pro: true, created_at: purchaseDate, subscription_expires_at: null },
+        user: { created_at: purchaseDate, subscription_expires_at: null },
         now,
       });
       assert.equal(computedFromCreated.badgeLabel, '20 hari lagi');
@@ -93,7 +93,7 @@ test('Durasi masa langganan Pro mobile (sebelah Paket Bulanan)', async (t) => {
 
       const defaultFallback = getProDurationSummary({
         isPro: true,
-        user: { is_pro: true, subscription_expires_at: null },
+        user: { subscription_expires_at: null },
         now,
       });
       assert.equal(defaultFallback.badgeLabel, '30 hari lagi');

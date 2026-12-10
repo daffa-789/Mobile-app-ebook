@@ -1,5 +1,5 @@
 /**
- * @file tests/e2e/tier2_boundary_corner.test.mjs
+ * @file tests/e2e/tier2_boundary_corner.test.ts
  * @description Tier 2 E2E Test Suite: Boundary & Corner Cases.
  * Verifies defensive failure modes, parameter boundaries, and security edge cases (>=5 per category).
  */
@@ -7,14 +7,14 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { startTestServer, getTestTokens, KNOWN_USERS } from './helpers/testServer.mjs';
+import { startTestServer, getTestTokens, KNOWN_USERS } from './helpers/testServer.ts';
 import {
   createTestSuite,
   assert,
   createCorruptedPdfBuffer,
   createLargeBuffer,
   checkMonorepoIntegrity,
-} from './helpers/testHelpers.mjs';
+} from './helpers/testHelpers.ts';
 import { countPdfPages, PDF_PAGE_PROBE_MAX_BYTES } from '../../server/lib/pdfPages.js';
 
 const __filename = fileURLToPath(import.meta.url);

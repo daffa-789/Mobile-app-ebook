@@ -1,5 +1,5 @@
 /**
- * @file tests/e2e/tier4_real_world_scenarios.test.mjs
+ * @file tests/e2e/tier4_real_world_scenarios.test.ts
  * @description Tier 4 E2E Test Suite: Real-World Application Scenarios.
  * Exercises realistic, complete end-to-end user and administrator workflows.
  */
@@ -8,8 +8,8 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import writeXlsxFile from 'write-excel-file/node';
-import { startTestServer, getTestTokens, KNOWN_USERS } from './helpers/testServer.mjs';
-import { createTestSuite, assert, createMinimalPdfBuffer } from './helpers/testHelpers.mjs';
+import { startTestServer, getTestTokens, KNOWN_USERS } from './helpers/testServer.ts';
+import { createTestSuite, assert, createMinimalPdfBuffer } from './helpers/testHelpers.ts';
 import { countPdfPages } from '../../server/lib/pdfPages.js';
 
 const __filename = fileURLToPath(import.meta.url);

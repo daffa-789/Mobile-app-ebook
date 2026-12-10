@@ -1,5 +1,5 @@
 /**
- * @file tests/e2e/tier3_cross_feature.test.mjs
+ * @file tests/e2e/tier3_cross_feature.test.ts
  * @description Tier 3 E2E Test Suite: Cross-Feature Interactions.
  * Verifies pairwise integration across decoupled application subsystems.
  */
@@ -7,8 +7,8 @@
 import path from 'path';
 import { fileURLToPath } from 'url';
 import writeXlsxFile from 'write-excel-file/node';
-import { startTestServer, getTestTokens, KNOWN_USERS } from './helpers/testServer.mjs';
-import { createTestSuite, assert, createMinimalPdfBuffer } from './helpers/testHelpers.mjs';
+import { startTestServer, getTestTokens, KNOWN_USERS } from './helpers/testServer.ts';
+import { createTestSuite, assert, createMinimalPdfBuffer } from './helpers/testHelpers.ts';
 import { countPdfPages } from '../../server/lib/pdfPages.js';
 
 const __filename = fileURLToPath(import.meta.url);

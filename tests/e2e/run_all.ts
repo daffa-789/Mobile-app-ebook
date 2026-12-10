@@ -1,14 +1,14 @@
 /**
- * @file tests/e2e/run_all.mjs
+ * @file tests/e2e/run_all.ts
  * @description Master E2E Test Suite Runner for the Wahidiyah Book monorepo project.
  * Discovers and executes all 4 test tiers, aggregates metrics, and enforces 100% pass threshold.
  */
 
-import { runTier1 } from './tier1_feature_coverage.test.mjs';
-import { runTier2 } from './tier2_boundary_corner.test.mjs';
-import { runTier3 } from './tier3_cross_feature.test.mjs';
-import { runTier4 } from './tier4_real_world_scenarios.test.mjs';
-import { colors } from './helpers/testHelpers.mjs';
+import { runTier1 } from './tier1_feature_coverage.test.ts';
+import { runTier2 } from './tier2_boundary_corner.test.ts';
+import { runTier3 } from './tier3_cross_feature.test.ts';
+import { runTier4 } from './tier4_real_world_scenarios.test.ts';
+import { colors } from './helpers/testHelpers.ts';
 
 async function main() {
   const globalStart = Date.now();

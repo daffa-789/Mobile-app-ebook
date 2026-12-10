@@ -165,6 +165,6 @@ test('kill-switch service worker lama tetap tersedia', () => {
 test('rilis 0.2.0 tetap memakai Hermes & runtime appVersion', () => {
   const appJson = json('app.json');
   assert.equal(appJson.expo.version, '0.2.0');
-  assert.equal(appJson.expo.android.versionCode, 11);
+  assert.equal(appJson.expo.android.versionCode, 12);
   assert.deepEqual(appJson.expo.runtimeVersion, { policy: 'appVersion' });
 });

@@ -21,7 +21,7 @@ test('SDK Google Sign-In native tetap terdaftar pada rilis 0.2.0', () => {
   const pkg = JSON.parse(read('package.json'));
 
   assert.equal(appJson.expo.version, '0.2.0');
-  assert.equal(appJson.expo.android.versionCode, 11);
+  assert.equal(appJson.expo.android.versionCode, 12);
   assert.deepEqual(appJson.expo.runtimeVersion, { policy: 'appVersion' });
   assert.ok(pkg.dependencies['@react-native-google-signin/google-signin']);
   const plugins = pluginNames(appJson.expo.plugins);

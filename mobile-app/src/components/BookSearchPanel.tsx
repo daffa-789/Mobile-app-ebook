@@ -86,7 +86,7 @@ export const BookSearchPanel = ({
     try {
       let data;
       if (!isPdf && Array.isArray(localPages) && localPages.length > 0) {
-        const { searchPages } = await import('../../../shared/textSearch.js');
+        const { searchPages } = await import('../../../shared/textSearch.ts');
         data = {
           bookId,
           indexed: true,

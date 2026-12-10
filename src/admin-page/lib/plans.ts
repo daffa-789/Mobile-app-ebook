@@ -5,4 +5,4 @@
  * sebagai hardcode di layar (Pro, konfirmasi, struk, riwayat).
  */
 
-export { DEFAULT_PLAN } from '@shared/plans.js';
+export { DEFAULT_PLAN } from '@shared/plans.ts';

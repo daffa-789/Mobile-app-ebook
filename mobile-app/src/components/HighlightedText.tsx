@@ -1,5 +1,5 @@
 import { StyleSheet, Text } from 'react-native';
-import { splitTextForHighlight } from '../../../shared/textSearch.js';
+import { splitTextForHighlight } from '../../../shared/textSearch.ts';
 
 /**
  * Merender teks dengan menandai seluruh huruf/kata/kalimat yang cocok

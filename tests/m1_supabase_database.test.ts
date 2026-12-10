@@ -32,12 +32,12 @@ test('Milestone 1 — Supabase Database & Configuration Verification', async (t)
     // Dulu tiap konsumen menyimpan ref proyek + publishable key sebagai
     // fallback literal. Itu membuat rotasi env sia-sia dan kunci ikut ter-bundle.
     // Hardening memindahkan semuanya ke .env lewat satu modul bersama.
-    const sharedPath = path.join(rootDir, 'shared/supabaseConfig.js');
-    assert.ok(fs.existsSync(sharedPath), 'shared/supabaseConfig.js harus menjadi sumber tunggal');
+    const sharedPath = path.join(rootDir, 'shared/supabaseConfig.ts');
+    assert.ok(fs.existsSync(sharedPath), 'shared/supabaseConfig.ts harus menjadi sumber tunggal');
 
     const consumers = ['server/db.js', 'src/admin/lib/supabaseConfig.js'];
 
-    for (const relPath of [...consumers, 'shared/supabaseConfig.js']) {
+    for (const relPath of [...consumers, 'shared/supabaseConfig.ts']) {
       const content = fs.readFileSync(path.join(rootDir, relPath), 'utf8');
       assert.ok(
         !content.includes('pdimjmbjutlzjdfjaqgt'),
@@ -66,13 +66,13 @@ test('Milestone 1 — Supabase Database & Configuration Verification', async (t)
     for (const relPath of consumers.slice(1)) {
       const src = fs.readFileSync(path.join(rootDir, relPath), 'utf8');
       assert.ok(
-        /shared\/supabaseConfig\.js/.test(src),
+        /shared\/supabaseConfig\.ts/.test(src),
         `${relPath} harus re-export modul bersama, bukan menduplikasi konfigurasi`,
       );
     }
 
     // Nilai runtime tetap menunjuk proyek aktif, tetapi bersumber dari .env.
-    const config = await import('../shared/supabaseConfig.js');
+    const config = await import('../shared/supabaseConfig.ts');
     assert.equal(config.SUPABASE_URL, EXPECTED_PROJECT_URL);
     assert.equal(config.SUPABASE_ANON_KEY, process.env.VITE_SUPABASE_ANON_KEY);
     assert.equal(config.isSupabaseConfigured, true);

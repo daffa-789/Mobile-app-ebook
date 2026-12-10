@@ -36,7 +36,7 @@ const CSP =
 
 const nextConfig = {
   /* Next hanya meng-inline env berprefiks NEXT_PUBLIC_* ke bundel klien, sementara
-   * shared/supabaseConfig.js membaca VITE_SUPABASE_* (warisan era Vite). Tanpa
+   * shared/supabaseConfig.ts membaca VITE_SUPABASE_* (warisan era Vite). Tanpa
    * blok ini, klien admin (landing & /admin) kehilangan kunci anonim Supabase →
    * supabase = null → unggah naskah lewat upload-intent + uploadToSignedUrl
    * gagal ("Supabase Storage belum terkonfigurasi"). Nilai dibaca saat build:

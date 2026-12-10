@@ -1,4 +1,4 @@
-import { htmlToPlainText, paginateText } from '../../../shared/textSearch.js';
+import { htmlToPlainText, paginateText } from '../../../shared/textSearch.ts';
 
 export { htmlToPlainText, paginateText };
 

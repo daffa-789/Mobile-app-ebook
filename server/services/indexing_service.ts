@@ -18,7 +18,7 @@ import {
   searchPages,
   splitInputPages,
   tokenizePageText,
-} from '../../shared/textSearch.js';
+} from '../../shared/textSearch.ts';
 
 const PLAIN_TEXT_EXTS = new Set(['txt', 'md', 'csv', 'rtf']);
 const MAX_CACHE_BOOKS = 15;

@@ -1,4 +1,4 @@
-import { DEFAULT_PLAN } from '../../../shared/plans.js';
+import { DEFAULT_PLAN } from '../../../shared/plans.ts';
 
 export const MS_PER_DAY = 24 * 60 * 60 * 1000;
 export const PRO_PLAN_DURATION_DAYS = Number(DEFAULT_PLAN?.durationDays) || 30;

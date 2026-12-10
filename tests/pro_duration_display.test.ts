@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { DEFAULT_PLAN } from '../shared/plans.js';
+import { DEFAULT_PLAN } from '../shared/plans.ts';
 import {
   MS_PER_DAY,
   PRO_PLAN_DURATION_DAYS,
@@ -13,7 +13,7 @@ const ROOT_DIR = process.cwd();
 const read = (rel) => fs.readFileSync(path.join(ROOT_DIR, rel), 'utf8');
 
 test('Durasi masa langganan Pro mobile (sebelah Paket Bulanan)', async (t) => {
-  await t.test('shared/plans.js dan proMembership.js memakai durasi default 30 hari', () => {
+  await t.test('shared/plans.ts dan proMembership.ts memakai durasi default 30 hari', () => {
     assert.equal(DEFAULT_PLAN.durationDays, 30);
     assert.equal(PRO_PLAN_DURATION_DAYS, 30);
   });

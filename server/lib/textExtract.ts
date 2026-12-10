@@ -15,7 +15,7 @@
  */
 
 import path from 'path';
-import { splitInputPages } from '../../shared/textSearch.js';
+import { splitInputPages } from '../../shared/textSearch.ts';
 import { createServiceError } from './errors.ts';
 import { loadPdfjs } from './pdfjsRuntime.js';
 import { logger } from '../logger.ts';

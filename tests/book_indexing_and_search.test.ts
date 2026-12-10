@@ -10,7 +10,7 @@ import {
   splitInputPages,
   splitTextForHighlight,
   tokenizePageText,
-} from '../shared/textSearch.js';
+} from '../shared/textSearch.ts';
 
 const root = process.cwd();
 const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');

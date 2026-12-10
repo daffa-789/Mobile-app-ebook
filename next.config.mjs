@@ -10,7 +10,7 @@ loadEnvConfig(process.cwd());
 /**
  * Satu aplikasi Next.js untuk landing (/) + admin (/admin), Express tetap
  * menjadi API terpisah. Rute /api:
- *  - Dev  → proxy ke Express lokal (PORT, default 5000) via scripts/dev.js.
+ *  - Dev  → proxy ke Express lokal (PORT, default 5000) via scripts/dev.ts.
  *  - Prod → rewrite same-origin ke serverless function root `api/index.js`
  *    (folder `api/` root tetap ter-deploy Vercel meski framework-nya Next).
  *

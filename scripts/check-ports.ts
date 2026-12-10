@@ -1,5 +1,5 @@
 /**
- * @file scripts/check-ports.js
+ * @file scripts/check-ports.ts
  * @description Diagnostik status port TCP non-destruktif untuk monorepo Wahidiyah Book.
  * Memeriksa ketersediaan port 3000, 5000, 3001, dan 8081 tanpa mematikan proses yang sedang berjalan.
  */

@@ -589,9 +589,9 @@ suite.test('F36: Port & Server Stability (REST Endpoints & Zero Breaking Changes
 });
 
 suite.test('F36-Bonus: System Quality Checklist Execution', async () => {
-  // Verify scripts/health-check.js exists and is executable
-  const healthScriptPath = path.resolve(rootDir, 'scripts/health-check.js');
-  assert.ok(fs.existsSync(healthScriptPath), 'scripts/health-check.js must exist');
+  // Verify scripts/health-check.ts exists and is executable
+  const healthScriptPath = path.resolve(rootDir, 'scripts/health-check.ts');
+  assert.ok(fs.existsSync(healthScriptPath), 'scripts/health-check.ts must exist');
 });
 
 // ==========================================

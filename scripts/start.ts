@@ -1,5 +1,5 @@
 /**
- * @file scripts/start.js
+ * @file scripts/start.ts
  * @description Runner mode produksi terpadu (npm start) untuk Wahidiyah Book.
  * Memeriksa ketersediaan direktori dist/landing/, mengompilasi aset Vite otomatis bila belum ada,
  * mendeteksi ketersediaan port, dan menjalankan server Express produksi dengan SERVE_STATIC=true.

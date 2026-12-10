@@ -34,7 +34,7 @@ const servers = await Promise.all([
 
 let rawOutput = '';
 try {
-  rawOutput = execSync('node scripts/check-ports.js', { encoding: 'utf8' });
+  rawOutput = execSync('node scripts/check-ports.ts', { encoding: 'utf8' });
 } catch (err) {
   console.error('Execution error:', err);
   throw err;
@@ -72,7 +72,7 @@ console.log('--- TEST 2: Partial Occupancy (Only 5000 and 8081 occupied) ---');
 const partialServers = await Promise.all([startServer(5000), startServer(8081)]);
 
 try {
-  rawOutput = execSync('node scripts/check-ports.js', { encoding: 'utf8' });
+  rawOutput = execSync('node scripts/check-ports.ts', { encoding: 'utf8' });
 } catch (err) {
   console.error('Execution error:', err);
   throw err;

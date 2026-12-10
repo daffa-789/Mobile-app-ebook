@@ -1,5 +1,5 @@
 /**
- * @file scripts/health-check.js
+ * @file scripts/health-check.ts
  * @description Skrip otomasi uji kesehatan sistem terpadu (7/7 Quality Checklist).
  * Memverifikasi integritas kredensial environment (.env), konektivitas gateway pembayaran (Midtrans),
  * gateway notifikasi (WhatsApp/Fonnte), serta kueri database Supabase (users, books, transactions, events).

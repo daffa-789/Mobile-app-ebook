@@ -1,6 +1,6 @@
 /**
  * @file tests/m2_challenger_clean_ports.test.ts
- * @description Adversarial empirical stress test for scripts/clean-ports.js:
+ * @description Adversarial empirical stress test for scripts/clean-ports.ts:
  *  - Verifies idle execution across 3000, 5000, 3001, 8081
  *  - Verifies process identification and forced kill of occupied Node.js listeners
  *  - Verifies subsequent recovery of ports back to clean state
@@ -60,8 +60,8 @@ function spawnZombieNodeServer(port) {
 }
 
 test('Port Automation Clean Suite (ports 3000, 5000, 3001, 8081)', async (t) => {
-  await t.test('1. Idle state: clean-ports.js handles all 4 ports cleanly with exit code 0', () => {
-    const out = execSync('node scripts/clean-ports.js', { cwd: ROOT_DIR, encoding: 'utf8' });
+  await t.test('1. Idle state: clean-ports.ts handles all 4 ports cleanly with exit code 0', () => {
+    const out = execSync('node scripts/clean-ports.ts', { cwd: ROOT_DIR, encoding: 'utf8' });
     const clean = stripAnsi(out);
 
     assert.ok(clean.includes('Port 3000 sudah bersih'), 'Port 3000 report');
@@ -72,7 +72,7 @@ test('Port Automation Clean Suite (ports 3000, 5000, 3001, 8081)', async (t) => 
   });
 
   await t.test(
-    '2. Occupied state: clean-ports.js finds and terminates Node processes on ports 3001 & 8081',
+    '2. Occupied state: clean-ports.ts finds and terminates Node processes on ports 3001 & 8081',
     async () => {
       // Spawn two separate Node zombie processes holding ports 3001 (Admin) and 8081 (Metro)
       const zombie1 = await spawnZombieNodeServer(3001);
@@ -80,7 +80,7 @@ test('Port Automation Clean Suite (ports 3000, 5000, 3001, 8081)', async (t) => 
 
       try {
         // 2a. Verify check-ports detects both ports as active
-        const checkBefore = execSync('node scripts/check-ports.js', {
+        const checkBefore = execSync('node scripts/check-ports.ts', {
           cwd: ROOT_DIR,
           encoding: 'utf8',
         });
@@ -94,8 +94,8 @@ test('Port Automation Clean Suite (ports 3000, 5000, 3001, 8081)', async (t) => 
           'Port 8081 must be detected busy',
         );
 
-        // 2b. Execute clean-ports.js
-        const cleanOut = execSync('node scripts/clean-ports.js', {
+        // 2b. Execute clean-ports.ts
+        const cleanOut = execSync('node scripts/clean-ports.ts', {
           cwd: ROOT_DIR,
           encoding: 'utf8',
         });
@@ -118,11 +118,11 @@ test('Port Automation Clean Suite (ports 3000, 5000, 3001, 8081)', async (t) => 
         let cleanAfter = '';
         for (let attempt = 0; attempt < 4; attempt += 1) {
           if (attempt > 0) {
-            execSync('node scripts/clean-ports.js', { cwd: ROOT_DIR, encoding: 'utf8' });
+            execSync('node scripts/clean-ports.ts', { cwd: ROOT_DIR, encoding: 'utf8' });
           }
           await new Promise((r) => setTimeout(r, 500));
           cleanAfter = stripAnsi(
-            execSync('node scripts/check-ports.js', { cwd: ROOT_DIR, encoding: 'utf8' }),
+            execSync('node scripts/check-ports.ts', { cwd: ROOT_DIR, encoding: 'utf8' }),
           );
           if (cleanAfter.includes('Semua port bersih dan siap digunakan')) break;
         }

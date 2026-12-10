@@ -1,5 +1,5 @@
 /**
- * @file scripts/seed-buku-siap-upload.mjs
+ * @file scripts/seed-buku-siap-upload.ts
  * @description Mengunggah file PDF dan sampul dari project-resources/books/ready-to-upload
  * ke Supabase Storage (bucket 'buku') dan menyimpan metadatanya ke tabel 'books'.
  */
@@ -8,10 +8,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import '../server/env.js';
-import { supabaseServer } from '../server/db.js';
+import '../server/env.ts';
+import { supabaseServer } from '../server/db.ts';
 import { toWebp, toDataUrl } from '../server/lib/images.ts';
-import { countPdfPages } from '../server/lib/pdfPages.js';
+import { countPdfPages } from '../server/lib/pdfPages.ts';
 
 const BUCKET_NAME = 'buku';
 const BASE_DIR = path.resolve(

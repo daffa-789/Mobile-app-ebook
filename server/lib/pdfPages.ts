@@ -53,9 +53,9 @@ export async function countPdfPages(buffer: Uint8Array | ArrayBuffer): Promise<n
       return null;
     }
     return pages;
-  } catch (error: any) {
+  } catch (error) {
     logger.warn('BUKU', 'Gagal menghitung halaman PDF dari berkasnya', {
-      pesan: String(error?.message || error).slice(0, 160),
+      pesan: (error instanceof Error ? error.message : String(error)).slice(0, 160),
     });
     return null;
   } finally {

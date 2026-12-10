@@ -90,7 +90,7 @@ function createAdversarialServer() {
 // Start adversarial server before loading client.js so EXPO_PUBLIC_API_URL can be set
 const srv = await createAdversarialServer();
 process.env.EXPO_PUBLIC_API_URL = srv.baseUrl;
-const client = await import('../mobile-app/src/api/client.js');
+const client = await import('../mobile-app/src/api/client.ts');
 
 test('Mobile API Client Timeout & Resilience Suite', async (t) => {
   t.after(async () => {

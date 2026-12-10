@@ -8,8 +8,8 @@ import { parse } from '@babel/parser';
 const rootDir = process.cwd();
 
 function runBrowserAuthEffect(platform, browserWindow) {
-  const source = fs.readFileSync(path.resolve(rootDir, 'mobile-app/App.js'), 'utf8');
-  const ast = parse(source, { sourceType: 'module', plugins: ['jsx'] });
+  const source = fs.readFileSync(path.resolve(rootDir, 'mobile-app/App.tsx'), 'utf8');
+  const ast = parse(source, { sourceType: 'module', plugins: ['jsx', 'typescript'] });
   const navigator = ast.program.body.find(
     (node) => node.type === 'FunctionDeclaration' && node.id.name === 'MainNavigator',
   );
@@ -128,8 +128,8 @@ describe('Auth Gate & Logout Behavior Verification', () => {
   });
 
   it('3. App.js: guest mode with one soft gate, plain sheet and pending action replay', () => {
-    const appPath = path.resolve(rootDir, 'mobile-app/App.js');
-    assert.ok(fs.existsSync(appPath), 'App.js exists');
+    const appPath = path.resolve(rootDir, 'mobile-app/App.tsx');
+    assert.ok(fs.existsSync(appPath), 'App.tsx exists');
 
     const src = fs.readFileSync(appPath, 'utf-8');
 
@@ -176,7 +176,7 @@ describe('Auth Gate & Logout Behavior Verification', () => {
   });
 
   it('3b. App.js: sheet login tertutup otomatis setelah sesi Google terisi', () => {
-    const src = fs.readFileSync(path.resolve(rootDir, 'mobile-app/App.js'), 'utf-8');
+    const src = fs.readFileSync(path.resolve(rootDir, 'mobile-app/App.tsx'), 'utf-8');
     const userEffects = [...src.matchAll(/useEffect\(\(\) => \{[\s\S]*?\}, \[user\]\);/g)].map(
       (match) => match[0],
     );
@@ -344,7 +344,7 @@ describe('Auth Gate & Logout Behavior Verification', () => {
   });
 
   it('9. api/client.js: 401 tanpa token tidak memicu auto-logout tamu', () => {
-    const src = fs.readFileSync(path.resolve(rootDir, 'mobile-app/src/api/client.js'), 'utf-8');
+    const src = fs.readFileSync(path.resolve(rootDir, 'mobile-app/src/api/client.ts'), 'utf-8');
     assert.ok(
       src.includes('res.status === 401 && token && !isSessionFreeEndpoint(endpoint)'),
       'auto-logout hanya untuk sesi tersimpan yang kedaluwarsa',

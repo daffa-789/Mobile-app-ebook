@@ -40,7 +40,7 @@ test('decode URI aman pada input rusak', () => {
   assert.equal(safeDecodeUriComponent('%E0%A4%A'), '%E0%A4%A');
   assert.equal(safeDecodeUriComponent(undefined, 'fallback'), 'fallback');
 
-  for (const file of ['mobile-app/App.js', 'mobile-app/src/context/AuthContext.js']) {
+  for (const file of ['mobile-app/App.tsx', 'mobile-app/src/context/AuthContext.js']) {
     const src = read(file);
     assert.match(src, /safeDecodeUriComponent\(/, `${file} memakai helper decode aman`);
     assert.ok(

@@ -15,7 +15,7 @@ import { MOBILE_HANDOFF_HEADERS } from '../server/lib/googleHandoff.js';
 
 const ROOT_DIR = process.cwd();
 const read = (relative) => fs.readFileSync(path.join(ROOT_DIR, relative), 'utf8');
-const appSrc = read('mobile-app/App.js');
+const appSrc = read('mobile-app/App.tsx');
 const authSrc = read('mobile-app/src/screens/AuthScreen.js');
 const profileSrc = read('mobile-app/src/screens/ProfileScreen.js');
 const otaLibSrc = read('mobile-app/src/lib/ota.js');

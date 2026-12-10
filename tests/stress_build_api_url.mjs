@@ -1,14 +1,8 @@
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import path from 'node:path';
+import { register } from 'node:module';
 
-// Extract buildApiUrl directly from mobile-app/src/api/client.js to evaluate in pure Node
-const clientSrc = fs.readFileSync(path.resolve('mobile-app/src/api/client.js'), 'utf8');
-const fnMatch = clientSrc.match(/export function buildApiUrl\([\s\S]*?\n\}/);
-assert.ok(fnMatch, 'buildApiUrl function definition must be found in client.js');
-const buildApiUrl = new Function(
-  `${fnMatch[0].replace('export function buildApiUrl', 'return function buildApiUrl')}`,
-)();
+register('./helpers/rn_loader.mjs', import.meta.url);
+const { buildApiUrl } = await import('../mobile-app/src/api/client.ts');
 
 console.log('--- STRESS TESTING buildApiUrl ---');
 

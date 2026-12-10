@@ -63,7 +63,7 @@ test('server memverifikasi idToken sebelum menerbitkan sesi', () => {
   const controller = read('server/controllers/auth_controller.js');
   const routes = read('server/routes/auth_routes.js');
   const service = read('server/services/auth/google_oauth_service.js');
-  const client = read('mobile-app/src/api/client.js');
+  const client = read('mobile-app/src/api/client.ts');
 
   assert.match(controller, /export async function googleNative/);
   assert.match(controller, /verifyGoogleIdToken\(\{ idToken, clientId \}\)/);

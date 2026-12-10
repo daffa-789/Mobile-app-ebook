@@ -71,7 +71,6 @@ export const ReaderScreen = ({
   const [fullContentText, setFullContentText] = useState('');
 
   const [searchVisible, setSearchVisible] = useState(false);
-  const [searchInitialTab, setSearchInitialTab] = useState<'search' | 'index'>('search');
   const [activeSearchQuery, setActiveSearchQuery] = useState(initialSearchQuery || '');
   const [pageHighlightModal, setPageHighlightModal] = useState<PagePreview | null>(null);
   const [pageHighlightLoading, setPageHighlightLoading] = useState(false);
@@ -195,8 +194,7 @@ export const ReaderScreen = ({
   const safeCurrentPage = Math.min(Math.max(1, currentPage), totalPages);
   const currentContent = pages[safeCurrentPage - 1] || fullContentText || 'Naskah belum tersedia.';
 
-  const openSearchPanel = (tab: 'search' | 'index' = 'search') => {
-    setSearchInitialTab(tab);
+  const openSearchPanel = () => {
     setSearchVisible(true);
   };
 
@@ -293,20 +291,12 @@ export const ReaderScreen = ({
               </Text>
             )}
             <TouchableOpacity
-              onPress={() => openSearchPanel('search')}
+              onPress={() => openSearchPanel()}
               style={styles.pdfActionBtn}
               activeOpacity={0.7}
             >
               <Feather name="search" size={15} color="#14523A" />
               <Text style={styles.pdfActionBtnText}>Cari</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              onPress={() => openSearchPanel('index')}
-              style={styles.pdfActionBtn}
-              activeOpacity={0.7}
-            >
-              <Feather name="list" size={15} color="#14523A" />
-              <Text style={styles.pdfActionBtnText}>Indeks</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -419,7 +409,6 @@ export const ReaderScreen = ({
 
         <BookSearchPanel
           visible={searchVisible}
-          initialTab={searchInitialTab}
           bookId={book.id}
           isPdf
           query={activeSearchQuery}
@@ -452,7 +441,7 @@ export const ReaderScreen = ({
 
         <View style={styles.rightActions}>
           <TouchableOpacity
-            onPress={() => openSearchPanel('search')}
+            onPress={() => openSearchPanel()}
             style={styles.searchIconBtn}
             activeOpacity={0.7}
             accessibilityLabel="Cari kata di dalam buku"
@@ -489,10 +478,7 @@ export const ReaderScreen = ({
             Sorotan kuning: “{activeSearchQuery}”
           </Text>
           <View style={styles.activeSearchActions}>
-            <TouchableOpacity
-              onPress={() => openSearchPanel('search')}
-              style={styles.stripActionBtn}
-            >
+            <TouchableOpacity onPress={() => openSearchPanel()} style={styles.stripActionBtn}>
               <Text style={styles.stripActionBtnText}>Daftar Hasil</Text>
             </TouchableOpacity>
             <TouchableOpacity onPress={() => setActiveSearchQuery('')} style={styles.stripClearBtn}>
@@ -590,7 +576,6 @@ export const ReaderScreen = ({
 
       <BookSearchPanel
         visible={searchVisible}
-        initialTab={searchInitialTab}
         bookId={book.id}
         isPdf={false}
         localPages={pages}

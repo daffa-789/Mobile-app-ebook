@@ -97,8 +97,7 @@ const replySession = (
   result: { token: string; user: unknown },
   message: string,
   status = 200,
-) =>
-  res.status(status).json({ success: true, message, token: result.token, user: result.user });
+) => res.status(status).json({ success: true, message, token: result.token, user: result.user });
 
 /** POST /api/auth/login */
 export async function login(req: Request, res: Response) {
@@ -325,7 +324,12 @@ const replyMobileHandoff = (
     path,
     params,
     message = '',
-  }: { status: 'success' | 'failure'; path: string; params: Record<string, string>; message?: string },
+  }: {
+    status: 'success' | 'failure';
+    path: string;
+    params: Record<string, string>;
+    message?: string;
+  },
 ) => {
   const scheme = process.env.MOBILE_AUTH_SCHEME || 'mobileappebook';
   const { deepLinkUrl, intentUrl } = buildMobileAuthUrls({
@@ -460,9 +464,7 @@ export async function googleCallback(req: Request, res: Response) {
     if (!code) return failRedirect('Kode otorisasi tidak ditemukan.');
     if (!rawState) return failRedirect('State OAuth tidak ditemukan.');
 
-    const cookies = parseCookies(
-      typeof req.headers.cookie === 'string' ? req.headers.cookie : '',
-    );
+    const cookies = parseCookies(typeof req.headers.cookie === 'string' ? req.headers.cookie : '');
     const expectedState = cookies.google_oauth_state;
 
     let validState = false;

@@ -43,7 +43,10 @@ const isExpired = (transaction: Pick<TransactionRow, 'expires_at'>, now = Date.n
 export async function resolveQrisStatus({
   transaction,
 }: {
-  transaction: Pick<TransactionRow, 'id' | 'status' | 'expires_at' | 'user_id' | 'plan_name' | 'amount' | 'ref_no'>;
+  transaction: Pick<
+    TransactionRow,
+    'id' | 'status' | 'expires_at' | 'user_id' | 'plan_name' | 'amount' | 'ref_no'
+  >;
 }) {
   if (transaction.status === 'success') {
     return { status: 'settlement', isPaid: true };

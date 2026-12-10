@@ -67,11 +67,7 @@ test('callback mobile menolak state tanpa nonce; alur web tetap kompatibel', () 
    * boleh berubah, yang penting nilainya benar-benar diteruskan. */
   const verifyCall = callback.match(/verifyGoogleOAuthCode\(\{[\s\S]*?\}\)/);
   assert.ok(verifyCall, 'pemanggilan verifyGoogleOAuthCode harus ditemukan');
-  assert.match(
-    verifyCall[0],
-    /expectedNonce/,
-    'nonce diteruskan ke verifikasi id_token',
-  );
+  assert.match(verifyCall[0], /expectedNonce/, 'nonce diteruskan ke verifikasi id_token');
   assert.match(callback, /expectedState === rawState/, 'alur web berbasis cookie tetap utuh');
   assert.match(callback, /replyMobileHandoff\(res,/, 'kegagalan tetap kembali ke aplikasi');
 });

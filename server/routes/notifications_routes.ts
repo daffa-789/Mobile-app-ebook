@@ -71,23 +71,24 @@ notificationsRouter.post(
       return badRequest(res, 'Kunci langganan perangkat tidak lengkap.');
     }
 
-    const result: { id?: string; created?: boolean; schemaMissing?: boolean } = await saveSubscription({
-      endpoint,
-      keys: { p256dh: keys.p256dh, auth: keys.auth },
-      userAgent: clippedText(req.get('user-agent'), 255),
-    }).catch((error) => {
-      /* Tabel belum dibuat (pemilik belum menjalankan blok PATCH) — balas 503
+    const result: { id?: string; created?: boolean; schemaMissing?: boolean } =
+      await saveSubscription({
+        endpoint,
+        keys: { p256dh: keys.p256dh, auth: keys.auth },
+        userAgent: clippedText(req.get('user-agent'), 255),
+      }).catch((error) => {
+        /* Tabel belum dibuat (pemilik belum menjalankan blok PATCH) — balas 503
        dengan petunjuk, bukan 500 mentah. */
-      if (
-        typeof error === 'object' &&
-        error !== null &&
-        'schemaMissing' in error &&
-        error.schemaMissing === true
-      ) {
-        return { schemaMissing: true };
-      }
-      throw error;
-    });
+        if (
+          typeof error === 'object' &&
+          error !== null &&
+          'schemaMissing' in error &&
+          error.schemaMissing === true
+        ) {
+          return { schemaMissing: true };
+        }
+        throw error;
+      });
 
     if (result.schemaMissing) {
       return res.status(503).json({

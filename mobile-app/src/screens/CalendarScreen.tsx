@@ -26,12 +26,11 @@ export const CalendarScreen = () => {
     const now = new Date();
     return toIsoDate(now.getFullYear(), now.getMonth(), now.getDate());
   }, []);
-  const today =
-    parseIsoDate(todayIso) ?? {
-      year: new Date().getFullYear(),
-      monthIndex: new Date().getMonth(),
-      day: new Date().getDate(),
-    };
+  const today = parseIsoDate(todayIso) ?? {
+    year: new Date().getFullYear(),
+    monthIndex: new Date().getMonth(),
+    day: new Date().getDate(),
+  };
 
   const [view, setView] = useState({ year: today.year, month: today.monthIndex });
   const [selectedIso, setSelectedIso] = useState(todayIso);

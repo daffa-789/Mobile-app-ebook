@@ -79,7 +79,10 @@ export async function startTestServer() {
    * @param {string} endpoint - API path, e.g. '/api/books'
    * @param {RequestInit & { token?: string }} [options]
    */
-  async function request(endpoint: string, options: TestRequestOptions = {}): Promise<TestResponse> {
+  async function request(
+    endpoint: string,
+    options: TestRequestOptions = {},
+  ): Promise<TestResponse> {
     const { token, headers = {}, body, ...rest } = options;
     const reqHeaders: Record<string, string> = Object.fromEntries(new Headers(headers).entries());
 

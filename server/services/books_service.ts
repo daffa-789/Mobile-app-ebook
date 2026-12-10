@@ -59,10 +59,13 @@ type BookSelect =
   | 'content_url'
   | 'content_extension'
   | 'content_url, content_name, content_extension, is_locked';
-type Viewer = {
-  user?: (Parameters<typeof hasActivePro>[0] & { role?: string | null }) | null;
-  authUser?: Parameters<typeof hasActivePro>[0];
-} | null | undefined;
+type Viewer =
+  | {
+      user?: (Parameters<typeof hasActivePro>[0] & { role?: string | null }) | null;
+      authUser?: Parameters<typeof hasActivePro>[0];
+    }
+  | null
+  | undefined;
 
 type BookUpdate = {
   title: string;
@@ -127,10 +130,7 @@ const storedContentFields = async (
 };
 
 /** Aturan akses naskah: buku terkunci hanya untuk Pro aktif atau admin. */
-const assertCanRead = (
-  book: Partial<Pick<BookRow, 'is_locked'>>,
-  viewer: Viewer,
-): void => {
+const assertCanRead = (book: Partial<Pick<BookRow, 'is_locked'>>, viewer: Viewer): void => {
   const user = viewer?.user;
   const isAdmin = user?.role === 'admin';
   if (book.is_locked && !hasActivePro(viewer?.authUser || user) && !isAdmin) {
@@ -140,10 +140,7 @@ const assertCanRead = (
   }
 };
 
-const loadBookRow = async (
-  id: string,
-  columns: BookSelect,
-): Promise<Partial<BookRow> | null> => {
+const loadBookRow = async (id: string, columns: BookSelect): Promise<Partial<BookRow> | null> => {
   const { data, error } = await requireSupabaseServer()
     .from('books')
     .select(columns)
@@ -161,10 +158,7 @@ const loadBookRow = async (
  * @param {'oldest'|'title_asc'|'title_desc'|'newest'} [options.sort] - Metode pengurutan
  * @returns {Promise<Array<object>>} Daftar buku terformat
  */
-export async function listBooks({
-  search,
-  sort,
-}: { search?: unknown; sort?: unknown } = {}) {
+export async function listBooks({ search, sort }: { search?: unknown; sort?: unknown } = {}) {
   let query = requireSupabaseServer().from('books').select(BOOK_FIELDS);
 
   if (search && typeof search === 'string') {
@@ -224,13 +218,15 @@ export async function createBook({
   coverUrl?: string | null;
 }) {
   const id = generateId('buku');
-  const { error } = await requireSupabaseServer().from('books').insert({
-    id,
-    title: String(title).trim(),
-    pages: Number(pages) || 1,
-    is_locked: Boolean(isLocked),
-    cover_url: coverUrl || null,
-  });
+  const { error } = await requireSupabaseServer()
+    .from('books')
+    .insert({
+      id,
+      title: String(title).trim(),
+      pages: Number(pages) || 1,
+      is_locked: Boolean(isLocked),
+      cover_url: coverUrl || null,
+    });
   if (error) throw error;
   return id;
 }
@@ -306,14 +302,16 @@ export async function createBookWithContent({
     fallbackMime: thumbnailMimeDetected,
   });
 
-  const { error } = await requireSupabaseServer().from('books').insert({
-    id,
-    title: String(title).trim(),
-    pages: Number(pages) || 1,
-    is_locked: parseBooleanFlag(isLocked),
-    cover_url: toDataUrl(cover.buffer, cover.mime),
-    ...storedFields,
-  });
+  const { error } = await requireSupabaseServer()
+    .from('books')
+    .insert({
+      id,
+      title: String(title).trim(),
+      pages: Number(pages) || 1,
+      is_locked: parseBooleanFlag(isLocked),
+      cover_url: toDataUrl(cover.buffer, cover.mime),
+      ...storedFields,
+    });
   if (error) throw error;
 
   /* Indeks dibangun otomatis untuk semua format yang teksnya dapat dibaca
@@ -328,7 +326,10 @@ export async function createBookWithContent({
     try {
       await buildBookIndex(id, hasRawText ? { rawText: indexText } : {});
     } catch (indexErr) {
-      indexWarning = (indexErr instanceof Error ? indexErr.message : String(indexErr)).slice(0, 240);
+      indexWarning = (indexErr instanceof Error ? indexErr.message : String(indexErr)).slice(
+        0,
+        240,
+      );
       logger.warn('INDEX', 'Pengindeksan awal buku gagal setelah unggah', {
         bookId: id,
         pesan: indexWarning.slice(0, 160),
@@ -464,10 +465,7 @@ export async function updateBook({
     }
   }
 
-  const { error } = await requireSupabaseServer()
-    .from('books')
-    .update(updatePayload)
-    .eq('id', id);
+  const { error } = await requireSupabaseServer().from('books').update(updatePayload).eq('id', id);
   if (error) throw error;
 
   /* Objek lama dibuang setelah barisnya pasti menunjuk yang baru, supaya
@@ -486,7 +484,10 @@ export async function updateBook({
     try {
       await buildBookIndex(id, hasRawText ? { rawText: indexText } : {});
     } catch (indexErr) {
-      indexWarning = (indexErr instanceof Error ? indexErr.message : String(indexErr)).slice(0, 240);
+      indexWarning = (indexErr instanceof Error ? indexErr.message : String(indexErr)).slice(
+        0,
+        240,
+      );
       logger.warn('INDEX', 'Pembaruan indeks buku gagal setelah sunting', {
         bookId: id,
         pesan: indexWarning.slice(0, 160),

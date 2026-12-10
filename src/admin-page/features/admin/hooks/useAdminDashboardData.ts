@@ -44,7 +44,11 @@ type IndexStatus = { indexed?: boolean; indexedPages?: number };
  *   loadDashboard: () => Promise<void>
  * }} Objek state dan fungsi reload dashboard
  */
-export const useAdminDashboardData = ({ sessionToken, refreshBooks, refreshEvents }: DashboardParams) => {
+export const useAdminDashboardData = ({
+  sessionToken,
+  refreshBooks,
+  refreshEvents,
+}: DashboardParams) => {
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [loadingDashboard, setLoadingDashboard] = useState(true);
   const [users, setUsers] = useState<DashboardUser[]>([]);
@@ -68,9 +72,11 @@ export const useAdminDashboardData = ({ sessionToken, refreshBooks, refreshEvent
             transactions: Record<string, unknown>[];
           }>,
           apiJson('/api/events') as Promise<{ events: Record<string, unknown>[] }>,
-          (apiJson('/api/books/index-status', { headers }) as Promise<{
-            statusMap: Record<string, IndexStatus>;
-          }>).catch(() => ({ statusMap: {} })),
+          (
+            apiJson('/api/books/index-status', { headers }) as Promise<{
+              statusMap: Record<string, IndexStatus>;
+            }>
+          ).catch(() => ({ statusMap: {} })),
         ]);
       setStats(statsPayload.stats);
       setUsers((userPayload.users || []).map(normalizeAdminUser));

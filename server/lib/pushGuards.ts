@@ -38,10 +38,7 @@ const isMissingSchema = (error: DatabaseError): error is Exclude<DatabaseError, 
 let schemaWarningLogged = false;
 
 /** Peringatkan sekali per proses bahwa skema push belum lengkap. */
-const warnSchemaOnce = (
-  error: Exclude<DatabaseError, null | undefined>,
-  scope: string,
-) => {
+const warnSchemaOnce = (error: Exclude<DatabaseError, null | undefined>, scope: string) => {
   if (schemaWarningLogged) return;
   schemaWarningLogged = true;
   logger.warn(scope, 'Tabel/kolom Web Push belum ada — fitur notifikasi dilewati', {

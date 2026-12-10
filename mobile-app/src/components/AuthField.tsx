@@ -13,7 +13,13 @@ import { Feather } from '@expo/vector-icons';
 
 type AuthFieldProps = Omit<
   TextInputProps,
-  'value' | 'onChangeText' | 'placeholder' | 'placeholderTextColor' | 'editable' | 'style' | 'secureTextEntry'
+  | 'value'
+  | 'onChangeText'
+  | 'placeholder'
+  | 'placeholderTextColor'
+  | 'editable'
+  | 'style'
+  | 'secureTextEntry'
 > & {
   label?: string;
   rightAction?: ReactNode;

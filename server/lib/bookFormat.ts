@@ -33,9 +33,7 @@ export function toBookResponse<
     ...book,
     pages: Number(book.pages || 1),
     is_locked: Boolean(book.is_locked),
-    has_thumbnail: Boolean(
-      book.cover_url || ('thumbnail_url' in book && book.thumbnail_url),
-    ),
+    has_thumbnail: Boolean(book.cover_url || ('thumbnail_url' in book && book.thumbnail_url)),
     has_content: Number(book.content_size) > 0,
   };
 }

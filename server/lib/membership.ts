@@ -95,18 +95,20 @@ export async function insertTransaction({
   status = 'success',
 }: InsertTransaction) {
   const refNo = generateRefNo();
-  const result = await requireSupabaseServer().from('transactions').insert({
-    id: txId,
-    ref_no: refNo,
-    user_id: userId,
-    plan_name: planName || defaultPlanName(),
-    amount: Number(amount) || 0,
-    admin_fee: Number(adminFee) || 0,
-    total_paid: Number(totalPaid) || 0,
-    payment_method: method,
-    status,
-    created_at: new Date().toISOString(),
-  });
+  const result = await requireSupabaseServer()
+    .from('transactions')
+    .insert({
+      id: txId,
+      ref_no: refNo,
+      user_id: userId,
+      plan_name: planName || defaultPlanName(),
+      amount: Number(amount) || 0,
+      admin_fee: Number(adminFee) || 0,
+      total_paid: Number(totalPaid) || 0,
+      payment_method: method,
+      status,
+      created_at: new Date().toISOString(),
+    });
   throwIfDatabaseError(result, 'Penyimpanan transaksi');
   return refNo;
 }
@@ -137,16 +139,18 @@ export async function activatePaidMembership({
     .eq('id', userId);
   throwIfDatabaseError(userUpdate, 'Pembaruan status Pro pengguna');
 
-  const subscriptionInsert = await requireSupabaseServer().from('subscriptions').insert({
-    id: subId,
-    user_id: userId,
-    plan_name: planName || defaultPlanName(),
-    price: Number(price) || 0,
-    status: ACTIVE_SUBSCRIPTION_STATUS,
-    expires_at: expiresAt,
-    ref_code: refCode,
-    created_at: new Date().toISOString(),
-  });
+  const subscriptionInsert = await requireSupabaseServer()
+    .from('subscriptions')
+    .insert({
+      id: subId,
+      user_id: userId,
+      plan_name: planName || defaultPlanName(),
+      price: Number(price) || 0,
+      status: ACTIVE_SUBSCRIPTION_STATUS,
+      expires_at: expiresAt,
+      ref_code: refCode,
+      created_at: new Date().toISOString(),
+    });
   throwIfDatabaseError(subscriptionInsert, 'Penyimpanan langganan');
 
   return { subscriptionId: subId, expiresAt, days };
@@ -256,10 +260,7 @@ export function startMembershipSweeper(intervalMs = MEMBERSHIP_SWEEP_INTERVAL_MS
  * ditolak, bukan jatuh ke paket default seperti findPlan (yang dipakai jalur
  * QRIS karena order id sudah dipilihkan aplikasi).
  */
-const matchCatalogPlan = ({
-  planId,
-  planName,
-}: { planId?: unknown; planName?: unknown } = {}) => {
+const matchCatalogPlan = ({ planId, planName }: { planId?: unknown; planName?: unknown } = {}) => {
   const id = String(planId ?? '').trim();
   if (id) return SUBSCRIPTION_PLANS.find((plan) => plan.id === id) || null;
   const name = String(planName ?? '')

@@ -41,8 +41,7 @@ type PaymentTransaction = NonNullable<
 >;
 
 type OwnTransactionResult =
-  | { transaction: PaymentTransaction; response: null }
-  | { transaction: null; response: Response };
+  { transaction: PaymentTransaction; response: null } | { transaction: null; response: Response };
 
 type GatewayError = Error & {
   code?: string;
@@ -54,10 +53,7 @@ type GatewayError = Error & {
 const asGatewayError = (error: unknown): GatewayError =>
   error instanceof Error ? (error as GatewayError) : new Error(String(error));
 
-const ownTransactionOr404 = async (
-  req: Request,
-  res: Response,
-): Promise<OwnTransactionResult> => {
+const ownTransactionOr404 = async (req: Request, res: Response): Promise<OwnTransactionResult> => {
   const user = requireUser(req);
   const { transaction, forbidden } = await loadTransactionForViewer({
     orderId: paramString(req.params.orderId),
@@ -90,13 +86,11 @@ export async function createQrisCharge(req: Request, res: Response) {
     });
 
     if (result.outcome === 'gateway-unavailable') {
-      return res
-        .status(503)
-        .json({
-          success: false,
-          message: result.message,
-          code: 'code' in result ? result.code || null : null,
-        });
+      return res.status(503).json({
+        success: false,
+        message: result.message,
+        code: 'code' in result ? result.code || null : null,
+      });
     }
 
     if (
@@ -131,15 +125,12 @@ export async function createQrisCharge(req: Request, res: Response) {
     logger.error('MIDTRANS', 'Gagal membuat charge QRIS', {
       pesan: gatewayError.message,
       kode: gatewayError.code || null,
-      statusGateway:
-        gatewayError.httpStatusCode || gatewayError.ApiError?.httpStatusCode || null,
+      statusGateway: gatewayError.httpStatusCode || gatewayError.ApiError?.httpStatusCode || null,
       statusMidtrans: gatewayError.ApiError?.ApiResponse?.status_code || null,
     });
 
     const status =
-      gatewayError.statusCode &&
-      gatewayError.statusCode >= 400 &&
-      gatewayError.statusCode < 600
+      gatewayError.statusCode && gatewayError.statusCode >= 400 && gatewayError.statusCode < 600
         ? gatewayError.statusCode
         : 502;
 

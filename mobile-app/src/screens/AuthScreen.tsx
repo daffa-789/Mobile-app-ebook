@@ -265,9 +265,7 @@ export const AuthScreen = ({ initialTab = 'login', onAuthSuccess }: AuthScreenPr
         setErrorMessage(res.error || 'Gagal mengajukan pemulihan kata sandi.');
       }
     } catch (err) {
-      setErrorMessage(
-        getErrorMessage(err, 'Terjadi gangguan koneksi saat mengajukan reset.'),
-      );
+      setErrorMessage(getErrorMessage(err, 'Terjadi gangguan koneksi saat mengajukan reset.'));
     } finally {
       setIsSubmitting(false);
     }

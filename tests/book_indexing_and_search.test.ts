@@ -26,68 +26,82 @@ test('Sistem Pengindeksan Materi & Pencarian Teks Sorotan Kuning (Ringkas)', asy
     assert.equal(segments.map((s) => s.text).join(''), sample);
   });
 
-  await t.test('2. tokenizePageText mengindeks kata dan istilah bertanda petik (book_index)', () => {
-    const tokens = tokenizePageText("Mujahadah Usbu'iyah dan Ma'rifat Billah dalam Sholawat Wahidiyah.");
-    const map = new Map(tokens.map((item) => [item.token, item]));
+  await t.test(
+    '2. tokenizePageText mengindeks kata dan istilah bertanda petik (book_index)',
+    () => {
+      const tokens = tokenizePageText(
+        "Mujahadah Usbu'iyah dan Ma'rifat Billah dalam Sholawat Wahidiyah.",
+      );
+      const map = new Map(tokens.map((item) => [item.token, item]));
 
-    assert.ok(map.has("usbu'iyah"));
-    assert.ok(map.has("ma'rifat"));
-    assert.equal(map.get('wahidiyah').frequency, 1);
-    assert.ok(Array.isArray(map.get('mujahadah').positions));
-  });
+      assert.ok(map.has("usbu'iyah"));
+      assert.ok(map.has("ma'rifat"));
+      assert.equal(map.get('wahidiyah').frequency, 1);
+      assert.ok(Array.isArray(map.get('mujahadah').positions));
+    },
+  );
 
-  await t.test('3. searchPages menangani buku 120 halaman dan mengembalikan cuplikan + nomor halaman', () => {
-    const pages = [];
-    for (let i = 1; i <= 120; i += 1) {
-      pages.push({
-        pageNumber: i,
-        text:
-          i === 42 || i === 108
-            ? `Halaman ${i}: Bimbingan praktis mujahadah syahriyah untuk pengamal Wahidiyah.`
-            : `Halaman ${i}: Materi kuliah umum dan catatan pengajian rutin.`,
-      });
-    }
-
-    const start = performance.now();
-    const res = searchPages(pages, 'mujahadah syahriyah', { includePageText: true });
-    const elapsedMs = performance.now() - start;
-
-    assert.equal(res.totalMatchedPages, 2);
-    assert.equal(res.totalMatches, 2);
-    assert.deepEqual(
-      res.matches.map((m) => m.pageNumber),
-      [42, 108],
-    );
-    const firstMatch = res.matches[0];
-    assert.ok(firstMatch, 'harus ada kecocokan pertama');
-    assert.ok(firstMatch.occurrences[0]?.segments.some((s) => s.isMatch));
-    assert.ok((firstMatch.pageText ?? '').includes('mujahadah syahriyah'));
-    assert.ok(elapsedMs < 250, `Pencarian 120 halaman terlalu lambat: ${elapsedMs}ms`);
-
-    type IndexToken = Parameters<typeof aggregateIndexTerms>[0][number];
-    const allTokens: IndexToken[] = [];
-    for (const pg of pages.slice(0, 10)) {
-      for (const tok of tokenizePageText(pg.text)) {
-        allTokens.push({ ...tok, pageNumber: pg.pageNumber });
+  await t.test(
+    '3. searchPages menangani buku 120 halaman dan mengembalikan cuplikan + nomor halaman',
+    () => {
+      const pages = [];
+      for (let i = 1; i <= 120; i += 1) {
+        pages.push({
+          pageNumber: i,
+          text:
+            i === 42 || i === 108
+              ? `Halaman ${i}: Bimbingan praktis mujahadah syahriyah untuk pengamal Wahidiyah.`
+              : `Halaman ${i}: Materi kuliah umum dan catatan pengajian rutin.`,
+        });
       }
-    }
-    const aggregated = aggregateIndexTerms(allTokens, 20);
-    assert.ok(aggregated.some((x) => x.token === 'materi' && x.pages.length === 10));
-  });
 
-  await t.test('4. splitInputPages memisahkan penanda [HALAMAN N], form-feed, & paginateText TXT', () => {
-    const marked = '[HALAMAN 1]\nIsi bab satu.\n[HALAMAN 2]\nBimbingan mujahadah Wahidiyah.';
-    const byMarker = splitInputPages(marked);
-    assert.equal(byMarker.length, 2);
-    assert.equal(byMarker[1].pageNumber, 2);
-    assert.ok(findTextOccurrences(byMarker[1].text, 'mujahadah').length === 1);
+      const start = performance.now();
+      const res = searchPages(pages, 'mujahadah syahriyah', { includePageText: true });
+      const elapsedMs = performance.now() - start;
 
-    const byFeed = splitInputPages('Halaman awal\fHalaman kedua');
-    assert.equal(byFeed.length, 2);
+      assert.equal(res.totalMatchedPages, 2);
+      assert.equal(res.totalMatches, 2);
+      assert.deepEqual(
+        res.matches.map((m) => m.pageNumber),
+        [42, 108],
+      );
+      const firstMatch = res.matches[0];
+      assert.ok(firstMatch, 'harus ada kecocokan pertama');
+      assert.ok(firstMatch.occurrences[0]?.segments.some((s) => s.isMatch));
+      assert.ok((firstMatch.pageText ?? '').includes('mujahadah syahriyah'));
+      assert.ok(elapsedMs < 250, `Pencarian 120 halaman terlalu lambat: ${elapsedMs}ms`);
 
-    const longTxt = Array.from({ length: 12 }, (_, i) => `Paragraf ${i + 1}: ` + 'Wahidiyah '.repeat(35)).join('\n\n');
-    assert.equal(splitInputPages(longTxt).length, paginateText(longTxt).length);
-  });
+      type IndexToken = Parameters<typeof aggregateIndexTerms>[0][number];
+      const allTokens: IndexToken[] = [];
+      for (const pg of pages.slice(0, 10)) {
+        for (const tok of tokenizePageText(pg.text)) {
+          allTokens.push({ ...tok, pageNumber: pg.pageNumber });
+        }
+      }
+      const aggregated = aggregateIndexTerms(allTokens, 20);
+      assert.ok(aggregated.some((x) => x.token === 'materi' && x.pages.length === 10));
+    },
+  );
+
+  await t.test(
+    '4. splitInputPages memisahkan penanda [HALAMAN N], form-feed, & paginateText TXT',
+    () => {
+      const marked = '[HALAMAN 1]\nIsi bab satu.\n[HALAMAN 2]\nBimbingan mujahadah Wahidiyah.';
+      const byMarker = splitInputPages(marked);
+      assert.equal(byMarker.length, 2);
+      assert.equal(byMarker[1].pageNumber, 2);
+      assert.ok(findTextOccurrences(byMarker[1].text, 'mujahadah').length === 1);
+
+      const byFeed = splitInputPages('Halaman awal\fHalaman kedua');
+      assert.equal(byFeed.length, 2);
+
+      const longTxt = Array.from(
+        { length: 12 },
+        (_, i) => `Paragraf ${i + 1}: ` + 'Wahidiyah '.repeat(35),
+      ).join('\n\n');
+      assert.equal(splitInputPages(longTxt).length, paginateText(longTxt).length);
+    },
+  );
 
   await t.test('5. Ekstraksi teks otomatis terpisah dan dipakai layanan indeks', async () => {
     const extractSrc = read('server/lib/textExtract.ts');

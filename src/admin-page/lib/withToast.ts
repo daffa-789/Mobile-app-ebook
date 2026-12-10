@@ -28,9 +28,10 @@ import { toast } from 'sonner';
  * ingin toast bisa mengabaikannya. Ini menghindari `try/catch` kedua di luar.
  */
 type SuccessMessage<T> = string | ((value: T) => string);
-type ToastResult<T> = { ok: true; value: T; error: null } | { ok: false; value: undefined; error: unknown };
+type ToastResult<T> =
+  { ok: true; value: T; error: null } | { ok: false; value: undefined; error: unknown };
 
-const resolveSuccess = <T,>(
+const resolveSuccess = <T>(
   successMessage: SuccessMessage<T> | undefined,
   value: T,
 ): string | undefined =>
@@ -41,10 +42,7 @@ const resolveSuccess = <T,>(
    wajib identik karena pemanggil memeriksa `ok`. */
 
 /** Tampilkan toast sukses (bila teksnya ada) dan kembalikan bentuk hasil. */
-const succeed = <T,>(
-  value: T,
-  successMessage?: SuccessMessage<T>,
-): ToastResult<T> => {
+const succeed = <T>(value: T, successMessage?: SuccessMessage<T>): ToastResult<T> => {
   const text = resolveSuccess(successMessage, value);
   if (text) toast.success(text);
   return { ok: true, value, error: null };
@@ -60,7 +58,7 @@ const rejectWith = (error: unknown, fallbackMessage: string): ToastResult<never>
   return { ok: false, value: undefined, error };
 };
 
-export const withToast = async <T,>(
+export const withToast = async <T>(
   action: () => T | Promise<T>,
   fallbackMessage: string,
   successMessage?: SuccessMessage<T>,

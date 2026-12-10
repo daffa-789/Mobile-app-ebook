@@ -37,7 +37,9 @@ export const useCatalogSlice = () => {
       setLoadingAgenda(true);
       const warm = takeWarmCatalogResponse('/api/events');
       const payload = await (warm ?? apiJson('/api/events', { cache: 'no-store' }));
-      const nextEvents = ((payload as { events?: unknown[] }).events || []).map(normalizeAdminEvent);
+      const nextEvents = ((payload as { events?: unknown[] }).events || []).map(
+        normalizeAdminEvent,
+      );
       setEvents(nextEvents);
       setAgendaError(null);
       return nextEvents;

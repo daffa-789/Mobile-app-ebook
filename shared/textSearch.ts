@@ -18,7 +18,9 @@ const countWords = (text: string) =>
  * Mendukung pemisah form-feed (\f), penanda `[HALAMAN N]`, atau paginasi otomatis `paginateText`.
  */
 export function splitInputPages(rawText: string, charsPerPage = DEFAULT_CHARS_PER_PAGE) {
-  const source = String(rawText || '').replace(/\r\n?/g, '\n').trim();
+  const source = String(rawText || '')
+    .replace(/\r\n?/g, '\n')
+    .trim();
   if (!source) return [];
 
   if (source.includes('\f')) {
@@ -29,7 +31,8 @@ export function splitInputPages(rawText: string, charsPerPage = DEFAULT_CHARS_PE
       .map((text, idx) => ({ pageNumber: idx + 1, text, wordCount: countWords(text) }));
   }
 
-  const markerRegex = /(?:^|\n)(?:---|===)?\s*\[?\s*(?:HALAMAN|PAGE)\s+(\d+)\s*\]?\s*(?:---|===)?\s*(?:\n|$)/gi;
+  const markerRegex =
+    /(?:^|\n)(?:---|===)?\s*\[?\s*(?:HALAMAN|PAGE)\s+(\d+)\s*\]?\s*(?:---|===)?\s*(?:\n|$)/gi;
   const markers = [...source.matchAll(markerRegex)];
   if (markers.length > 0) {
     const pages: Array<{ pageNumber: number; text: string; wordCount: number }> = [];

@@ -93,10 +93,7 @@ function createChunk(typeStr: string, dataBytes: Uint8Array) {
  */
 type ErrorCorrectionLevel = Parameters<typeof qrcode>[1];
 
-export function generateQrMatrix(
-  text: string,
-  errorCorrectionLevel: ErrorCorrectionLevel = 'M',
-) {
+export function generateQrMatrix(text: string, errorCorrectionLevel: ErrorCorrectionLevel = 'M') {
   const qr = qrcode(0, errorCorrectionLevel);
   qr.addData(String(text || ''));
   qr.make();

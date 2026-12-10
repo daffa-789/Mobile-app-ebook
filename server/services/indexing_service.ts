@@ -32,10 +32,13 @@ type IndexedBook = Pick<
 type PageText = { pageNumber: number; text: string; wordCount: number };
 type IndexRow = { token: string; pageNumber: number; frequency: number; positions: number[] };
 type IndexOptions = { rawText?: string; pages?: { pageNumber?: unknown; text?: unknown }[] };
-type Viewer = {
-  user?: PublicUser | null;
-  authUser?: UserRow | null;
-} | null | undefined;
+type Viewer =
+  | {
+      user?: PublicUser | null;
+      authUser?: UserRow | null;
+    }
+  | null
+  | undefined;
 type CachedIndex = {
   bookId: string;
   pages: PageText[];
@@ -79,7 +82,12 @@ const isMissingTableError = (error: unknown): boolean => {
     typeof error === 'object' && error !== null ? (error as Record<string, unknown>) : {};
   const code = String(record.code || '');
   const msg = String(record.message || '').toLowerCase();
-  return code === 'PGRST205' || code === '42P01' || msg.includes('does not exist') || msg.includes('could not find the table');
+  return (
+    code === 'PGRST205' ||
+    code === '42P01' ||
+    msg.includes('does not exist') ||
+    msg.includes('could not find the table')
+  );
 };
 
 /* DB yang belum punya tabel indeks bukan galat aplikasi: kembalikan false
@@ -117,7 +125,8 @@ const extOf = (book: Pick<IndexedBook, 'content_name' | 'content_extension'>): s
 export const isPlainTextBook = (
   bookOrExt: string | Pick<IndexedBook, 'content_name' | 'content_extension'>,
 ): boolean => {
-  const ext = typeof bookOrExt === 'string' ? bookOrExt.toLowerCase().replace(/^\./, '') : extOf(bookOrExt);
+  const ext =
+    typeof bookOrExt === 'string' ? bookOrExt.toLowerCase().replace(/^\./, '') : extOf(bookOrExt);
   return PLAIN_TEXT_EXTS.has(ext);
 };
 
@@ -127,8 +136,10 @@ async function persistIndexToDb(
   indexRows: IndexRow[],
 ): Promise<boolean> {
   const supabase = requireSupabaseServer();
-  if (!(await checkDbResult(supabase.from('book_index').delete().eq('book_id', bookId)))) return false;
-  if (!(await checkDbResult(supabase.from('book_pages').delete().eq('book_id', bookId)))) return false;
+  if (!(await checkDbResult(supabase.from('book_index').delete().eq('book_id', bookId))))
+    return false;
+  if (!(await checkDbResult(supabase.from('book_pages').delete().eq('book_id', bookId))))
+    return false;
 
   /* Hapus lalu insert: membangun ulang indeks harus membuang token lama.
    * Pemanggilan ganda dalam satu instance sudah digabung oleh buildInFlight;
@@ -167,7 +178,10 @@ const buildInFlight = new Map<string, Promise<IndexBuildResult>>();
  * Pemanggilan ganda untuk buku yang sama dalam satu instance digabung agar
  * ekstraksi berat tidak berjalan dua kali.
  */
-export function buildBookIndex(bookId: string, options: IndexOptions = {}): Promise<IndexBuildResult> {
+export function buildBookIndex(
+  bookId: string,
+  options: IndexOptions = {},
+): Promise<IndexBuildResult> {
   const key = `${bookId}:${options.rawText ? 'text' : Array.isArray(options.pages) ? 'pages' : 'auto'}`;
   const running = buildInFlight.get(key);
   if (running) return running;
@@ -282,7 +296,12 @@ async function ensureBookPages(book: IndexedBook): Promise<LoadedPages> {
       text: r.content_text || '',
       wordCount: Number(r.word_count || 0),
     }));
-    setMemoryCache(book.id, { bookId: book.id, pages, terms: null, updatedAt: new Date().toISOString() });
+    setMemoryCache(book.id, {
+      bookId: book.id,
+      pages,
+      terms: null,
+      updatedAt: new Date().toISOString(),
+    });
     return { pages, terms: null, source: 'database' };
   }
   if (error && !isMissingTableError(error)) throw error;
@@ -325,15 +344,27 @@ export async function getBookIndex({
 
   if (!error && Array.isArray(rows) && rows.length > 0) {
     const terms = aggregateIndexTerms(rows, limit);
-    return { bookId, title: book.title, indexed: true, totalPages: Number(book.pages || 1), totalTerms: terms.length, terms, source: 'database' };
+    return {
+      bookId,
+      title: book.title,
+      indexed: true,
+      totalPages: Number(book.pages || 1),
+      totalTerms: terms.length,
+      terms,
+      source: 'database',
+    };
   }
   if (error && !isMissingTableError(error)) throw error;
 
   const loaded = await ensureBookPages(book);
-  const terms = loaded.terms || aggregateIndexTerms(
-    loaded.pages.flatMap((p) => tokenizePageText(p.text).map((t) => ({ ...t, pageNumber: p.pageNumber }))),
-    limit,
-  );
+  const terms =
+    loaded.terms ||
+    aggregateIndexTerms(
+      loaded.pages.flatMap((p) =>
+        tokenizePageText(p.text).map((t) => ({ ...t, pageNumber: p.pageNumber })),
+      ),
+      limit,
+    );
   return {
     bookId,
     title: book.title,
@@ -361,9 +392,17 @@ export async function getBookPageText({
   const loaded = await ensureBookPages(book);
   const found = loaded.pages.find((p) => p.pageNumber === targetPage);
   if (!found) {
-    throw createServiceError(`Halaman ${targetPage} belum tersedia pada indeks buku`, { statusCode: 404 });
+    throw createServiceError(`Halaman ${targetPage} belum tersedia pada indeks buku`, {
+      statusCode: 404,
+    });
   }
-  return { bookId, pageNumber: found.pageNumber, totalPages: loaded.pages.length, text: found.text, source: loaded.source };
+  return {
+    bookId,
+    pageNumber: found.pageNumber,
+    totalPages: loaded.pages.length,
+    text: found.text,
+    source: loaded.source,
+  };
 }
 
 export async function searchBookContent({
@@ -439,9 +478,14 @@ export async function getBooksIndexStatus() {
     .select('book_id, page_number');
   if (error) {
     if (isMissingTableError(error)) {
-      const statusMap: Record<string, { indexed: boolean; indexedPages: number; source: string }> = {};
+      const statusMap: Record<string, { indexed: boolean; indexedPages: number; source: string }> =
+        {};
       for (const [bookId, entry] of memoryCache.entries()) {
-        statusMap[bookId] = { indexed: true, indexedPages: entry.pages?.length || 0, source: 'memory-fallback' };
+        statusMap[bookId] = {
+          indexed: true,
+          indexedPages: entry.pages?.length || 0,
+          source: 'memory-fallback',
+        };
       }
       return { statusMap, tableReady: false };
     }

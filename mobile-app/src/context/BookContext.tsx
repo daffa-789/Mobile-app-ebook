@@ -118,19 +118,13 @@ export const BookProvider = ({ children }: ProviderProps) => {
             const parsed: unknown = JSON.parse(cachedCatalog);
             if (isRecord(parsed)) {
               if (Array.isArray(parsed.books)) {
-                setBooks(
-                  parsed.books.filter(isBook),
-                );
+                setBooks(parsed.books.filter(isBook));
               }
               if (Array.isArray(parsed.events)) {
-                setEvents(
-                  parsed.events.filter(isCalendarEvent),
-                );
+                setEvents(parsed.events.filter(isCalendarEvent));
               }
               if (Array.isArray(parsed.subscriptions)) {
-                setSubscriptions(
-                  parsed.subscriptions.filter(isSubscription),
-                );
+                setSubscriptions(parsed.subscriptions.filter(isSubscription));
               }
               if (typeof parsed.lastSyncedAt === 'string') setLastSyncedAt(parsed.lastSyncedAt);
             }
@@ -170,9 +164,7 @@ export const BookProvider = ({ children }: ProviderProps) => {
 
       let nextBooks = books;
       if (isRecord(booksRes) && Array.isArray(booksRes.books)) {
-        nextBooks = booksRes.books
-          .map(normalizeBook)
-          .filter((book): book is Book => book !== null);
+        nextBooks = booksRes.books.map(normalizeBook).filter((book): book is Book => book !== null);
         setBooks(nextBooks);
       }
 
@@ -229,11 +221,12 @@ export const BookProvider = ({ children }: ProviderProps) => {
     if (!sessionToken) return { success: false };
     try {
       const res = await apiRequest('/api/subscriptions/my');
-      const rawSubs: unknown[] = isRecord(res) && Array.isArray(res.subscriptions)
-        ? res.subscriptions
-        : isRecord(res) && Array.isArray(res.transactions)
-          ? res.transactions
-          : [];
+      const rawSubs: unknown[] =
+        isRecord(res) && Array.isArray(res.subscriptions)
+          ? res.subscriptions
+          : isRecord(res) && Array.isArray(res.transactions)
+            ? res.transactions
+            : [];
       const normalized = rawSubs
         .map(normalizeSubscription)
         .filter((subscription): subscription is Subscription => subscription !== null);

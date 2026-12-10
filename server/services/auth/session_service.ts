@@ -21,8 +21,7 @@ import type { Json } from '../../types/database.ts';
 type PublicUser = ReturnType<typeof toPublicUser>;
 type SessionPayload = { token: string; user: PublicUser };
 type AuthenticationResult =
-  | { ok: false; status: number; message: string }
-  | ({ ok: true } & SessionPayload);
+  { ok: false; status: number; message: string } | ({ ok: true } & SessionPayload);
 
 const isJsonObject = (value: Json): value is { [key: string]: Json | undefined } =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -95,7 +94,12 @@ export async function authenticateWithPassword({
 /** Menukar kode sesi sekali-pakai (VULN-03) menjadi token + pengguna. */
 export async function exchangeSessionCode(code: string): Promise<SessionPayload | null> {
   const session = await redeemOneTimeCode(code);
-  if (!session || !isJsonObject(session) || typeof session.token !== 'string' || !isPublicUser(session.user)) {
+  if (
+    !session ||
+    !isJsonObject(session) ||
+    typeof session.token !== 'string' ||
+    !isPublicUser(session.user)
+  ) {
     return null;
   }
 

@@ -105,7 +105,9 @@ export async function createEvent(body: EventInput = {}) {
   requireEventFields(row);
   const id = generateId('evt');
 
-  const { error } = await requireSupabaseServer().from('events').insert({ id, ...row });
+  const { error } = await requireSupabaseServer()
+    .from('events')
+    .insert({ id, ...row });
   if (error) throw error;
 
   const broadcastNotification =

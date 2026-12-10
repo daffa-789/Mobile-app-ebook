@@ -112,7 +112,9 @@ export const ReaderScreen = ({
       })
       .catch((error) => {
         if (!isMounted) return;
-        setPdfError(getErrorMessage(error, 'Gagal menyiapkan PDF. Periksa koneksi lalu coba lagi.'));
+        setPdfError(
+          getErrorMessage(error, 'Gagal menyiapkan PDF. Periksa koneksi lalu coba lagi.'),
+        );
         setPdfStatus('error');
       });
 
@@ -488,10 +490,7 @@ export const ReaderScreen = ({
             >
               <Text style={styles.stripActionBtnText}>Daftar Hasil</Text>
             </TouchableOpacity>
-            <TouchableOpacity
-              onPress={() => setActiveSearchQuery('')}
-              style={styles.stripClearBtn}
-            >
+            <TouchableOpacity onPress={() => setActiveSearchQuery('')} style={styles.stripClearBtn}>
               <Feather name="x" size={14} color="#854D0E" />
             </TouchableOpacity>
           </View>

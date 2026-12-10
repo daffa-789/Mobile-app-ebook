@@ -64,7 +64,9 @@ export const useAdminBookEditor = ({ headers, loadDashboard }: HookParams) => {
             }
           : { status: undefined, message: '' };
       if (errorDetails.status === 400 || errorDetails.status === 422) {
-        toast.info(errorDetails.message || 'Tempel teks atau muat .txt pada kolom indeks lalu simpan.');
+        toast.info(
+          errorDetails.message || 'Tempel teks atau muat .txt pada kolom indeks lalu simpan.',
+        );
         startEditBook(book);
       } else {
         toast.error(errorDetails.message || 'Indeks buku belum dapat dibangun.');

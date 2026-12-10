@@ -105,13 +105,14 @@ export const BookSearchPanel = ({
     setIndexState((s) => ({ ...s, loading: true, error: '' }));
     apiRequest(`/api/books/${encodeURIComponent(bookId)}/index`)
       .then((res) => mounted && setIndexState({ loading: false, error: '', data: res }))
-      .catch((err) =>
-        mounted &&
-        setIndexState({
-          loading: false,
-          error: getErrorMessage(err, 'Gagal memuat indeks.'),
-          data: null,
-        }),
+      .catch(
+        (err) =>
+          mounted &&
+          setIndexState({
+            loading: false,
+            error: getErrorMessage(err, 'Gagal memuat indeks.'),
+            data: null,
+          }),
       );
     return () => {
       mounted = false;
@@ -145,7 +146,9 @@ export const BookSearchPanel = ({
           ),
         };
       } else {
-        data = await apiRequest(`/api/books/${encodeURIComponent(bookId)}/search?q=${encodeURIComponent(q)}`);
+        data = await apiRequest(
+          `/api/books/${encodeURIComponent(bookId)}/search?q=${encodeURIComponent(q)}`,
+        );
       }
       setResult(data);
       setMatchIdx(0);
@@ -174,7 +177,9 @@ export const BookSearchPanel = ({
       return;
     }
     try {
-      const res = await apiRequest(`/api/books/${encodeURIComponent(bookId)}/pages/${item.pageNumber}`);
+      const res = await apiRequest(
+        `/api/books/${encodeURIComponent(bookId)}/pages/${item.pageNumber}`,
+      );
       setPreview({ pageNumber: res.pageNumber, text: res.text });
     } catch (err) {
       setErrorMsg(getErrorMessage(err, 'Gagal memuat teks halaman.'));
@@ -208,7 +213,11 @@ export const BookSearchPanel = ({
                 </TouchableOpacity>
               ))}
             </View>
-            <TouchableOpacity onPress={onClose} style={s.iconBtn} accessibilityLabel="Tutup pencarian">
+            <TouchableOpacity
+              onPress={onClose}
+              style={s.iconBtn}
+              accessibilityLabel="Tutup pencarian"
+            >
               <Feather name="x" size={18} color="#1D1B17" />
             </TouchableOpacity>
           </View>
@@ -252,7 +261,9 @@ export const BookSearchPanel = ({
                   <Text style={s.muted}>Mencari pada indeks buku...</Text>
                 </View>
               ) : errorMsg ? (
-                <View style={s.notice}><Text style={s.noticeTxt}>{errorMsg}</Text></View>
+                <View style={s.notice}>
+                  <Text style={s.noticeTxt}>{errorMsg}</Text>
+                </View>
               ) : result && result.indexed === false ? (
                 <View style={s.notice}>
                   <Text style={s.noticeTxt}>
@@ -301,7 +312,9 @@ export const BookSearchPanel = ({
                         <TouchableOpacity style={s.iconBtn} onPress={() => stepMatch(-1)}>
                           <Feather name="chevron-up" size={15} color="#1D1B17" />
                         </TouchableOpacity>
-                        <Text style={s.counter}>{matchIdx + 1}/{matches.length}</Text>
+                        <Text style={s.counter}>
+                          {matchIdx + 1}/{matches.length}
+                        </Text>
                         <TouchableOpacity style={s.iconBtn} onPress={() => stepMatch(1)}>
                           <Feather name="chevron-down" size={15} color="#1D1B17" />
                         </TouchableOpacity>
@@ -310,9 +323,14 @@ export const BookSearchPanel = ({
                   </View>
                   <ScrollView style={s.flex1} showsVerticalScrollIndicator={false}>
                     {matches.map((item, idx) => (
-                      <View key={`pg-${item.pageNumber}`} style={[s.card, idx === matchIdx && s.cardActive]}>
+                      <View
+                        key={`pg-${item.pageNumber}`}
+                        style={[s.card, idx === matchIdx && s.cardActive]}
+                      >
                         <View style={s.previewTop}>
-                          <View style={s.badge}><Text style={s.badgeTxt}>Halaman {item.pageNumber}</Text></View>
+                          <View style={s.badge}>
+                            <Text style={s.badgeTxt}>Halaman {item.pageNumber}</Text>
+                          </View>
                           <Text style={s.metaTxt}>{item.matchCount} cocok</Text>
                         </View>
                         {item.occurrences?.slice(0, 2).map((occ, oIdx) => (
@@ -348,7 +366,8 @@ export const BookSearchPanel = ({
                 <View style={s.center}>
                   <Feather name="file-text" size={26} color="#9A938A" />
                   <Text style={s.muted}>
-                    Ketik kata atau kalimat untuk menyorot kuning bagian yang dicari dan melompat ke halamannya.
+                    Ketik kata atau kalimat untuk menyorot kuning bagian yang dicari dan melompat ke
+                    halamannya.
                   </Text>
                 </View>
               )}
@@ -371,9 +390,14 @@ export const BookSearchPanel = ({
                   <Text style={s.muted}>Memuat indeks materi...</Text>
                 </View>
               ) : indexState.error ? (
-                <View style={s.notice}><Text style={s.noticeTxt}>{indexState.error}</Text></View>
+                <View style={s.notice}>
+                  <Text style={s.noticeTxt}>{indexState.error}</Text>
+                </View>
               ) : (
-                <ScrollView style={[s.flex1, { marginTop: 10 }]} showsVerticalScrollIndicator={false}>
+                <ScrollView
+                  style={[s.flex1, { marginTop: 10 }]}
+                  showsVerticalScrollIndicator={false}
+                >
                   {filteredTerms.length === 0 ? (
                     <Text style={s.muted}>Belum ada istilah terindeks untuk buku ini.</Text>
                   ) : (
@@ -423,47 +447,135 @@ const s = StyleSheet.create({
   flex1: { flex: 1 },
   backdrop: { flex: 1, backgroundColor: 'rgba(20,18,16,0.48)', justifyContent: 'flex-end' },
   sheet: {
-    height: '80%', backgroundColor: '#FBF8F3', borderTopLeftRadius: 22, borderTopRightRadius: 22,
-    borderTopWidth: 1, borderColor: '#E4D9C6', paddingHorizontal: 16, paddingTop: 14, paddingBottom: 18,
+    height: '80%',
+    backgroundColor: '#FBF8F3',
+    borderTopLeftRadius: 22,
+    borderTopRightRadius: 22,
+    borderTopWidth: 1,
+    borderColor: '#E4D9C6',
+    paddingHorizontal: 16,
+    paddingTop: 14,
+    paddingBottom: 18,
   },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 12,
+  },
   rowGap: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   tabBtn: {
-    flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12,
-    paddingVertical: 7, borderRadius: 11, backgroundColor: '#F0E8DA',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: 11,
+    backgroundColor: '#F0E8DA',
   },
   tabActive: { backgroundColor: '#14523A' },
   tabTxt: { fontSize: 12, fontWeight: '700', color: '#5A544C' },
   tabTxtActive: { color: '#FFF' },
   iconBtn: { padding: 6, borderRadius: 9, backgroundColor: '#F0E8DA' },
   inputBox: {
-    flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#FFFDF9',
-    borderWidth: 1, borderColor: '#E4D9C6', borderRadius: 11, paddingHorizontal: 10, paddingVertical: 8,
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: '#FFFDF9',
+    borderWidth: 1,
+    borderColor: '#E4D9C6',
+    borderRadius: 11,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
   },
   input: { flex: 1, fontSize: 13, color: '#1D1B17', padding: 0 },
-  primaryBtn: { backgroundColor: '#14523A', borderRadius: 11, paddingHorizontal: 14, paddingVertical: 10 },
+  primaryBtn: {
+    backgroundColor: '#14523A',
+    borderRadius: 11,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+  },
   primaryBtnTxt: { color: '#FFF', fontSize: 12, fontWeight: '800' },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24, gap: 10 },
+  center: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 24,
+    gap: 10,
+  },
   muted: { fontSize: 13, color: '#7C756C', textAlign: 'center', lineHeight: 19 },
-  notice: { marginTop: 12, backgroundColor: '#FEF9C3', borderWidth: 1, borderColor: '#FDE047', borderRadius: 11, padding: 12 },
+  notice: {
+    marginTop: 12,
+    backgroundColor: '#FEF9C3',
+    borderWidth: 1,
+    borderColor: '#FDE047',
+    borderRadius: 11,
+    padding: 12,
+  },
   noticeTxt: { fontSize: 12, color: '#854D0E', lineHeight: 18 },
-  summaryBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginVertical: 10 },
+  summaryBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginVertical: 10,
+  },
   counter: { fontSize: 11, fontWeight: '700', color: '#5A544C' },
-  card: { backgroundColor: '#FFFDF9', borderWidth: 1, borderColor: '#E4D9C6', borderRadius: 13, padding: 11, marginBottom: 9, gap: 7 },
+  card: {
+    backgroundColor: '#FFFDF9',
+    borderWidth: 1,
+    borderColor: '#E4D9C6',
+    borderRadius: 13,
+    padding: 11,
+    marginBottom: 9,
+    gap: 7,
+  },
   cardActive: { borderColor: '#B8860B', backgroundColor: '#FFFBEB' },
-  cardWrap: { flex: 1, marginTop: 10, backgroundColor: '#FFFDF9', borderRadius: 13, borderWidth: 1, borderColor: '#E4D9C6', padding: 12 },
-  previewTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 },
+  cardWrap: {
+    flex: 1,
+    marginTop: 10,
+    backgroundColor: '#FFFDF9',
+    borderRadius: 13,
+    borderWidth: 1,
+    borderColor: '#E4D9C6',
+    padding: 12,
+  },
+  previewTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 6,
+  },
   boldTitle: { fontSize: 13, fontWeight: '800', color: '#1D1B17' },
   metaTxt: { fontSize: 11, color: '#7C756C', fontWeight: '600' },
   badge: { backgroundColor: '#DCEDE4', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8 },
   badgeTxt: { fontSize: 11, fontWeight: '800', color: '#14523A' },
   snippet: { fontSize: 12, color: '#1D1B17', lineHeight: 18 },
   linkTxt: { fontSize: 12, fontWeight: '700', color: '#14523A' },
-  smallGreenBtn: { backgroundColor: '#14523A', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8 },
+  smallGreenBtn: {
+    backgroundColor: '#14523A',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 8,
+  },
   smallGreenTxt: { color: '#FFF', fontSize: 11, fontWeight: '700' },
-  yellowBtn: { backgroundColor: '#FEF9C3', borderWidth: 1, borderColor: '#FDE047', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8 },
+  yellowBtn: {
+    backgroundColor: '#FEF9C3',
+    borderWidth: 1,
+    borderColor: '#FDE047',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 8,
+  },
   previewBody: { fontSize: 14, lineHeight: 24, color: '#1D1B17' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 4 },
-  chip: { backgroundColor: '#FEF9C3', borderWidth: 1, borderColor: '#FDE047', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8 },
+  chip: {
+    backgroundColor: '#FEF9C3',
+    borderWidth: 1,
+    borderColor: '#FDE047',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 8,
+  },
   chipTxt: { fontSize: 11, fontWeight: '700', color: '#1D1B17' },
 });

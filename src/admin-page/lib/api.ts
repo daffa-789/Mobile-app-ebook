@@ -49,7 +49,6 @@ export const clearSession = () => {
 
 export const authHeaders = (
   token: string | null | undefined = getStoredSession()?.token,
-): Record<string, string> =>
-  token ? { Authorization: `Bearer ${token}` } : {};
+): Record<string, string> => (token ? { Authorization: `Bearer ${token}` } : {});
 
 export { readableError };

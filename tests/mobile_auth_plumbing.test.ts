@@ -48,7 +48,7 @@ test('Mobile Auth Plumbing & Invariants Suite', async (t) => {
   });
 
   await t.test('2. mobile-app/src/api/client.ts getAuthHeaders', async () => {
-    const { getAuthHeaders } =     await import(`../mobile-app/src/api/client.ts?t=${Date.now()}`);
+    const { getAuthHeaders } = await import(`../mobile-app/src/api/client.ts?t=${Date.now()}`);
 
     const headersWithToken = await getAuthHeaders('test-jwt-token');
     assert.strictEqual(headersWithToken.Authorization, 'Bearer test-jwt-token');
@@ -187,10 +187,7 @@ test('Mobile Auth Plumbing & Invariants Suite', async (t) => {
         target: ts.ScriptTarget.ES2022,
         module: ts.ModuleKind.CommonJS,
       });
-      const result = await vm.runInNewContext(
-        `${executable} startGoogleMobile()`,
-        context,
-      );
+      const result = await vm.runInNewContext(`${executable} startGoogleMobile()`, context);
       assert.deepEqual(calls, [[googleUrl, redirectUrl]]);
       assert.deepEqual(exchangedCodes, scenario.exchangedCodes);
       assert.equal(result.success, scenario.success);

@@ -74,8 +74,7 @@ adminRouter.get(
     /* Baris tanpa `created_at` diletakkan di urutan paling akhir; `?? 0`
      * mempertahankan perilaku lama (`new Date(null)` = epoch) tanpa NaN. */
     logs.sort(
-      (a, b) =>
-        new Date(b.timestamp ?? 0).getTime() - new Date(a.timestamp ?? 0).getTime(),
+      (a, b) => new Date(b.timestamp ?? 0).getTime() - new Date(a.timestamp ?? 0).getTime(),
     );
     res.json({ success: true, logs: logs.slice(0, limit) });
   }),

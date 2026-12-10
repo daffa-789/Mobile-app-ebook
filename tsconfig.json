@@ -11,33 +11,15 @@
     "resolveJsonModule": true,
     "moduleDetection": "force",
     "paths": {
-      "@/*": [
-        "./src/*"
-      ],
-      "@features/*": [
-        "./src/admin-page/features/*"
-      ],
-      "@ui/*": [
-        "./src/admin-page/components/ui/*"
-      ],
-      "@lib/*": [
-        "./src/admin-page/lib/*"
-      ],
-      "@data/*": [
-        "./src/admin-page/data/*"
-      ],
-      "@context/*": [
-        "./src/admin-page/context/*"
-      ],
-      "@shared/*": [
-        "./shared/*"
-      ]
+      "@/*": ["./src/*"],
+      "@features/*": ["./src/admin-page/features/*"],
+      "@ui/*": ["./src/admin-page/components/ui/*"],
+      "@lib/*": ["./src/admin-page/lib/*"],
+      "@data/*": ["./src/admin-page/data/*"],
+      "@context/*": ["./src/admin-page/context/*"],
+      "@shared/*": ["./shared/*"]
     },
-    "lib": [
-      "dom",
-      "dom.iterable",
-      "esnext"
-    ],
+    "lib": ["dom", "dom.iterable", "esnext"],
     "skipLibCheck": true,
     "incremental": true,
     "esModuleInterop": true,
@@ -61,11 +43,5 @@
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts"
   ],
-  "exclude": [
-    "node_modules",
-    "dist",
-    "dist-*",
-    ".next",
-    ".agents"
-  ]
+  "exclude": ["node_modules", "dist", "dist-*", ".next", ".agents"]
 }

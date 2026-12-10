@@ -29,9 +29,7 @@ const toPlainBytes = (input: Uint8Array | ArrayBuffer): Uint8Array | null => {
   return null;
 };
 
-export async function countPdfPages(
-  buffer: Uint8Array | ArrayBuffer,
-): Promise<number | null> {
+export async function countPdfPages(buffer: Uint8Array | ArrayBuffer): Promise<number | null> {
   const bytes = toPlainBytes(buffer);
   if (!bytes || !bytes.byteLength) return null;
 

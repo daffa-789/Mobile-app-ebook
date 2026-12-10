@@ -48,5 +48,4 @@ export const queryIntOrUndefined = (value: unknown): number | undefined => {
  * karena pola wildcard bisa menghasilkan array. Route biasa selalu menerima
  * string, jadi helper ini menyaringnya secara eksplisit.
  */
-export const paramString = (value: unknown, fallback = ''): string =>
-  queryString(value, fallback);
+export const paramString = (value: unknown, fallback = ''): string => queryString(value, fallback);

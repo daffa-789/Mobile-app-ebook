@@ -24,13 +24,8 @@ const booleanFlagSchema = z.preprocess((val) => {
 
 /** Schema validasi untuk kredensial masuk pengguna. */
 export const loginSchema = z.object({
-  email: z
-    .string({ error: 'Alamat email wajib diisi' })
-    .trim()
-    .email('Format email tidak valid'),
-  password: z
-    .string({ error: 'Password wajib diisi' })
-    .min(8, 'Password minimal 8 karakter'),
+  email: z.string({ error: 'Alamat email wajib diisi' }).trim().email('Format email tidak valid'),
+  password: z.string({ error: 'Password wajib diisi' }).min(8, 'Password minimal 8 karakter'),
 });
 
 /** Schema validasi untuk pendaftaran akun pengguna baru. */

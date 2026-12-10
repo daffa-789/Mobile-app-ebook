@@ -81,11 +81,7 @@ type ProRelevantFields = {
 const effectiveIsPro = (user: ProRelevantFields | null | undefined) => {
   const isPro: unknown = user?.is_pro;
   return Boolean(
-    isPro === true ||
-    isPro === 1 ||
-    isPro === '1' ||
-    isPro === 'true' ||
-    user?.isPro === true,
+    isPro === true || isPro === 1 || isPro === '1' || isPro === 'true' || user?.isPro === true,
   );
 };
 

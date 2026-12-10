@@ -192,10 +192,7 @@ test('Mobile API Client Timeout & Resilience Suite', async (t) => {
         duration >= timeoutMs * 0.75,
         `Abort terlalu dini: ${duration}ms untuk timeout ${timeoutMs}ms`,
       );
-      assert.ok(
-        duration < 2000,
-        `Koneksi menggantung tidak diputus: ${duration}ms`,
-      );
+      assert.ok(duration < 2000, `Koneksi menggantung tidak diputus: ${duration}ms`);
     },
   );
 
@@ -286,9 +283,7 @@ test('Mobile API Client Environment Variable Threshold Test in Subprocess', asyn
         stderr += d.toString();
       });
 
-      const exitCode = await new Promise<number | null>((resolve) =>
-        child.on('close', resolve),
-      );
+      const exitCode = await new Promise<number | null>((resolve) => child.on('close', resolve));
       assert.strictEqual(exitCode, 0, `Subprocess failed with stderr: ${stderr}`);
 
       const outputLine = stdout.trim().split('\n').pop();

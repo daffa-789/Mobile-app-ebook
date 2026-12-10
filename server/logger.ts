@@ -6,8 +6,10 @@ const ansiEnabled = Boolean(process.stdout?.isTTY) && !process.env.NO_COLOR;
 type LogValue = string | number;
 type Colorizer = (text: LogValue) => string;
 
-const wrapAnsi = (code: number): Colorizer => (text: LogValue) =>
-  ansiEnabled ? `\x1b[${code}m${text}\x1b[0m` : String(text);
+const wrapAnsi =
+  (code: number): Colorizer =>
+  (text: LogValue) =>
+    ansiEnabled ? `\x1b[${code}m${text}\x1b[0m` : String(text);
 
 export const color = {
   cyan: wrapAnsi(36),
@@ -40,12 +42,7 @@ const LEVEL_STYLE: Record<string, Colorizer> = {
   DATA: color.magenta,
 };
 
-const emit = (
-  level: string,
-  scope: string,
-  message: string,
-  meta?: Record<string, unknown>,
-) => {
+const emit = (level: string, scope: string, message: string, meta?: Record<string, unknown>) => {
   const paint = LEVEL_STYLE[level] || color.white;
   const head = `${color.dim(timeWIB())} ${paint(level.padEnd(5))} ${color.bold(`[${scope}]`)}`;
 

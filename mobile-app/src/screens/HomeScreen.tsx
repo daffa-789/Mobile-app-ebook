@@ -72,7 +72,11 @@ export const HomeScreen = ({ onOpenBook, onOpenPro, onRequireAuth }: HomeScreenP
   const filteredBooks = useMemo(() => {
     const needle = searchInput.trim().toLowerCase();
     if (!needle) return books;
-    return books.filter((b) => String(b.title || '').toLowerCase().includes(needle));
+    return books.filter((b) =>
+      String(b.title || '')
+        .toLowerCase()
+        .includes(needle),
+    );
   }, [books, searchInput]);
 
   const handleSearchContent = async () => {

@@ -14,12 +14,7 @@ import writeXlsxFile, { type Cell, type Sheet as ExportSheet } from 'write-excel
 import { formatWIB } from '@lib/date';
 import { formatRupiah } from '@lib/formatUtils';
 import { DEFAULT_PLAN } from '@lib/plans';
-import type {
-  AdminBook,
-  AdminEvent,
-  AdminTransaction,
-  AdminUser,
-} from '@lib/adminTypes';
+import type { AdminBook, AdminEvent, AdminTransaction, AdminUser } from '@lib/adminTypes';
 
 type FormulaCell = { type: 'Formula'; value: string };
 type CellValue = string | number | boolean | Date | null | undefined;
@@ -77,10 +72,7 @@ const bodyCell = (
   ...extra,
 });
 
-const formulaCell = (
-  value: string,
-  isEvenRow: boolean,
-): Cell => ({
+const formulaCell = (value: string, isEvenRow: boolean): Cell => ({
   type: 'Formula',
   value,
   fontFamily: 'Calibri',

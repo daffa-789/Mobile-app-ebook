@@ -28,10 +28,9 @@ export const saveSubscription = async ({
 
   if (existing.error) {
     if (noteSchemaMissing(existing.error)) {
-      throw Object.assign(
-        new Error('Tabel push_subscriptions belum dibuat di basis data.'),
-        { schemaMissing: true },
-      );
+      throw Object.assign(new Error('Tabel push_subscriptions belum dibuat di basis data.'), {
+        schemaMissing: true,
+      });
     }
     throw existing.error;
   }
@@ -55,9 +54,7 @@ export const saveSubscription = async ({
   }
 
   const id = generateId('sub');
-  const { error } = await supabase
-    .from('push_subscriptions')
-    .insert({ id, endpoint, ...payload });
+  const { error } = await supabase.from('push_subscriptions').insert({ id, endpoint, ...payload });
   if (error) throw error;
   return { id, created: true };
 };

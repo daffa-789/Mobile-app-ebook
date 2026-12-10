@@ -1,9 +1,7 @@
 type PublicEnvironment = Record<string, string | undefined>;
 
-const metaEnv =
-  (import.meta as ImportMeta & { env?: PublicEnvironment }).env ?? {};
-const procEnv: PublicEnvironment =
-  typeof process !== 'undefined' && process.env ? process.env : {};
+const metaEnv = (import.meta as ImportMeta & { env?: PublicEnvironment }).env ?? {};
+const procEnv: PublicEnvironment = typeof process !== 'undefined' && process.env ? process.env : {};
 
 /* Penting: Next.js (Turbopack) hanya meng-inline akses anggota yang ditulis
  * langsung `process.env.KUNCI` — bukan lewat alias seperti procEnv di atas.

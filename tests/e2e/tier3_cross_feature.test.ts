@@ -229,21 +229,38 @@ suite.test(
         sheet: 'Pengguna',
         data: [
           ['No', 'Nama Lengkap', 'Email', 'Role', 'Status Pro'],
-          ...users.map((u: { name?: unknown; email?: unknown; role?: unknown; is_pro?: unknown }, i: number) => [i + 1, u.name, u.email, u.role, u.is_pro ? 'Pro' : 'Reguler']),
+          ...users.map(
+            (
+              u: { name?: unknown; email?: unknown; role?: unknown; is_pro?: unknown },
+              i: number,
+            ) => [i + 1, u.name, u.email, u.role, u.is_pro ? 'Pro' : 'Reguler'],
+          ),
         ],
       },
       {
         sheet: 'Katalog Buku',
         data: [
           ['No', 'Judul', 'Halaman', 'Akses'],
-          ...books.map((b: { title?: unknown; pages?: unknown; is_locked?: unknown }, i: number) => [i + 1, b.title, b.pages, b.is_locked ? 'Pro' : 'Gratis']),
+          ...books.map(
+            (b: { title?: unknown; pages?: unknown; is_locked?: unknown }, i: number) => [
+              i + 1,
+              b.title,
+              b.pages,
+              b.is_locked ? 'Pro' : 'Gratis',
+            ],
+          ),
         ],
       },
       {
         sheet: 'Agenda Kegiatan',
         data: [
           ['No', 'Judul Agenda', 'Lokasi', 'Tanggal'],
-          ...events.map((e: { title?: unknown; location?: unknown; date?: unknown }, i: number) => [i + 1, e.title, e.location || '-', e.date || '-']),
+          ...events.map((e: { title?: unknown; location?: unknown; date?: unknown }, i: number) => [
+            i + 1,
+            e.title,
+            e.location || '-',
+            e.date || '-',
+          ]),
         ],
       },
     ];

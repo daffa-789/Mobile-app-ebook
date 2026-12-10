@@ -33,8 +33,7 @@ type OtpConsumeInput = {
   code: string;
 };
 type OtpConsumeResult =
-  | { ok: false; status: 400 | 429; message: string }
-  | { ok: true; row: OtpRow };
+  { ok: false; status: 400 | 429; message: string } | { ok: true; row: OtpRow };
 
 const hashOtp = (identifier: string, purpose: string, code: string) =>
   crypto.createHash('sha256').update(`${purpose}:${identifier}:${code}`).digest('hex');

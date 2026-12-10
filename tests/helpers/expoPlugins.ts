@@ -32,9 +32,7 @@ export const pluginNames = (plugins: unknown): string[] =>
 
 /** Opsi satu plugin berdasarkan namanya. */
 export const pluginOptions = (plugins: unknown, name: string): ExpoPluginOptions | undefined => {
-  const found = asPluginList(plugins).find(
-    (entry) => Array.isArray(entry) && entry[0] === name,
-  );
+  const found = asPluginList(plugins).find((entry) => Array.isArray(entry) && entry[0] === name);
   return Array.isArray(found) ? found[1] : undefined;
 };
 

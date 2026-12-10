@@ -214,9 +214,7 @@ export async function completeRegistration({
     created_at: new Date().toISOString(),
   };
 
-  const { error: insertError } = await requireSupabaseServer()
-    .from('users')
-    .insert([newUser]);
+  const { error: insertError } = await requireSupabaseServer().from('users').insert([newUser]);
   if (insertError) {
     if (insertError.code === '23505') {
       await deleteOtpById(result.row.id);

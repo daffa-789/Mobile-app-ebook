@@ -36,7 +36,10 @@ type TransactionRow = Database['public']['Tables']['transactions']['Row'];
  * @returns {Promise<{ alreadyProcessed: boolean, activated: Object|null }>}
  */
 export async function settleTransaction(
-  transaction: Pick<TransactionRow, 'id' | 'status' | 'user_id' | 'plan_name' | 'amount' | 'ref_no'>,
+  transaction: Pick<
+    TransactionRow,
+    'id' | 'status' | 'user_id' | 'plan_name' | 'amount' | 'ref_no'
+  >,
 ) {
   if (!transaction || transaction.status === 'success') {
     return { alreadyProcessed: true, activated: null };
@@ -80,8 +83,7 @@ export async function settleTransaction(
       {
         orderId: transaction.id,
         pesan: activationError instanceof Error ? activationError.message : String(activationError),
-        rollbackError:
-          rollbackError instanceof Error ? rollbackError.message : rollbackError,
+        rollbackError: rollbackError instanceof Error ? rollbackError.message : rollbackError,
       },
     );
     throw activationError;

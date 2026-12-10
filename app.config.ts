@@ -12,14 +12,10 @@ export default ({ config }: ConfigContext) => ({
     const name = plugin[0];
     const rawOptions: unknown = plugin[1];
     const options =
-      rawOptions && typeof rawOptions === 'object'
-        ? (rawOptions as Record<string, unknown>)
-        : {};
+      rawOptions && typeof rawOptions === 'object' ? (rawOptions as Record<string, unknown>) : {};
     const rawAndroid = options.android;
     const android =
-      rawAndroid && typeof rawAndroid === 'object'
-        ? (rawAndroid as Record<string, unknown>)
-        : {};
+      rawAndroid && typeof rawAndroid === 'object' ? (rawAndroid as Record<string, unknown>) : {};
     return [
       name,
       {

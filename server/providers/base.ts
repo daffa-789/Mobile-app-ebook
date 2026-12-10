@@ -37,13 +37,7 @@ export class BaseWhatsAppProvider {
   /**
    * Format template pesan WhatsApp standar untuk kode OTP Buku Wahidiyah.
    */
-  formatMessage({
-    code,
-    purpose = 'register',
-  }: {
-    code: string;
-    purpose?: string;
-  }) {
+  formatMessage({ code, purpose = 'register' }: { code: string; purpose?: string }) {
     const isRegister = purpose === 'register';
     const actionText = isRegister ? 'pendaftaran akun' : 'pemulihan (reset password)';
     return (

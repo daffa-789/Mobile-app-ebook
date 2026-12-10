@@ -5,7 +5,8 @@
 
 export const Platform = {
   OS: 'android',
-  select: <T,>(obj: { android?: T; default?: T } | null | undefined): T | null => (obj && (obj.android !== undefined ? obj.android : obj.default)) || null,
+  select: <T>(obj: { android?: T; default?: T } | null | undefined): T | null =>
+    (obj && (obj.android !== undefined ? obj.android : obj.default)) || null,
 };
 
 export default {

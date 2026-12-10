@@ -30,11 +30,9 @@ type OAuthCodeInput = {
   expectedNonce?: string;
 };
 type GoogleIdentityResult =
-  | { ok: false; message: string }
-  | { ok: true; email: string; name?: string };
+  { ok: false; message: string } | { ok: true; email: string; name?: string };
 type GoogleUserResult =
-  | { ok: false }
-  | { ok: true; user: Database['public']['Tables']['users']['Row'] };
+  { ok: false } | { ok: true; user: Database['public']['Tables']['users']['Row'] };
 
 /**
  * Menukar access_token Supabase (hasil login Google di klien) menjadi sesi

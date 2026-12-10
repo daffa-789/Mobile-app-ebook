@@ -574,10 +574,7 @@ suite.test('F35: Bundler & Tooling Alignment (Next.js, Tailwind, TypeScript)', a
     fs.existsSync(path.resolve(rootDir, 'tailwind.config.ts')),
     'tailwind.config.ts must exist',
   );
-  assert.ok(
-    fs.existsSync(path.resolve(rootDir, 'next.config.ts')),
-    'next.config.ts must exist',
-  );
+  assert.ok(fs.existsSync(path.resolve(rootDir, 'next.config.ts')), 'next.config.ts must exist');
   assert.ok(fs.existsSync(path.resolve(rootDir, 'tsconfig.json')), 'tsconfig.json must exist');
 });
 

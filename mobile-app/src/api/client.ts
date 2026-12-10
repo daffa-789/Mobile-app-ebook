@@ -153,10 +153,7 @@ export async function apiRequest(endpoint: string, options: ApiRequestOptions = 
       console.warn(`[API] Timeout pada ${endpoint}:`, timeoutError.message);
       throw timeoutError;
     }
-    console.warn(
-      `[API] Error pada ${endpoint}:`,
-      error instanceof Error ? error.message : error,
-    );
+    console.warn(`[API] Error pada ${endpoint}:`, error instanceof Error ? error.message : error);
     throw error;
   } finally {
     if (timeoutId) {

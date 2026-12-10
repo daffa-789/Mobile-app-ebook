@@ -173,7 +173,10 @@ booksRouter.get(
   '/books/:id/html',
   requireAuth,
   wrap(async (req, res) => {
-    const { html, type } = await loadHtmlContent({ id: paramString(req.params.id), viewer: viewerOf(req) });
+    const { html, type } = await loadHtmlContent({
+      id: paramString(req.params.id),
+      viewer: viewerOf(req),
+    });
     res.json({ success: true, html, type });
   }),
 );
@@ -293,7 +296,10 @@ booksRouter.put(
   requireAdmin,
   uploadBookFiles,
   wrap(async (req, res) => {
-    const { indexWarning } = await updateBook({ id: paramString(req.params.id), ...bookUploadFields(req) });
+    const { indexWarning } = await updateBook({
+      id: paramString(req.params.id),
+      ...bookUploadFields(req),
+    });
     res.json({
       success: true,
       message: 'Buku berhasil diperbarui',

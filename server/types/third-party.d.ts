@@ -11,11 +11,7 @@ declare module 'midtrans-client' {
   type GatewayResult = Record<string, unknown>;
 
   export class CoreApi {
-    constructor(options: {
-      isProduction: boolean;
-      serverKey: string;
-      clientKey: string;
-    });
+    constructor(options: { isProduction: boolean; serverKey: string; clientKey: string });
 
     charge(parameters: Record<string, unknown>): Promise<GatewayResult>;
     transaction: {

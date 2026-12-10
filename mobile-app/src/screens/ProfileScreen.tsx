@@ -18,11 +18,7 @@ type ProfileScreenProps = {
   onOpenAuth: () => void;
 };
 
-export const ProfileScreen = ({
-  onOpenRiwayat,
-  onOpenPro,
-  onOpenAuth,
-}: ProfileScreenProps) => {
+export const ProfileScreen = ({ onOpenRiwayat, onOpenPro, onOpenAuth }: ProfileScreenProps) => {
   const { user, isPro, updateUser, logout } = useAuth();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [logoutModalVisible, setLogoutModalVisible] = useState(false);

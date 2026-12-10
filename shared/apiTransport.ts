@@ -9,8 +9,7 @@ type TransportError = Error & {
   status?: number;
 };
 
-const isTransportError = (error: unknown): error is TransportError =>
-  error instanceof Error;
+const isTransportError = (error: unknown): error is TransportError => error instanceof Error;
 
 export const createApiTransport = ({
   fallbackOrigin,

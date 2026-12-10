@@ -64,9 +64,8 @@ export const internalErrorDetail = (error: unknown, exposeDetail = includeErrorD
  * dan helper-nya jadi setengah berguna.
  */
 const reject =
-  (status: number) =>
-  (res: Response, message: string, extra?: Record<string, unknown>) =>
-  res.status(status).json({ success: false, message, ...extra });
+  (status: number) => (res: Response, message: string, extra?: Record<string, unknown>) =>
+    res.status(status).json({ success: false, message, ...extra });
 
 export const badRequest = reject(400);
 export const unauthorized = reject(401);
@@ -82,9 +81,8 @@ export const authFailureMessage = (error: unknown, exposeDetail = includeErrorDe
  * @param {Function} handler - Fungsi handler route Express (req, res, next)
  * @returns {Function} Express middleware wrapper
  */
-export const wrap = (
-  handler: (req: Request, res: Response, next: NextFunction) => unknown,
-): RequestHandler =>
+export const wrap =
+  (handler: (req: Request, res: Response, next: NextFunction) => unknown): RequestHandler =>
   async (req: Request, res: Response, next: NextFunction) => {
     try {
       await handler(req, res, next);
@@ -151,8 +149,5 @@ export const sendDataUrl = (
  * @param {{ message: string, user: object }} result - Hasil gerbang pembelian
  * @returns {import('express').Response} Respons JSON
  */
-export const replyAlreadyPro = (
-  res: Response,
-  result: { message: string; user: unknown },
-) =>
+export const replyAlreadyPro = (res: Response, result: { message: string; user: unknown }) =>
   res.json({ success: true, alreadyPro: true, message: result.message, user: result.user });

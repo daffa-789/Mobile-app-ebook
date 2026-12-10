@@ -184,8 +184,9 @@ type PushResult = {
  */
 const loadEventRow = async (
   eventId: string,
-  columns: typeof EVENT_PUSH_COLUMNS | `${typeof EVENT_PUSH_COLUMNS}, reminder_sent_at` =
-    EVENT_PUSH_COLUMNS,
+  columns:
+    | typeof EVENT_PUSH_COLUMNS
+    | `${typeof EVENT_PUSH_COLUMNS}, reminder_sent_at` = EVENT_PUSH_COLUMNS,
 ) => {
   const { data: event, error } = await requireSupabaseServer()
     .from('events')

@@ -28,8 +28,7 @@ const skipBuild = args.includes('--no-build');
 
 const PORT = Number(process.env.PORT) || 5000;
 const C = pc;
-const log = (colorFn: (message: string) => string, msg: string): void =>
-  console.log(colorFn(msg));
+const log = (colorFn: (message: string) => string, msg: string): void => console.log(colorFn(msg));
 
 const env = { ...process.env };
 if (process.platform === 'win32') {

@@ -25,10 +25,7 @@ const requireStore = () => {
 /** Simpan payload sesi di store bersama dan kembalikan kode acak base64url. */
 export const createOneTimeCode = async (
   payload: Json,
-  {
-    ttlMs = DEFAULT_TTL_MS,
-    now = Date.now(),
-  }: { ttlMs?: number; now?: number } = {},
+  { ttlMs = DEFAULT_TTL_MS, now = Date.now() }: { ttlMs?: number; now?: number } = {},
 ) => {
   const supabase = requireStore();
   const code = crypto.randomBytes(32).toString('base64url');

@@ -33,11 +33,10 @@ function AdminDashboardContent() {
   const [activeTab, setActiveTab] = useState<string>('overview');
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
-  const { user, sessionToken, books, refreshBooks, refreshEvents, updateUserRole, logout } =
-    useApp();
+  const { user, sessionToken, books, refreshBooks, updateUserRole, logout } = useApp();
 
   const { stats, users, transactions, events, indexStatusMap, error, headers, loadDashboard } =
-    useAdminDashboardData({ sessionToken, refreshBooks, refreshEvents });
+    useAdminDashboardData({ sessionToken, refreshBooks });
 
   const eventEditor = useAdminEventEditor({ headers, loadDashboard });
   const bookEditor = useAdminBookEditor({ headers, loadDashboard });

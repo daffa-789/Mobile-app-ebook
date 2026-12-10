@@ -20,6 +20,7 @@ import {
 } from '../api/payments.ts';
 import { generateQrPng } from '../lib/qr.ts';
 import { formatRupiah } from '../lib/catalog.ts';
+import { formatWIB } from '../../../shared/date.ts';
 import { getProDurationSummary } from '../lib/proMembership.ts';
 import { copyTextWithToast } from '../lib/clipboard.ts';
 import { getErrorMessage } from '../lib/errors';
@@ -64,11 +65,13 @@ export const ProScreen = ({ onOpenAuth }: ProScreenProps) => {
     let timer: ReturnType<typeof setTimeout> | undefined;
     if (secondsLeft > 0) {
       timer = setTimeout(() => setSecondsLeft((s) => s - 1), 1000);
-    } else if (secondsLeft === 0 && activeOrder) {
-      if (pollIntervalRef.current) clearInterval(pollIntervalRef.current);
     }
+    /* Polling TIDAK dihentikan ketika hitung mundur mencapai nol. Server yang
+     * memutuskan status akhir; pembayaran yang masuk di detik terakhir tetap
+     * harus mengaktifkan Pro. Polling berhenti sendiri saat server
+     * melaporkan status final (lihat startPollingStatus). */
     return () => clearTimeout(timer);
-  }, [secondsLeft, activeOrder]);
+  }, [secondsLeft]);
 
   // Polling status transaksi setiap 5 detik
   const startPollingStatus = (orderId: string) => {
@@ -90,6 +93,13 @@ export const ProScreen = ({ onOpenAuth }: ProScreenProps) => {
             'Pembayaran Berhasil!',
             'Alhamdulillah, pembayaran langganan Pro Anda telah terverifikasi. Seluruh kitab kini terbuka penuh.',
           );
+        } else if (res?.status === 'expire' || res?.status === 'cancel' || res?.status === 'deny') {
+          /* Status final dari server: QR sudah tidak bisa dibayar. Berhenti
+           * polling supaya tidak relata ke gateway selamanya. */
+          if (pollIntervalRef.current) clearInterval(pollIntervalRef.current);
+          setActiveOrder(null);
+          setLocalQrUri(null);
+          setErrorMessage('Kode QRIS sudah kedaluwarsa. Silakan buat tagihan baru.');
         }
       } catch (err) {
         console.warn(
@@ -214,7 +224,10 @@ export const ProScreen = ({ onOpenAuth }: ProScreenProps) => {
     user,
     now: entitlementNow,
   });
-  const expiryText = null;
+  /* Tanggal berakhir langganan, diformat lokal (WIB). */
+  const expiryText = durationSummary.expiresAtIso
+    ? formatWIB(durationSummary.expiresAtIso, { withSeconds: false })
+    : null;
   /* Satu-satunya aksi di kartu QRIS: salin tautan gambar, lalu popup
    * "berhasil di salin". Detailnya ada di lib/clipboard.ts supaya layar
    * ini tetap fokus pada tampilan. */
@@ -634,6 +647,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
     lineHeight: 16,
   },
+
   activePlanButton: {
     flexDirection: 'row',
     alignItems: 'center',

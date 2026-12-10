@@ -4,6 +4,7 @@ import jwt from 'jsonwebtoken';
 import type { NextFunction, Request, Response } from 'express';
 import { supabaseServer } from './db.ts';
 import { createServiceError } from './lib/errors.ts';
+import { logger } from './logger.ts';
 import type { PublicUser, UserRow } from './types/identity.ts';
 
 const JWT_SECRET = process.env.JWT_SECRET || '';
@@ -156,16 +157,17 @@ export const requireAuthUser = (req: Request): UserRow => {
 
 export const loadMembershipUser = async (userId: string): Promise<UserRow | null> => {
   if (!supabaseServer) return null;
-  try {
-    const { data: supaUser } = await supabaseServer
-      .from('users')
-      .select('*')
-      .eq('id', userId)
-      .maybeSingle();
-    return (supaUser as UserRow | null) || null;
-  } catch {
-    return null;
-  }
+  /* Galat database TIDAK boleh disamarkan jadi "pengguna tidak ada".
+   * Kalau disembunyikan, requireAuth membalas 401 dan klien menghapus
+   * token — satu kedip Supabase akan logout SELURUH pengguna. Galat
+   * dilempar apa adanya supaya pemanggil bisa membalas 503. */
+  const { data: supaUser, error } = await supabaseServer
+    .from('users')
+    .select('*')
+    .eq('id', userId)
+    .maybeSingle();
+  if (error) throw error;
+  return (supaUser as UserRow | null) || null;
 };
 
 export const settleExpiredMembership = async (userId: string | null = null) => {
@@ -219,8 +221,42 @@ export const decideTransactionVerification = (
   return { kind: 'conflict', status: currentStatus ?? '', targetStatus };
 };
 
-export const createSessionToken = (user: Pick<UserRow, 'id'>) =>
-  jwt.sign({ sub: user.id }, activeJwtSecret, { expiresIn: JWT_EXPIRES_IN });
+/* Token membawa nomor versi sesi (auth_version). Menaikkan nomor itu —
+ * saat logout atau reset password — membuat SEMUA token lama langsung
+ * tidak berlaku, bukan hanya yang ada di perangkat pengguna. */
+export const createSessionToken = (user: Pick<UserRow, 'id'> & { auth_version?: number | null }) =>
+  jwt.sign({ sub: user.id, v: Number(user.auth_version ?? 0) }, activeJwtSecret, {
+    expiresIn: JWT_EXPIRES_IN,
+  });
+
+/* Naikkan nomor versi sesi. Idempoten dan aman bila kolom belum ada
+ * (basis data lama belum menjalankan PATCH): logout tetap berhasil di
+ * sisi klien, hanya pencabutan token server yang belum berlaku. */
+export const bumpAuthVersion = async (userId: string): Promise<boolean> => {
+  if (!supabaseServer) return false;
+  try {
+    const { data, error: readError } = await supabaseServer
+      .from('users')
+      .select('auth_version')
+      .eq('id', userId)
+      .maybeSingle();
+    if (readError) throw readError;
+
+    const current = Number((data as { auth_version?: number | null } | null)?.auth_version ?? 0);
+    const { error: writeError } = await supabaseServer
+      .from('users')
+      .update({ auth_version: current + 1 })
+      .eq('id', userId);
+    if (writeError) throw writeError;
+    return true;
+  } catch (error) {
+    logger.warn('AUTH', 'Gagal menaikkan versi sesi', {
+      userId,
+      pesan: error instanceof Error ? error.message : String(error),
+    });
+    return false;
+  }
+};
 
 const getBearerToken = (authorization = '') => {
   const [scheme, token] = String(authorization).split(' ');
@@ -235,25 +271,53 @@ export const requireAuth = async (req: Request, res: Response, next: NextFunctio
       .json({ success: false, message: 'Sesi masuk tidak ditemukan. Silakan masuk kembali.' });
   }
 
+  let payload: { sub?: string; v?: number };
   try {
-    const payload = jwt.verify(token, activeJwtSecret);
+    payload = jwt.verify(token, activeJwtSecret) as { sub?: string; v?: number };
     if (typeof payload.sub !== 'string') throw new Error('Token sesi tidak memiliki sub.');
-    const row = await loadMembershipUser(payload.sub);
-
-    if (!row) {
-      return res
-        .status(401)
-        .json({ success: false, message: 'Akun tidak lagi tersedia. Silakan masuk kembali.' });
-    }
-
-    req.authUser = row;
-    req.user = toPublicUser(row);
-    return next();
   } catch {
     return res
       .status(401)
       .json({ success: false, message: 'Sesi masuk telah berakhir. Silakan masuk kembali.' });
   }
+
+  /* Pembacaan database DI LUAR blok catch token: kegagalan di sini berarti
+   * server yang bermasalah, bukan sesi yang invalid. 401 akan membuat klien
+   * menghapus token — 503 menjaga sesi tetap hidup sampai DB pulih. */
+  let row: UserRow | null;
+  try {
+    row = await loadMembershipUser(payload.sub);
+  } catch (dbError) {
+    logger.error('AUTH', 'Gagal memuat data pengguna dari database', {
+      userId: payload.sub,
+      pesan: dbError instanceof Error ? dbError.message : String(dbError),
+    });
+    return res.status(503).json({
+      success: false,
+      message: 'Server sedang tidak tersedia. Coba lagi sebentar.',
+    });
+  }
+
+  if (!row) {
+    return res
+      .status(401)
+      .json({ success: false, message: 'Akun tidak lagi tersedia. Silakan masuk kembali.' });
+  }
+
+  /* Token versi lama dicabut (logout / reset password): nomornya tak cocok
+   * dengan versi di database, jadi tokennya dianggap tak sah. */
+  const tokenVersion = Number(payload.v ?? 0);
+  const currentVersion = Number(row.auth_version ?? 0);
+  if (tokenVersion !== currentVersion) {
+    return res.status(401).json({
+      success: false,
+      message: 'Sesi masuk telah berakhir. Silakan masuk kembali.',
+    });
+  }
+
+  req.authUser = row;
+  req.user = toPublicUser(row);
+  return next();
 };
 
 export const requireAdmin = (req: Request, res: Response, next: NextFunction) => {

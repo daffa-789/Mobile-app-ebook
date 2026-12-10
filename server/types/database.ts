@@ -43,6 +43,7 @@ export type Database = {
           is_pro: boolean | null;
           subscription_expires_at: string | null;
           phone: string | null;
+          auth_version: number;
           created_at: string | null;
         },
         {
@@ -55,6 +56,7 @@ export type Database = {
           is_pro?: boolean | null;
           subscription_expires_at?: string | null;
           phone?: string | null;
+          auth_version?: number;
           created_at?: string | null;
         },
         {
@@ -67,6 +69,7 @@ export type Database = {
           is_pro?: boolean | null;
           subscription_expires_at?: string | null;
           phone?: string | null;
+          auth_version?: number;
           created_at?: string | null;
         }
       >;

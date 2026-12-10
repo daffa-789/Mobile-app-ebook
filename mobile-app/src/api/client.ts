@@ -59,28 +59,6 @@ export function buildApiUrl(baseUrl: string | null | undefined, endpoint: string
 }
 
 /**
- * Ambil token otentikasi dari SecureStore (jika tersedia) atau fallback ke AsyncStorage.
- * Implementasi terpusat & migrasi aman dikelola oleh getSessionToken() di sessionToken.ts.
- */
-export async function getStoredToken() {
-  try {
-    const SecureStore = await import('expo-secure-store');
-    if (SecureStore && typeof SecureStore.getItemAsync === 'function') {
-      const secureToken = await SecureStore.getItemAsync('auth_token');
-      if (secureToken) return secureToken;
-    }
-  } catch (_) {}
-
-  try {
-    return (
-      (await AsyncStorage.getItem('@session_token')) || (await AsyncStorage.getItem('auth_token'))
-    );
-  } catch (_) {
-    return null;
-  }
-}
-
-/**
  * Dapatkan objek headers dengan Authorization Bearer token jika tersedia.
  */
 export async function getAuthHeaders(extraToken?: string) {

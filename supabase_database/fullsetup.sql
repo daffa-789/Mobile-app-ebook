@@ -50,6 +50,12 @@ CREATE TABLE public.users (
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
+-- VULN-17: nomor versi sesi. Tiap token membawa angka ini; logout atau
+-- reset password menaikkannya sehingga semua token lama langsung mati.
+-- Tanpa ini, token yang bocor tetap hidup sampai kedaluwarsa (12 jam).
+ALTER TABLE public.users
+  ADD COLUMN IF NOT EXISTS auth_version INT NOT NULL DEFAULT 0;
+
 CREATE INDEX IF NOT EXISTS idx_users_phone ON public.users(phone);
 COMMENT ON COLUMN public.users.phone IS 'Nomor telepon/WhatsApp pengguna dalam format internasional 628xxx';
 

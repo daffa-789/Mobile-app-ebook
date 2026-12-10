@@ -20,21 +20,47 @@ export function safeContentName(filename: unknown, extension: string) {
   return `${base || 'naskah'}.${extension}`;
 }
 
-/** Normalisasi field buku sebelum dikirim ke klien. */
+/**
+ * Normalisasi field buku sebelum dikirim ke klien.
+ *
+ * `cover_url` di database berisi sampul sebagai data URL base64 (ratusan KB
+ * per buku). Kalau ikut terkirim, satu GET /api/books untuk 20 buku membawa
+ * ratusan KB gambar — padahal gambar itu bisa dilayani sendiri lewat
+ * /api/books/:id/thumbnail dengan cache 1 hari.
+ *
+ * Jadi respons TIDAK membawa payload gambarnya. Klien meminta gambar lewat
+ * `cover_path` (path relatif ke API), lalu absolut-kan sendiri — server tak
+ * tahu host dirinya sendiri (localhost:5000 saat dev, domain Vercel saat
+ * produksi), jadi hanya klien yang bisa menyusun URL yang benar.
+ *
+ * Kolom di database tetap menyimpan data URL: /api/books/:id/thumbnail
+ * membacanya dari sana.
+ */
 export function toBookResponse<
   T extends {
+    id?: unknown;
     pages?: unknown;
     is_locked?: unknown;
     cover_url?: unknown;
     content_size?: unknown;
   },
 >(book: T) {
+  const hasThumbnail = Boolean(book.cover_url || ('thumbnail_url' in book && book.thumbnail_url));
+  const bookId = book.id === undefined || book.id === null ? '' : String(book.id);
+
+  /* Buang cover_url dari respons: isinya data URL base64 yang besar.
+   * Yang dikirim hanya penanda bool + path relatif. */
+  const { cover_url: _coverPayload, ...rest } = book as T & { cover_url?: unknown };
+
   return {
-    ...book,
+    ...rest,
     pages: Number(book.pages || 1),
     is_locked: Boolean(book.is_locked),
-    has_thumbnail: Boolean(book.cover_url || ('thumbnail_url' in book && book.thumbnail_url)),
+    has_thumbnail: hasThumbnail,
     has_content: Number(book.content_size) > 0,
+    ...(hasThumbnail && bookId
+      ? { cover_path: '/api/books/' + encodeURIComponent(bookId) + '/thumbnail' }
+      : {}),
   };
 }
 

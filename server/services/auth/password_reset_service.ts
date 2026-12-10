@@ -11,7 +11,7 @@
  */
 
 import { requireSupabaseServer } from '../../db.ts';
-import { hashPassword, normalizeEmail } from '../../auth.ts';
+import { bumpAuthVersion, hashPassword, normalizeEmail } from '../../auth.ts';
 import { canExposeDevOtp, consumeOtp, issueOtp } from '../../lib/otp.ts';
 import { deleteOtpByEmailPurpose, deleteOtpById } from '../../otpStore.ts';
 import { sendGoogleAccountEmail, isMailerConfigured } from '../../mailer.ts';
@@ -211,6 +211,11 @@ export async function resetPassword({
     method === 'whatsapp' ? userUpdate.eq('phone', target) : userUpdate.eq('email', target);
   const { error: updateError } = await userUpdate;
   if (updateError) throw updateError;
+
+  /* Reset password berarti mencabut sesi lama. Kalau tidak, token yang
+   * bocor tetap bisa masuk meski password sudah diganti — padahal tujuan
+   * reset biasanya justru "akun saya dibajak". */
+  if (targetAccount?.id) await bumpAuthVersion(targetAccount.id);
 
   logger.ok('OTP', 'Password berhasil direset', { target, method });
   return { ok: true };

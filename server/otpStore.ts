@@ -216,6 +216,37 @@ export const incrementOtpAttempts = async (id: number) => {
   }
 };
 
+/**
+ * Hapus baris OTP HANYA bila hash-nya cocok, dan kembalikan baris yang
+ * terhapus. DELETE ... WHERE code_hash = ... bersifat atomik di
+ * PostgreSQL: dua permintaan bersamaan dengan kode sama hanya satu yang
+ * mendapat baris, jadi satu OTP tak bisa dipakai dua kali.
+ *
+ * Kembalikan null bila baris sudah hilang (dipakai atau kedaluwarsa).
+ */
+export const consumeOtpById = async (id: number, codeHash: string): Promise<OtpRow | null> => {
+  await ensureOtpStore();
+  if (mode === 'table') {
+    const { data, error } = await requireSupabaseServer()
+      .from('email_verifications')
+      .delete()
+      .eq('id', id)
+      .eq('code_hash', codeHash)
+      .select('id, email, purpose, code_hash, payload, attempts, expires_at, created_at')
+      .maybeSingle();
+    if (error) throw error;
+    return (data as OtpRow | null) || null;
+  }
+
+  /* Mode berkas (hanya development): satu proses, jadi hapus-dan-ambil
+   * dalam satu operasi tulis cukup. */
+  const rows = readFileStore();
+  const row = rows.find((r) => Number(r.id) === Number(id) && r.code_hash === codeHash);
+  if (!row) return null;
+  writeFileStore(rows.filter((r) => Number(r.id) !== Number(id)));
+  return row;
+};
+
 export const deleteOtpById = async (id: number) => {
   await ensureOtpStore();
   if (mode === 'table') {

@@ -17,7 +17,6 @@ import type { AdminEvent, AdminTransaction, AdminUser } from '@lib/adminTypes';
 type DashboardParams = {
   sessionToken: string | null;
   refreshBooks: () => Promise<unknown>;
-  refreshEvents: () => Promise<unknown>;
 };
 type DashboardUser = AdminUser;
 type DashboardTransaction = AdminTransaction;
@@ -31,7 +30,6 @@ type IndexStatus = { indexed?: boolean; indexedPages?: number };
  * @param {object} params - Parameter inisialisasi
  * @param {string|null} params.sessionToken - Token sesi otentikasi admin
  * @param {() => Promise<void>} params.refreshBooks - Callback penyegaran data buku
- * @param {() => Promise<void>} params.refreshEvents - Callback penyegaran data agenda
  * @returns {{
  *   stats: object|null,
  *   loadingDashboard: boolean,
@@ -44,11 +42,7 @@ type IndexStatus = { indexed?: boolean; indexedPages?: number };
  *   loadDashboard: () => Promise<void>
  * }} Objek state dan fungsi reload dashboard
  */
-export const useAdminDashboardData = ({
-  sessionToken,
-  refreshBooks,
-  refreshEvents,
-}: DashboardParams) => {
+export const useAdminDashboardData = ({ sessionToken, refreshBooks }: DashboardParams) => {
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [loadingDashboard, setLoadingDashboard] = useState(true);
   const [users, setUsers] = useState<DashboardUser[]>([]);
@@ -83,13 +77,13 @@ export const useAdminDashboardData = ({
       setTransactions((transactionPayload.transactions || []).map(normalizeAdminTransaction));
       setEvents((eventPayload.events || []).map(normalizeAdminEvent));
       setIndexStatusMap(indexPayload?.statusMap || {});
-      await Promise.all([refreshBooks(), refreshEvents()]);
+      await refreshBooks();
     } catch (loadError) {
       setError(loadError instanceof Error ? loadError.message : 'Dashboard tidak dapat dimuat.');
     } finally {
       setLoadingDashboard(false);
     }
-  }, [headers, refreshBooks, refreshEvents, sessionToken]);
+  }, [headers, refreshBooks, sessionToken]);
 
   useEffect(() => {
     loadDashboard();

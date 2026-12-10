@@ -128,7 +128,20 @@ export async function activatePaidMembership({
 }) {
   const subId = generateId('sub');
   const days = planDaysFromPeriod(periodFallback);
-  const expiresAt = expiresAtFromNow(days);
+  /* Masa berlaku dihitung dari masa aktif YANG ADA, bukan dari sekarang.
+   * Menimpa akan menghapus hari yang sudah dibayar: bayar 1 Des (berlaku
+   * s.d. 31 Des), lalu bayar lagi 2 Des → masa aktif jadi 1 Jan, bukan
+   * 31 Jan. Basisnya = max(masa_aktif_sekarang, sekarang). */
+  const { data: currentUser } = await requireSupabaseServer()
+    .from('users')
+    .select('subscription_expires_at')
+    .eq('id', userId)
+    .maybeSingle();
+  const currentExpiryMs = currentUser?.subscription_expires_at
+    ? new Date(currentUser.subscription_expires_at).getTime()
+    : 0;
+  const baseMs = Math.max(currentExpiryMs || 0, Date.now());
+  const expiresAt = new Date(baseMs + days * 86400000).toISOString();
 
   const userUpdate = await requireSupabaseServer()
     .from('users')

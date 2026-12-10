@@ -8,8 +8,15 @@ import {
   useState,
 } from 'react';
 import type { PropsWithChildren } from 'react';
-import { apiJson, authHeaders, clearSession, getStoredSession, saveSession } from '@lib/api';
-import { EMPTY_USER } from '@lib/normalizers';
+import {
+  apiJson,
+  apiRequest,
+  authHeaders,
+  clearSession,
+  getStoredSession,
+  saveSession,
+} from '@lib/api';
+import { EMPTY_USER, userSignature } from '@lib/normalizers';
 import { normalizeAdminUser } from '@lib/adminTypes';
 import type { AdminBook, AdminEvent, AdminUser } from '@lib/adminTypes';
 import { useCatalogSlice } from './slices/useCatalogSlice';
@@ -18,19 +25,10 @@ type AppUser = AdminUser;
 type AppBook = AdminBook;
 type AppEvent = AdminEvent;
 const EMPTY_ADMIN_USER: AdminUser = { ...EMPTY_USER, role: 'user' };
-const signatureForUser = (target: AdminUser) =>
-  JSON.stringify([
-    target.id ?? null,
-    target.name ?? '',
-    target.email ?? '',
-    target.role ?? 'user',
-    target.loginMethod ?? 'email',
-    Boolean(target.isPro),
-    target.activePlan ?? null,
-    target.subscriptionPeriod ?? null,
-    target.subscriptionExpiresAt ?? null,
-    target.createdAt ?? null,
-  ]);
+/* Pakai helper yang sama dengan lapisan shared — sebelumnya salinan
+ * verbatim di sini, jadi dua daftar field bisa berbeda diam-diam dan
+ * admin gagal refresh profilnya. */
+const signatureForUser = (target: AdminUser) => userSignature(target);
 type AppContextValue = {
   user: AppUser;
   isLoggedIn: boolean;
@@ -43,10 +41,6 @@ type AppContextValue = {
   loadingCatalog: boolean;
   catalogError: string | null;
   refreshBooks: () => Promise<AppBook[]>;
-  events: AppEvent[];
-  loadingAgenda: boolean;
-  agendaError: string | null;
-  refreshEvents: () => Promise<AppEvent[]>;
 };
 
 const AppContext = createContext<AppContextValue | null>(null);
@@ -187,12 +181,21 @@ export const AppProvider = ({ children }: PropsWithChildren) => {
     setAuthReady(true);
   }, []);
 
+  /* Logout: cabut dulu di server (semua token lama ikut mati), baru
+   * bersihkan sesi lokal. Jaringan gagal tak boleh menahan logout. */
   const logout = useCallback(() => {
+    const token = sessionToken;
+    if (token) {
+      apiRequest('/api/auth/logout', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+      }).catch(() => undefined);
+    }
     clearSession();
     setSessionToken(null);
     setUser(EMPTY_ADMIN_USER);
     setIsLoggedIn(false);
-  }, []);
+  }, [sessionToken]);
 
   const updateUserRole = useCallback((userId: string, role: 'admin' | 'user') => {
     if (userRef.current?.id !== userId) return;
@@ -213,10 +216,6 @@ export const AppProvider = ({ children }: PropsWithChildren) => {
       loadingCatalog: catalog.loadingCatalog,
       catalogError: catalog.catalogError,
       refreshBooks: catalog.refreshBooks,
-      events: catalog.events,
-      loadingAgenda: catalog.loadingAgenda,
-      agendaError: catalog.agendaError,
-      refreshEvents: catalog.refreshEvents,
     }),
     [user, isLoggedIn, authReady, sessionToken, login, logout, updateUserRole, catalog],
   );

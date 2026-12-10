@@ -21,12 +21,6 @@ export const queryString = (value: unknown, fallback = ''): string => {
   return fallback;
 };
 
-/** Ambil satu nilai query sebagai string opsional. */
-export const queryStringOrUndefined = (value: unknown): string | undefined => {
-  const parsed = queryString(value, '');
-  return parsed === '' ? undefined : parsed;
-};
-
 /** Ambil satu nilai query sebagai bilangan bulat. */
 export const queryInt = (value: unknown, fallback: number): number => {
   const parsed = Number.parseInt(queryString(value, ''), 10);

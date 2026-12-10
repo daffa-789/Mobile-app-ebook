@@ -51,5 +51,5 @@ paymentsRouter.post('/qris/:orderId/cancel', paymentRateLimiter, requireAuth, wr
 // GET /api/qris/:orderId/qr.png — Dapatkan gambar kode QR resmi dari Midtrans
 paymentsRouter.get('/qris/:orderId/qr.png', qrImageRateLimiter, requireAuth, wrap(getQrImage));
 
-// POST /api/midtrans/notification — Webhook notifikasi status pembayaran dari server Midtrans
+// POST /api/payments/midtrans/notification — Webhook notifikasi status pembayaran dari server Midtrans
 paymentsRouter.post('/midtrans/notification', midtransNotification);

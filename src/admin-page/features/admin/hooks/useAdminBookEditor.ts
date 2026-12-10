@@ -107,7 +107,15 @@ export const useAdminBookEditor = ({ headers, loadDashboard }: HookParams) => {
       async () => {
         const data = new FormData();
         Object.entries(bookForm).forEach(([key, value]) => {
-          if (key !== 'thumbnail' && key !== 'content' && value !== '' && value !== null) {
+          /* cover_url tak dikirim: isinya URL thumbnail hasil bacaan, bukan
+           * data gambar. Sampul hanya boleh masuk lewat berkas 'thumbnail'. */
+          if (
+            key !== 'thumbnail' &&
+            key !== 'content' &&
+            key !== 'cover_url' &&
+            value !== '' &&
+            value !== null
+          ) {
             data.append(key, String(value));
           }
         });

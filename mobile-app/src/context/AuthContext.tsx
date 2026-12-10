@@ -3,6 +3,7 @@ import { AppState } from 'react-native';
 import * as WebBrowser from 'expo-web-browser';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { apiRequest, setUnauthorizedHandler } from '../api/client';
+import { reconcilePayment } from '../api/payments.ts';
 import { clearSessionToken, getSessionToken, storeSessionToken } from '../lib/sessionToken';
 import { configureGoogleNative, signInWithGoogleNative } from '../lib/googleNative';
 import { safeDecodeUriComponent } from '../lib/authUrl';
@@ -249,6 +250,26 @@ export const AuthProvider = ({ children }: ProviderProps) => {
               getErrorMessage(verifyErr, 'Kesalahan tidak diketahui'),
             );
           }
+        }
+
+        /* Rekonsiliasi order pending: pembayaran yang masuk lewat webhook
+         * setelah aplikasi ditutup tidak terlihat tanpa panggilan ini.
+         * Server yang menandai langganan aktif; profil sesi disegarkan
+         * setelahnya agar Pro langsung terlihat. */
+        try {
+          const hasil = await reconcilePayment();
+          if (hasil?.settled && isMounted) {
+            const fresh = await apiRequest('/api/auth/me', { method: 'GET' });
+            if (fresh?.user && isMounted) {
+              setUser(fresh.user);
+              await AsyncStorage.setItem('@user_profile', JSON.stringify(fresh.user));
+            }
+          }
+        } catch (reconcileErr) {
+          console.warn(
+            '[AuthContext] Rekonsiliasi pembayaran gagal:',
+            getErrorMessage(reconcileErr, 'Kesalahan tidak diketahui'),
+          );
         }
       } catch (err) {
         console.warn('Gagal memuat sesi awal:', err);
@@ -657,7 +678,18 @@ export const AuthProvider = ({ children }: ProviderProps) => {
     return { success: true, user: nextUser };
   };
 
+  /* Logout: cabut dulu di server (semua token lama ikut mati), baru
+   * bersihkan token lokal. Kalau server tak-dihubungi (offline), sesi lokal
+   * tetap dibersihkan — logout tak boleh gagal karena jaringan. */
   const logout = async () => {
+    try {
+      await apiRequest('/api/auth/logout', { method: 'POST' });
+    } catch (err) {
+      console.warn(
+        '[AuthContext] Gagal mencabut sesi di server:',
+        getErrorMessage(err, 'Kesalahan tidak diketahui'),
+      );
+    }
     await clearSession();
   };
 

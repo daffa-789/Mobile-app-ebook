@@ -229,6 +229,7 @@ export async function findOrCreateGoogleUser({
       is_pro: false,
       subscription_expires_at: null,
       phone: null,
+      auth_version: 0,
       created_at: new Date().toISOString(),
     };
     const { error: insertError } = await supabase.from('users').insert([newUser]);

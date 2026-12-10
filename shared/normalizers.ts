@@ -66,7 +66,22 @@ export const normalizeUser = (data: RawRecord = {}) => {
   };
 };
 
-export const userSignature = (target = EMPTY_USER) =>
+/** Bentuk minimum yang dibutuhkan userSignature — field opsional agar
+ * bisa dipakai untuk AdminUser (id string|null) maupun hasil normalizeUser. */
+export type UserSignatureInput = {
+  id?: string | null;
+  name?: string | null;
+  email?: string | null;
+  role?: string | null;
+  loginMethod?: string | null;
+  isPro?: boolean | null;
+  activePlan?: string | null;
+  subscriptionPeriod?: string | null;
+  subscriptionExpiresAt?: string | null;
+  createdAt?: string | null;
+};
+
+export const userSignature = (target: UserSignatureInput = EMPTY_USER) =>
   JSON.stringify([
     target.id ?? null,
     target.name ?? '',
@@ -85,7 +100,12 @@ export const normalizeBook = (book: RawRecord = {}) => ({
   title: book.title || 'Tanpa judul',
   pages: Number(book.pages || book.total_pages || 1),
   isLocked: Boolean(pick(book, 'is_locked', 'isLocked')),
+  /* Sampul: server mengirim `cover_path` (path relatif ke API) supaya payload
+   * base64 tak ikut terkirim di setiap daftar buku. `absoluteApiUrl`
+   * menyusunnya jadi URL penuh yang bisa dipakai <img src>. */
   coverUrl:
+    book.cover_path ||
+    book.coverPath ||
     book.cover_url ||
     book.coverUrl ||
     (book.has_thumbnail

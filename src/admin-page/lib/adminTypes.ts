@@ -1,4 +1,6 @@
 import { normalizeBook, normalizeEvent, normalizeTransaction, normalizeUser } from './normalizers';
+import { absoluteApiUrl } from '@shared/apiUrl.ts';
+import { API_CONFIG } from '../config/constants.ts';
 
 export type AdminUser = {
   id: string | null;
@@ -66,8 +68,15 @@ type RawNormalizerInput = Parameters<typeof normalizeUser>[0];
 export const normalizeAdminUser = (value: unknown): AdminUser =>
   normalizeUser(isRecord(value) ? (value as RawNormalizerInput) : {}) as AdminUser;
 
-export const normalizeAdminBook = (value: unknown): AdminBook =>
-  normalizeBook(isRecord(value) ? (value as RawNormalizerInput) : {}) as AdminBook;
+export const normalizeAdminBook = (value: unknown): AdminBook => {
+  const book = normalizeBook(isRecord(value) ? (value as RawNormalizerInput) : {}) as AdminBook;
+  /* Sampul datang sebagai path relatif ke API (server tak tahu host dirinya).
+   * <img src> butuh URL penuh, jadi absolutkan di sini. */
+  return {
+    ...book,
+    coverUrl: book.coverUrl ? absoluteApiUrl(book.coverUrl, API_CONFIG.baseUrl) : null,
+  };
+};
 
 export const normalizeAdminEvent = (value: unknown): AdminEvent =>
   normalizeEvent(isRecord(value) ? (value as RawNormalizerInput) : {}) as AdminEvent;

@@ -210,12 +210,10 @@ export async function createBook({
   title,
   pages,
   isLocked,
-  coverUrl,
 }: {
   title: string;
   pages?: number | null;
   isLocked?: boolean;
-  coverUrl?: string | null;
 }) {
   const id = generateId('buku');
   const { error } = await requireSupabaseServer()
@@ -225,7 +223,9 @@ export async function createBook({
       title: String(title).trim(),
       pages: Number(pages) || 1,
       is_locked: Boolean(isLocked),
-      cover_url: coverUrl || null,
+      /* Sampul selalu datang dari berkas yang diunggah (dikonversi server
+         jadi data URL base64), bukan dari body permintaan. */
+      cover_url: null,
     });
   if (error) throw error;
   return id;
@@ -239,6 +239,9 @@ export const parseBookInput = (body: unknown) => {
       statusCode: 400,
     });
   }
+  /* cover_url tak lagi ada di schema: sampul hanya boleh berasal dari
+   * berkas yang diunggah admin (dikonversi server jadi data URL base64).
+   * Respons server juga tak lagi mengirim payload base64-nya. */
   return parsed.data;
 };
 

@@ -14,7 +14,7 @@ import type { Request, Response } from 'express';
 import { DB_DOWN_MESSAGE, authFailureMessage, internalErrorDetail, isDbDown } from '../lib/http.ts';
 import { createOneTimeCode, redeemOneTimeCode } from '../lib/oneTimeCode.ts';
 import { logger } from '../logger.ts';
-import { createSessionToken, requireAuthUser, toPublicUser } from '../auth.ts';
+import { bumpAuthVersion, createSessionToken, requireAuthUser, toPublicUser } from '../auth.ts';
 import { resolveFrontendOrigin } from '../lib/origin.ts';
 import {
   MOBILE_STATE_PREFIX,
@@ -578,4 +578,23 @@ export async function me(req: Request, res: Response) {
   } catch {
     return res.json({ success: true, user: toPublicUser(sessionRow) });
   }
+}
+
+/**
+ * POST /api/auth/logout — cabut sesi di server.
+ *
+ * Menaikkan nomor versi sesi pengguna sehingga SEMUA token yang sudah
+ * diterbitkan (termasuk di perangkat lain) langsung tidak berlaku. Tanpa
+ * ini, logout hanya menghapus token di perangkat ini; token yang bocor
+ * tetap hidup sampai kedaluwarsa (12 jam).
+ */
+export async function logout(req: Request, res: Response) {
+  const sessionRow = requireAuthUser(req);
+  const revoked = await bumpAuthVersion(sessionRow.id);
+  if (!revoked) {
+    logger.warn('AUTH', 'Logout diterima tetapi versi sesi tak bisa dinaikkan', {
+      userId: sessionRow.id,
+    });
+  }
+  return res.json({ success: true, message: 'Sesi masuk telah ditutup.' });
 }

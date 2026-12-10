@@ -43,6 +43,11 @@ type PdfTextPosition = {
 export const EXTRACTABLE_EXTS = new Set(['pdf', 'docx', 'doc']);
 export const MAX_EXTRACT_BYTES = 25 * 1024 * 1024;
 export const MAX_PDF_PAGES = 300;
+/* Batas teks hasil ekstraksi. Berkas .docx adalah ZIP: 25 MB terkompresi
+ * bisa mengembang jadi ratusan MB teks setelah dekompresi, lalu dipaginasi
+ * dan ditulis ke database per halaman. Potong di sini supaya satu berkas
+ * Jumbo tidak menghabiskan memori instance dan kolom halaman. */
+export const MAX_EXTRACT_CHARS = 20 * 1024 * 1024;
 
 export const extOfBook = (book: BookContentFields | null | undefined) =>
   String(book?.content_extension || path.extname(book?.content_name || '') || '')
@@ -231,7 +236,14 @@ export async function extractDocxPages(buffer: Buffer) {
     const mammothModule = await import('mammoth');
     const mammoth = mammothModule.default || mammothModule;
     const result = await mammoth.extractRawText({ buffer });
-    rawText = result?.value || '';
+    const extracted = result?.value || '';
+    if (extracted.length > MAX_EXTRACT_CHARS) {
+      logger.warn('INDEX', 'Teks hasil ekstraksi dipotong', {
+        panjang: extracted.length,
+        batas: MAX_EXTRACT_CHARS,
+      });
+    }
+    rawText = extracted.slice(0, MAX_EXTRACT_CHARS);
   } catch (error) {
     logger.warn('INDEX', 'Ekstraksi teks DOCX gagal', {
       pesan: error instanceof Error ? error.message.slice(0, 160) : String(error).slice(0, 160),

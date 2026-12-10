@@ -2,6 +2,7 @@ import crypto from 'crypto';
 import { isMailerConfigured, sendOtpEmail } from '../mailer.ts';
 import { sendOtpWhatsApp } from '../whatsapp.ts';
 import {
+  consumeOtpById,
   deleteOtpByEmailPurpose,
   deleteOtpById,
   findLatestOtp,
@@ -149,5 +150,19 @@ export async function consumeOtp({
     await incrementOtpAttempts(row.id);
     return { ok: false, status: 400, message: 'Kode verifikasi salah.' };
   }
-  return { ok: true, row };
+
+  /* Kode cocok — sekarang KLAIM baris itu secara atomik. Sebelumnya baris
+   * hanya dibaca lalu dihapus belakangan oleh pemanggil, jadi dua permintaan
+   * paralel dengan kode sama bisa keduanya lolos lalu mengatur dua password
+   * berbeda. DELETE ... WHERE code_hash mengembalikan baris HANYA untuk
+   * permintaan yang benar-benar memegangnya. */
+  const claimed = await consumeOtpById(row.id, row.code_hash);
+  if (!claimed) {
+    return {
+      ok: false,
+      status: 400,
+      message: 'Kode verifikasi sudah dipakai. Minta kode baru.',
+    };
+  }
+  return { ok: true, row: claimed };
 }

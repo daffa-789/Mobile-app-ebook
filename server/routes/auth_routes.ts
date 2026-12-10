@@ -17,6 +17,7 @@ import {
   googleNative,
   googleSupabase,
   login,
+  logout,
   me,
   register,
   requestPasswordReset,
@@ -50,3 +51,6 @@ authRouter.get('/google/callback', wrap(googleCallback));
 authRouter.post('/exchange', wrap(exchange));
 
 authRouter.get('/me', requireAuth, wrap(me));
+
+// POST /api/auth/logout — cabut sesi di server (semua token lama mati)
+authRouter.post('/logout', requireAuth, wrap(logout));

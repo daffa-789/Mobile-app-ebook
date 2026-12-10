@@ -51,7 +51,8 @@ export const bookInputSchema = z.object({
   category: z.string().trim().min(1, 'Kategori wajib diisi'),
   pages: z.coerce.number().int().positive().default(100),
   is_locked: booleanFlagSchema.default(false),
-  cover_url: z.string().optional().default(''),
+  /* cover_url tak lagi diterima: sampul hanya boleh berasal dari berkas
+   * yang diunggah admin (dikonversi server jadi data URL base64). */
   description: z.string().optional().default(''),
 });
 
@@ -134,23 +135,4 @@ export function clippedText(value: unknown, max: number): string {
   return String(value ?? '')
     .trim()
     .slice(0, max);
-}
-
-/**
- * Konversi nilai ke integer dalam rentang dengan fallback eksplisit.
- *
- * @param {any} value - Nilai masukan
- * @param {object} options - Opsi batas
- * @param {number} options.min - Nilai minimum
- * @param {number} options.max - Nilai maksimum
- * @param {number} options.fallback - Nilai fallback jika parsing gagal
- * @returns {number} Integer dalam batas
- */
-export function toRangedInt(
-  value: unknown,
-  { min, max, fallback }: { min: number; max: number; fallback: number },
-): number {
-  const parsed = Number.parseInt(String(value), 10);
-  if (!Number.isFinite(parsed)) return fallback;
-  return Math.min(Math.max(parsed, min), max);
 }

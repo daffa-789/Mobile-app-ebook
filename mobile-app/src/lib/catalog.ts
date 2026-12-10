@@ -1,4 +1,6 @@
 import { htmlToPlainText, paginateText } from '../../../shared/textSearch.ts';
+import { MAPS_CONFIG } from '../../../shared/maps.ts';
+import { absoluteApiUrl as toAbsoluteApiUrl } from '../../../shared/apiUrl.ts';
 import type { Book, CalendarEvent, Subscription } from '../types';
 
 export { htmlToPlainText, paginateText };
@@ -9,16 +11,15 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 /**
  * Normalisasi URL relatif atau absolut ke API.
+ *
+ * Memakai helper bersama (shared/apiUrl.ts) supaya admin dan mobile
+ * menyusun URL path relatif dengan aturan yang sama.
  */
 function absoluteApiUrl(path: string) {
-  if (!path) return '';
-  if (path.startsWith('http://') || path.startsWith('https://')) return path;
   const baseUrl =
     (typeof process !== 'undefined' && process.env?.EXPO_PUBLIC_API_URL) ||
     'http://localhost:5000/api';
-  const cleanBase = String(baseUrl).replace(/\/+$/, '');
-  const cleanPath = path.startsWith('/') ? path : `/${path}`;
-  return `${cleanBase}${cleanPath}`;
+  return toAbsoluteApiUrl(path, baseUrl);
 }
 
 /**
@@ -71,11 +72,15 @@ export function normalizeBook(raw: unknown, index = 0): Book | null {
   const pagesCount = Number(raw.pages_count || raw.pages || 0);
   const isLocked = Boolean(raw.is_locked || raw.is_pro || raw.requires_pro);
 
-  // URL thumbnail cover dari server
-  const rawCoverUrl = raw.cover_url || raw.thumbnail_url;
+  /* URL thumbnail cover. Server mengirim `cover_path` (path relatif ke API)
+   * supaya payload base64 samplah tak ikut travels di setiap daftar buku —
+   * React Native butuh URL absolut, jadi path-nya absolut-kan di sini. */
+  const rawCoverUrl = raw.cover_path || raw.cover_url || raw.thumbnail_url;
   const coverUrl =
     typeof rawCoverUrl === 'string'
-      ? rawCoverUrl
+      ? rawCoverUrl.startsWith('/')
+        ? absoluteApiUrl(rawCoverUrl.replace(/^\/api/, ''))
+        : rawCoverUrl
       : id
         ? absoluteApiUrl(`/books/${id}/thumbnail`)
         : null;
@@ -129,11 +134,13 @@ export function normalizeEvent(raw: unknown, index = 0): CalendarEvent | null {
     } catch (_) {}
   }
 
+  /* URL Maps dari shared/maps (sumber tunggal). Hardcode di sini membuat
+     tiga salinan URL yang harus berubah bersama. */
   const mapsUrl =
     raw.mapsUrl ||
     raw.maps_url ||
     (location
-      ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(location)}`
+      ? `${MAPS_CONFIG.searchBaseUrl}${encodeURIComponent(location)}`
       : 'https://maps.google.com');
 
   return {

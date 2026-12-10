@@ -45,11 +45,18 @@ export async function settleTransaction(
     return { alreadyProcessed: true, activated: null };
   }
 
+  /* Klaim memakai `.in('status', ...)` BUKAN `.eq('status', 'pending')`:
+   * aplikasi bisa menutup order lebih dulu (pengguna menekan X, atau QR
+   * kedaluwarsa di sisi lokal) sementara QR-nya masih bisa dibayar di
+   * Midtrans. Saat webhook/'settlement' tiba, baris itu sudah 'rejected'
+   * — klaim `pending` akan gagal, uang hilang, dan Pro tak pernah aktif.
+   * Gargnanama: webhook sudah dicek signature-nya dan nominalnya cocok di
+   * notification_service, jadi menerima baris 'rejected' di sini aman. */
   const { data: claimed, error: claimError } = await requireSupabaseServer()
     .from('transactions')
     .update({ status: 'success', verified_at: new Date().toISOString() })
     .eq('id', transaction.id)
-    .eq('status', TRANSACTION_PENDING_STATUS)
+    .in('status', [TRANSACTION_PENDING_STATUS, 'rejected'])
     .select('id');
 
   if (claimError) throw claimError;

@@ -109,12 +109,11 @@ booksRouter.post(
   requireAuth,
   requireAdmin,
   wrap(async (req, res) => {
-    const { title, pages, is_locked, cover_url } = parseBookInput(req.body);
+    const { title, pages, is_locked } = parseBookInput(req.body);
     const bookId = await createBook({
       title,
       pages,
       isLocked: is_locked,
-      coverUrl: cover_url,
     });
     res.status(201).json({ success: true, message: 'Buku berhasil ditambahkan', bookId });
   }),

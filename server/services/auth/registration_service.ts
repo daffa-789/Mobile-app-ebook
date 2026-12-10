@@ -211,6 +211,7 @@ export async function completeRegistration({
     login_method: 'email',
     is_pro: false,
     subscription_expires_at: null,
+    auth_version: 0,
     created_at: new Date().toISOString(),
   };
 

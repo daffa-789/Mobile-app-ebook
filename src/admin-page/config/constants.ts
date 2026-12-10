@@ -16,9 +16,4 @@ export const STORAGE_KEYS = {
   session: 'buku-wahidiyah:auth-session',
 };
 
-export const MAPS_CONFIG = {
-  searchBaseUrl: 'https://www.google.com/maps/search/?api=1&query=',
-  dirBaseUrl: 'https://www.google.com/maps/dir/?api=1&destination=',
-};
-
 export const EVENT_CATEGORIES = ['Mujahadah', 'Pengajian', 'Kubro', 'Peringatan'];

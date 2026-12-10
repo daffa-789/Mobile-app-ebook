@@ -45,7 +45,10 @@ test('Durasi masa langganan Pro mobile (sebelah Paket Bulanan)', async (t) => {
       });
       assert.equal(summary30.badgeLabel, '30 hari lagi');
       assert.equal(summary30.remainingDays, 30);
-      assert.equal(summary30.detailTitle, null);
+      /* Panel masa berlaku sekarang benar-benar tampil untuk akun Pro: judul
+       * diisi dari tanggal kedaluwarsa yang sudah dihitung. Sebelumnya null
+       * di kedua cabang, sehingga panelnya mustahil dirender. */
+      assert.equal(summary30.detailTitle, 'Masa Berlangganan Berakhir');
       assert.equal(summary30.expiresAtIso, thirtyDaysLater);
 
       // Contoh 20 hari lagi sesuai spesifikasi pengguna

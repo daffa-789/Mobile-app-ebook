@@ -24,3 +24,6 @@ tests/.temp*
 
 # Folder kerja sementara tool FigCraft (dibuat/dihapus saat ekspor desain)
 .figcraft-work/
+
+# Dibuat ulang oleh `next build` setiap kali — jangan diformat.
+next-env.d.ts

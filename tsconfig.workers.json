@@ -1,7 +1,10 @@
 {
   "compilerOptions": {
     "target": "ES2022",
-    "module": "None",
+    /* "module": "None" deprecated di TypeScript 6.0 (hilang di TS 7).
+     "preserve" padan modernnya: berkas service worker adalah skrip klasik
+     tanpa import/export, jadi emit-nya identik. */
+    "module": "preserve",
     "lib": ["ESNext", "WebWorker"],
     "strict": true,
     "skipLibCheck": true,

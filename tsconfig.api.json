@@ -1,0 +1,24 @@
+{
+  "$comment": [
+    "Kompilasi khusus deploy Vercel untuk fungsi serverless api/index.ts.",
+    "Vercel menjalankan folder api/ TANPA bundling: tiap berkas .ts ditranspile",
+    "jadi .js, tapi specifier import TIDAK ditulis ulang. Import",
+    "'../server/app.ts' tetap menunjuk berkas .ts yang tidak ada di bundel",
+    "(yang tersedia server/app.js) -> ERR_MODULE_NOT_FOUND -> /api balas 500.",
+    "rewriteRelativeImportExtensions (TS 5.7+) menulis ulang '.ts' menjadi '.js'",
+    "di hasil emit, jadi specifier cocok dengan berkas .js hasil kompilasi.",
+    "Repo lokal tetap menjalankan sumber .ts (Node 26 men-strip tipe saat run)."
+  ],
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "declaration": false,
+    "sourceMap": false,
+    "incremental": false,
+    "rootDir": ".",
+    "outDir": "dist-api",
+    "allowImportingTsExtensions": true,
+    "rewriteRelativeImportExtensions": true
+  },
+  "include": ["server/**/*.ts", "shared/**/*.ts"]
+}

@@ -51,6 +51,9 @@ export async function loginWithGoogleSupabase({
   const { createClient } = await import('@supabase/supabase-js');
   const supaUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
   const supaAnonKey = process.env.SUPABASE_PUBLISHABLE_KEY || process.env.VITE_SUPABASE_ANON_KEY;
+  if (!supaUrl || !supaAnonKey) {
+    return { ok: false, status: 500, message: 'Supabase belum dikonfigurasi di server.' };
+  }
   const supaAuth = createClient(supaUrl, supaAnonKey);
   const {
     data: { user: supaUser },

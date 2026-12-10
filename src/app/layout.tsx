@@ -7,7 +7,7 @@ export const metadata = {
   metadataBase: new URL('https://mobile-app-ebook.vercel.app'),
   title: 'Mobile-app-ebook — Aplikasi Android (Official APK Download)',
   description:
-    'Mobile-app-ebook — Aplikasi Android Kitab Sholawat Wahidiyah (Official APK Download). Unduh resmi berkas APK v0.1.9 Alpha (Hermes, 32-bit & 64-bit), nikmati pembaca naskah Sholawat berharokat rapi, kalender agenda amaliyah, dan akses offline.',
+    'Mobile-app-ebook — Aplikasi Android Kitab Sholawat Wahidiyah (Official APK Download). Unduh resmi berkas APK v0.2.0 Alpha (Hermes, 32-bit & 64-bit), nikmati pembaca naskah Sholawat berharokat rapi, kalender agenda amaliyah, dan akses offline.',
   keywords: [
     'Mobile-app-ebook',
     'Wahidiyah',

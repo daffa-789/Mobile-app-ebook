@@ -1,6 +1,7 @@
 import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
+import type { SignOptions } from 'jsonwebtoken';
 import type { NextFunction, Request, Response } from 'express';
 import { supabaseServer } from './db.ts';
 import { createServiceError } from './lib/errors.ts';
@@ -27,7 +28,9 @@ if (!JWT_SECRET) {
     '\x1b[33m[AUTH] ⚠️  JWT_SECRET belum diset — memakai secret acak yang berganti tiap proses, sehingga semua sesi development hangus saat server restart. Set JWT_SECRET di .env root.\x1b[0m',
   );
 }
-const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '12h';
+/* `expiresIn` jsonwebtoken bertipe template literal (ms.StringValue), jadi
+ * nilai dari env harus dikunci ke bentuk yang sah ('12h', '1h', '3600'). */
+const JWT_EXPIRES_IN = (process.env.JWT_EXPIRES_IN || '12h') as SignOptions['expiresIn'];
 const BCRYPT_ROUNDS = 12;
 
 export const normalizeEmail = (value: unknown) =>

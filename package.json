@@ -13,6 +13,8 @@
     "predev": "tsc --project tsconfig.workers.json",
     "start": "next start",
     "build": "next build",
+    "build:api": "node -e \"require('node:fs').rmSync('dist-api',{recursive:true,force:true})\" && tsc --project tsconfig.api.json",
+    "build:vercel": "npm run build:api && npm run build",
     "prebuild": "tsc --project tsconfig.workers.json",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

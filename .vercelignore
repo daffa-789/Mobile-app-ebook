@@ -9,3 +9,10 @@ dist
 .workbuddy-ai
 tests
 project-resources
+
+# Rahasia lokal tak boleh ikut ter-deploy. Vercel sudah menyuntikkan env
+# proyek ke runtime fungsi, jadi berkas .env hanya menambah risiko kebocoran
+# (kunci Supabase service role, Midtrans, Google) ke dalam bundel fungsi.
+.env
+.env.*
+.otp-dev-store.json

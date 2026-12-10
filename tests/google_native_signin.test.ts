@@ -16,11 +16,11 @@ import { pluginNames } from './helpers/expoPlugins.ts';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (relative: string) => fs.readFileSync(path.join(ROOT, relative), 'utf8');
 
-test('SDK Google Sign-In native tetap terdaftar pada rilis 0.1.9', () => {
+test('SDK Google Sign-In native tetap terdaftar pada rilis 0.2.0', () => {
   const appJson = JSON.parse(read('app.json'));
   const pkg = JSON.parse(read('package.json'));
 
-  assert.equal(appJson.expo.version, '0.1.9');
+  assert.equal(appJson.expo.version, '0.2.0');
   assert.equal(appJson.expo.android.versionCode, 11);
   assert.deepEqual(appJson.expo.runtimeVersion, { policy: 'appVersion' });
   assert.ok(pkg.dependencies['@react-native-google-signin/google-signin']);

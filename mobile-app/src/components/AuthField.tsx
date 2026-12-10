@@ -18,7 +18,7 @@ export const AuthField = ({
   editable = true,
   secureToggle = false,
   compact = true,
-  inputStyle,
+  inputStyle = undefined,
   ...inputProps
 }) => {
   const [hidden, setHidden] = useState(secureToggle);

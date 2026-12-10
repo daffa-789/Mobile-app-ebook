@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (relative) => fs.readFileSync(path.join(root, relative), 'utf8');
-const readerSrc = () => read('mobile-app/src/screens/ReaderScreen.js');
+const readerSrc = () => read('mobile-app/src/screens/ReaderScreen.tsx');
 
 /** Ambil hanya cabang JSX khusus PDF, sebelum cabang pembaca teks. */
 function pdfBranch() {

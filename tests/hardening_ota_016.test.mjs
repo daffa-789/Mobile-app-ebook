@@ -27,7 +27,7 @@ test('state OAuth memakai CSPRNG, bukan Math.random', () => {
   assert.ok(typeof first === 'string' && first.length >= 32, 'state memiliki >= 128 bit entropi');
   assert.notEqual(first, second, 'dua state tidak boleh sama');
 
-  const screen = read('mobile-app/src/screens/AuthScreen.js');
+  const screen = read('mobile-app/src/screens/AuthScreen.tsx');
   assert.ok(!screen.includes('Math.random'), 'AuthScreen tidak boleh lagi memakai Math.random');
   assert.match(screen, /createSecureOauthState\(\)/);
   assert.match(screen, /; Secure/, 'cookie state diberi flag Secure pada HTTPS');
@@ -63,12 +63,12 @@ test('sesi browser Google diserialisasi dan konfigurasi native tidak melempar', 
 });
 
 test('pembatalan QRIS menunggu server dan polling tidak tumpang tindih', () => {
-  const src = read('mobile-app/src/screens/ProScreen.js');
+  const src = read('mobile-app/src/screens/ProScreen.tsx');
   assert.match(src, /await cancelPayment\(activeOrder\.orderId\)/, 'tunggu konfirmasi server');
   assert.match(src, /startPollingStatus\(activeOrder\.orderId\)/, 'gagal batal → polling dilanjut');
   assert.match(src, /pollBusyRef/);
   assert.ok(!src.includes('import { theme }'), 'impor theme mati dibuang');
-  for (const file of ['mobile-app/App.js', 'mobile-app/src/screens/ProfileScreen.js']) {
+  for (const file of ['mobile-app/App.js', 'mobile-app/src/screens/ProfileScreen.tsx']) {
     assert.ok(!read(file).includes('import { theme }'), `${file} bebas impor theme mati`);
   }
 });
@@ -131,9 +131,9 @@ test('rilis 0.1.9: modul native terlarang tetap tidak dipakai', () => {
 
   const mobileFiles = [
     'mobile-app/App.js',
-    'mobile-app/src/screens/AuthScreen.js',
-    'mobile-app/src/screens/ProScreen.js',
-    'mobile-app/src/screens/ProfileScreen.js',
+    'mobile-app/src/screens/AuthScreen.tsx',
+    'mobile-app/src/screens/ProScreen.tsx',
+    'mobile-app/src/screens/ProfileScreen.tsx',
     'mobile-app/src/context/AuthContext.js',
     'mobile-app/src/config/constants.js',
     'mobile-app/src/lib/authUrl.js',

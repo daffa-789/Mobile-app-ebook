@@ -135,10 +135,10 @@ test('Sistem Pengindeksan Materi & Pencarian Teks Sorotan Kuning (Ringkas)', asy
     assert.match(routesSrc, /'\/books\/:id\/index'[\s\S]*?requireAuth,[\s\S]*?requireAdmin/);
     assert.match(routesSrc, /'\/books\/:id\/search'[\s\S]*?requireAuth/);
 
-    const highlightSrc = read('mobile-app/src/components/HighlightedText.js');
+    const highlightSrc = read('mobile-app/src/components/HighlightedText.tsx');
     assert.ok(highlightSrc.includes('#FDE047'), 'Sorotan teks harus berwarna kuning (#FDE047)');
 
-    const readerSrc = read('mobile-app/src/screens/ReaderScreen.js');
+    const readerSrc = read('mobile-app/src/screens/ReaderScreen.tsx');
     assert.ok(readerSrc.includes('<BookSearchPanel'));
     assert.ok(readerSrc.includes('<HighlightedText'));
 

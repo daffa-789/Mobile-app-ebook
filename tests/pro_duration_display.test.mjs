@@ -102,7 +102,7 @@ test('Durasi masa langganan Pro mobile (sebelah Paket Bulanan)', async (t) => {
   );
 
   await t.test('ProScreen & AuthContext memasang badge durasi di sebelah Paket Bulanan', () => {
-    const proSrc = read('mobile-app/src/screens/ProScreen.js');
+    const proSrc = read('mobile-app/src/screens/ProScreen.tsx');
     const authCtxSrc = read('mobile-app/src/context/AuthContext.js');
 
     assert.match(proSrc, /planHeaderRow[\s\S]*Paket Bulanan[\s\S]*durationSummary\.badgeLabel/);

@@ -26,7 +26,7 @@ const read = (relative) => fs.readFileSync(path.join(root, relative), 'utf8');
 const pkg = JSON.parse(read('package.json'));
 const lock = JSON.parse(read('package-lock.json'));
 const appJson = JSON.parse(read('app.json'));
-const reader = () => read('mobile-app/src/screens/ReaderScreen.js');
+const reader = () => read('mobile-app/src/screens/ReaderScreen.tsx');
 
 test('expo-screen-capture terpasang pada versi yang dikunci SDK 58', () => {
   assert.equal(pkg.dependencies['expo-screen-capture'], '~58.0.6');
@@ -85,14 +85,14 @@ test('guard menyala di seluruh ReaderScreen, sebelum cabang khusus PDF', () => {
 
 test('layar di luar pembaca tetap bebas difoto', () => {
   const screens = [
-    'AuthScreen.js',
-    'AuthModal.js',
-    'HomeScreen.js',
-    'CalendarScreen.js',
-    'ProScreen.js',
-    'ProfileScreen.js',
-    'VerificationScreen.js',
-    'SubscriptionHistoryScreen.js',
+    'AuthScreen.tsx',
+    'AuthModal.tsx',
+    'HomeScreen.tsx',
+    'CalendarScreen.tsx',
+    'ProScreen.tsx',
+    'ProfileScreen.tsx',
+    'VerificationScreen.tsx',
+    'SubscriptionHistoryScreen.tsx',
   ];
   for (const screen of screens) {
     const src = read(`mobile-app/src/screens/${screen}`);

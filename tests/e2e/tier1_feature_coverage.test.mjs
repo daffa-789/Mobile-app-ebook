@@ -397,14 +397,14 @@ suite.test('F23: Mobile Shell & Bottom Tabs Architecture', async () => {
   assert.ok(fs.existsSync(screensDir), 'mobile-app/src/screens must exist');
 
   // F23 mengikuti navigasi 4 tab aktif. DownloadsScreen.js sudah dihapus pada
-  // pembersihan dead code M1 (tidak pernah diimpor App.js); ProScreen.js adalah
+  // pembersihan dead code M1 (tidak pernah diimpor App.js); ProScreen.tsx adalah
   // layar tab Pro yang benar-benar dirender.
   const expectedScreens = [
-    'HomeScreen.js',
-    'CalendarScreen.js',
-    'ProScreen.js',
-    'ProfileScreen.js',
-    'ReaderScreen.js',
+    'HomeScreen.tsx',
+    'CalendarScreen.tsx',
+    'ProScreen.tsx',
+    'ProfileScreen.tsx',
+    'ReaderScreen.tsx',
   ];
 
   for (const screen of expectedScreens) {
@@ -457,7 +457,7 @@ suite.test('F25: Mobile Auth & SecureStore DTO Contract Alignment', async () => 
 });
 
 suite.test('F26: Mobile Home Catalog Grid & Book Card Spine Shadow Tokens', async () => {
-  const homeScreenPath = path.resolve(rootDir, 'mobile-app/src/screens/HomeScreen.js');
+  const homeScreenPath = path.resolve(rootDir, 'mobile-app/src/screens/HomeScreen.tsx');
   assert.ok(fs.existsSync(homeScreenPath), 'HomeScreen.js must exist');
 
   const homeContent = fs.readFileSync(homeScreenPath, 'utf-8');
@@ -468,7 +468,7 @@ suite.test('F26: Mobile Home Catalog Grid & Book Card Spine Shadow Tokens', asyn
 });
 
 suite.test('F27: Mobile Native Reader Screen Controls & Font Scaling Bounds', async () => {
-  const readerScreenPath = path.resolve(rootDir, 'mobile-app/src/screens/ReaderScreen.js');
+  const readerScreenPath = path.resolve(rootDir, 'mobile-app/src/screens/ReaderScreen.tsx');
   assert.ok(fs.existsSync(readerScreenPath), 'ReaderScreen.js must exist');
 
   const readerContent = fs.readFileSync(readerScreenPath, 'utf-8');
@@ -508,12 +508,12 @@ suite.test('F29: Mobile Offline Manuscript Cache & Storage Manifest', async () =
 });
 
 suite.test('F30: Mobile Calendar & Agenda Monthly List with WIB Timezone', async () => {
-  const calendarScreenPath = path.resolve(rootDir, 'mobile-app/src/screens/CalendarScreen.js');
+  const calendarScreenPath = path.resolve(rootDir, 'mobile-app/src/screens/CalendarScreen.tsx');
   assert.ok(fs.existsSync(calendarScreenPath), 'CalendarScreen.js must exist');
 });
 
 suite.test('F31: Mobile User Profile & Membership Status View', async () => {
-  const profileScreenPath = path.resolve(rootDir, 'mobile-app/src/screens/ProfileScreen.js');
+  const profileScreenPath = path.resolve(rootDir, 'mobile-app/src/screens/ProfileScreen.tsx');
   assert.ok(fs.existsSync(profileScreenPath), 'ProfileScreen.js must exist');
 
   const profileContent = fs.readFileSync(profileScreenPath, 'utf-8');

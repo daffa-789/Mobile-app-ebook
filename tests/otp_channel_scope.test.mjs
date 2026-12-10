@@ -80,14 +80,14 @@ test('Cakupan saluran OTP: WhatsApp hanya untuk lupa kata sandi', async (t) => {
   await t.test(
     'mobile: lupa kata sandi memilih WhatsApp untuk nomor dan email untuk alamat email',
     () => {
-      const src = read('mobile-app/src/screens/AuthScreen.js');
+      const src = read('mobile-app/src/screens/AuthScreen.tsx');
       assert.match(src, /const isEmail = cleanId\.includes\('@'\);/);
       assert.match(src, /const method = isEmail \? 'email' : 'whatsapp';/);
     },
   );
 
   await t.test('mobile: layar Profil tidak menjanjikan notifikasi WhatsApp', () => {
-    const src = read('mobile-app/src/components/ProfileAccountCard.js');
+    const src = read('mobile-app/src/components/ProfileAccountCard.tsx');
     assert.doesNotMatch(src, /notifikasi resmi/);
     assert.match(src, /hanya dipakai untuk pemulihan akun/);
   });

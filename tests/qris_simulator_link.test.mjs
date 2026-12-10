@@ -19,7 +19,7 @@ const read = (relative) => fs.readFileSync(path.join(root, relative), 'utf8');
  */
 
 test('kartu QRIS minimal: hanya Salin Tautan dan tombol X', () => {
-  const src = read('mobile-app/src/screens/ProScreen.js');
+  const src = read('mobile-app/src/screens/ProScreen.tsx');
 
   assert.match(src, /Salin Tautan/, 'satu-satunya tombol aksi adalah Salin Tautan');
   assert.match(src, /onPress=\{handleCopyQrLink\}/, 'tombol terhubung ke handler salin');
@@ -56,7 +56,7 @@ test('kartu QRIS minimal: hanya Salin Tautan dan tombol X', () => {
 
 test('popup "berhasil di salin" memakai clipboard bawaan, bukan modul native baru', () => {
   const lib = read('mobile-app/src/lib/clipboard.js');
-  const src = read('mobile-app/src/screens/ProScreen.js');
+  const src = read('mobile-app/src/screens/ProScreen.tsx');
 
   assert.match(lib, /COPIED_MESSAGE = 'berhasil di salin'/, 'teks popup persis sesuai permintaan');
   assert.match(lib, /Clipboard\.setString\(value\)/, 'benar-benar menyalin ke papan klip');
@@ -79,7 +79,7 @@ test('popup "berhasil di salin" memakai clipboard bawaan, bukan modul native bar
 });
 
 test('tautan simulator tetap URL gambar PNG, bukan payload EMVCo', () => {
-  const src = read('mobile-app/src/screens/ProScreen.js');
+  const src = read('mobile-app/src/screens/ProScreen.tsx');
   const linkBlock = src.slice(
     src.indexOf('const simulatorQrLink'),
     src.indexOf('const handleCopyQrLink'),

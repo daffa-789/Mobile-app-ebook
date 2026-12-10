@@ -18,7 +18,7 @@ test('Mobile Auth Plumbing & Invariants Suite', async (t) => {
     'mobile-app',
     'src',
     'screens',
-    'VerificationScreen.js',
+    'VerificationScreen.tsx',
   );
   const appJsonPath = path.join(ROOT_DIR, 'app.json');
   const serverRoutesPath = path.join(ROOT_DIR, 'server', 'routes', 'auth_routes.js');
@@ -74,8 +74,8 @@ test('Mobile Auth Plumbing & Invariants Suite', async (t) => {
     );
   });
 
-  await t.test('5. VerificationScreen.js exists and exports VerificationScreen', () => {
-    assert.ok(fs.existsSync(verificationScreenPath), 'VerificationScreen.js must exist on disk');
+  await t.test('5. VerificationScreen.tsx exists and exports VerificationScreen', () => {
+    assert.ok(fs.existsSync(verificationScreenPath), 'VerificationScreen.tsx must exist on disk');
     const content = fs.readFileSync(verificationScreenPath, 'utf8');
     assert.ok(
       content.includes('export const VerificationScreen'),

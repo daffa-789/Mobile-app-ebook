@@ -30,16 +30,16 @@ test('Audit fixes: admin AppContext, mobile AuthScreen styles, and Profile serve
   });
 
   await t.test('AuthScreen & ForgotPasswordView define primaryButtonDisabled in StyleSheet', () => {
-    const authSrc = read('mobile-app/src/screens/AuthScreen.js');
-    const forgotSrc = read('mobile-app/src/components/ForgotPasswordView.js');
+    const authSrc = read('mobile-app/src/screens/AuthScreen.tsx');
+    const forgotSrc = read('mobile-app/src/components/ForgotPasswordView.tsx');
 
     assert.match(authSrc, /primaryButtonDisabled:\s*\{/);
     assert.match(forgotSrc, /primaryButtonDisabled:\s*\{/);
   });
 
   await t.test('ProfileAccountCard syncs name updates to PUT /api/users/profile', () => {
-    const profileSrc = read('mobile-app/src/screens/ProfileScreen.js');
-    const cardSrc = read('mobile-app/src/components/ProfileAccountCard.js');
+    const profileSrc = read('mobile-app/src/screens/ProfileScreen.tsx');
+    const cardSrc = read('mobile-app/src/components/ProfileAccountCard.tsx');
 
     assert.ok(profileSrc.includes('<ProfileAccountCard'));
     assert.match(cardSrc, /apiRequest\(['"]\/api\/users\/profile['"]/);
@@ -48,7 +48,7 @@ test('Audit fixes: admin AppContext, mobile AuthScreen styles, and Profile serve
   });
 
   await t.test('ReaderScreen & BookContext have dead PDF notice and carousel fetch removed', () => {
-    const readerSrc = read('mobile-app/src/screens/ReaderScreen.js');
+    const readerSrc = read('mobile-app/src/screens/ReaderScreen.tsx');
     const bookCtxSrc = read('mobile-app/src/context/BookContext.js');
 
     assert.ok(!readerSrc.includes('pdfNoticeCard'), 'Unreachable pdfNoticeCard removed');
@@ -58,7 +58,7 @@ test('Audit fixes: admin AppContext, mobile AuthScreen styles, and Profile serve
   });
 
   await t.test('VerificationScreen & otp_resend_service align reset OTP purpose', () => {
-    const verificationSrc = read('mobile-app/src/screens/VerificationScreen.js');
+    const verificationSrc = read('mobile-app/src/screens/VerificationScreen.tsx');
     const resendSrc = read('server/services/auth/otp_resend_service.js');
 
     assert.match(verificationSrc, /mode === 'reset-password' \? 'reset' : 'register'/);

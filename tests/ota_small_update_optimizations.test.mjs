@@ -16,11 +16,11 @@ import { MOBILE_HANDOFF_HEADERS } from '../server/lib/googleHandoff.js';
 const ROOT_DIR = process.cwd();
 const read = (relative) => fs.readFileSync(path.join(ROOT_DIR, relative), 'utf8');
 const appSrc = read('mobile-app/App.tsx');
-const authSrc = read('mobile-app/src/screens/AuthScreen.js');
-const profileSrc = read('mobile-app/src/screens/ProfileScreen.js');
+const authSrc = read('mobile-app/src/screens/AuthScreen.tsx');
+const profileSrc = read('mobile-app/src/screens/ProfileScreen.tsx');
 const otaLibSrc = read('mobile-app/src/lib/ota.js');
 const hookSrc = read('mobile-app/src/hooks/useOtaUpdate.js');
-const promptSrc = read('mobile-app/src/components/OtaUpdatePrompt.js');
+const promptSrc = read('mobile-app/src/components/OtaUpdatePrompt.tsx');
 const appConfig = JSON.parse(read('app.json'));
 
 test('Optimasi update kecil & rilis native 0.1.9', async (t) => {
@@ -123,15 +123,15 @@ test('Optimasi update kecil & rilis native 0.1.9', async (t) => {
 
   await t.test('Tidak ada import ikon mati di layar lain', () => {
     for (const screen of [
-      'ProScreen.js',
-      'ReaderScreen.js',
-      'SubscriptionHistoryScreen.js',
-      'VerificationScreen.js',
+      'ProScreen.tsx',
+      'ReaderScreen.tsx',
+      'SubscriptionHistoryScreen.tsx',
+      'VerificationScreen.tsx',
     ]) {
       const src = read(`mobile-app/src/screens/${screen}`);
       assert.ok(!src.includes('Ionicons'), `${screen} masih mengimpor Ionicons yang tidak dipakai`);
     }
-    const verification = read('mobile-app/src/screens/VerificationScreen.js');
+    const verification = read('mobile-app/src/screens/VerificationScreen.tsx');
     assert.ok(!verification.includes('useRef'), 'useRef tidak terpakai di VerificationScreen');
     /* App.js memang memakai Ionicons untuk ikon "sparkles" di bottom nav. */
     assert.ok(appSrc.includes('Ionicons'));

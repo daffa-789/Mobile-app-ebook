@@ -9,8 +9,8 @@ export const HighlightedText = ({
   text,
   query,
   style,
-  highlightStyle,
-  numberOfLines,
+  highlightStyle = undefined,
+  numberOfLines = undefined,
 }) => {
   const content = String(text ?? '');
   const trimmed = String(query ?? '').trim();

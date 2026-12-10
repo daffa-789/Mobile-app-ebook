@@ -190,7 +190,7 @@ describe('Auth Gate & Logout Behavior Verification', () => {
   });
 
   it('4. AuthScreen.js: matches user screenshots and 1:1 web reference design without phantom banner', () => {
-    const authScreenPath = path.resolve(rootDir, 'mobile-app/src/screens/AuthScreen.js');
+    const authScreenPath = path.resolve(rootDir, 'mobile-app/src/screens/AuthScreen.tsx');
     assert.ok(fs.existsSync(authScreenPath), 'AuthScreen.js exists');
 
     const src = fs.readFileSync(authScreenPath, 'utf-8');
@@ -261,7 +261,7 @@ describe('Auth Gate & Logout Behavior Verification', () => {
   });
 
   it('5. ProfileScreen.js: provides working logout with confirmation dialog and race condition guard', () => {
-    const profilePath = path.resolve(rootDir, 'mobile-app/src/screens/ProfileScreen.js');
+    const profilePath = path.resolve(rootDir, 'mobile-app/src/screens/ProfileScreen.tsx');
     const src = fs.readFileSync(profilePath, 'utf-8');
 
     // Must use logout from useAuth
@@ -297,7 +297,7 @@ describe('Auth Gate & Logout Behavior Verification', () => {
   });
 
   it('6. AuthModal.js: sheet has bounded height preventing child ScrollView collapse', () => {
-    const authModalPath = path.resolve(rootDir, 'mobile-app/src/screens/AuthModal.js');
+    const authModalPath = path.resolve(rootDir, 'mobile-app/src/screens/AuthModal.tsx');
     const src = fs.readFileSync(authModalPath, 'utf-8');
 
     assert.ok(
@@ -308,7 +308,7 @@ describe('Auth Gate & Logout Behavior Verification', () => {
 
   it('7. AuthModal.js: ikon X tanpa Nanti/kotak pesan, dan callback login sukses', () => {
     const src = fs.readFileSync(
-      path.resolve(rootDir, 'mobile-app/src/screens/AuthModal.js'),
+      path.resolve(rootDir, 'mobile-app/src/screens/AuthModal.tsx'),
       'utf-8',
     );
 
@@ -324,12 +324,12 @@ describe('Auth Gate & Logout Behavior Verification', () => {
 
   it('8. ProfileScreen.js: halaman tamu menyediakan Masuk dan Cek Pembaruan OTA', () => {
     const src = fs.readFileSync(
-      path.resolve(rootDir, 'mobile-app/src/screens/ProfileScreen.js'),
+      path.resolve(rootDir, 'mobile-app/src/screens/ProfileScreen.tsx'),
       'utf-8',
     );
 
     const helpSrc = fs.readFileSync(
-      path.resolve(rootDir, 'mobile-app/src/components/HelpInfoSection.js'),
+      path.resolve(rootDir, 'mobile-app/src/components/HelpInfoSection.tsx'),
       'utf-8',
     );
 
@@ -353,7 +353,7 @@ describe('Auth Gate & Logout Behavior Verification', () => {
 
   it('10. ProScreen.js: tamu tidak boleh membuat tagihan QRIS', () => {
     const src = fs.readFileSync(
-      path.resolve(rootDir, 'mobile-app/src/screens/ProScreen.js'),
+      path.resolve(rootDir, 'mobile-app/src/screens/ProScreen.tsx'),
       'utf-8',
     );
     assert.ok(src.includes('if (!user)'), 'charge dicegah sebelum request');
@@ -367,7 +367,7 @@ describe('Auth Gate & Logout Behavior Verification', () => {
 
   it('11. HomeScreen.js: tamu menjelajah katalog lewat soft gate', () => {
     const src = fs.readFileSync(
-      path.resolve(rootDir, 'mobile-app/src/screens/HomeScreen.js'),
+      path.resolve(rootDir, 'mobile-app/src/screens/HomeScreen.tsx'),
       'utf-8',
     );
     // Strip "Mode tamu" dan carousel hero hijau dihapus: katalog langsung tampil.

@@ -108,7 +108,7 @@ test('Handoff OAuth mobile: URL intent, HTML aman, dan callback tanpa 302 buta',
   await t.test('Sesi Google langsung memperbarui aplikasi, tanpa layar ucapan', () => {
     const appSrc = fs.readFileSync(path.join(ROOT_DIR, 'mobile-app', 'App.tsx'), 'utf8');
     const authSrc = fs.readFileSync(
-      path.join(ROOT_DIR, 'mobile-app', 'src', 'screens', 'AuthScreen.js'),
+      path.join(ROOT_DIR, 'mobile-app', 'src', 'screens', 'AuthScreen.tsx'),
       'utf8',
     );
     const ctxSrc = fs.readFileSync(

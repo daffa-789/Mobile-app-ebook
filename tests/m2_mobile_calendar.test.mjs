@@ -114,7 +114,7 @@ test('Helper kalender mobile-app', async (t) => {
 });
 
 test('Layar Agenda mobile tidak lagi mengunci bulan tertentu', () => {
-  const screenPath = path.join(ROOT_DIR, 'mobile-app/src/screens/CalendarScreen.js');
+  const screenPath = path.join(ROOT_DIR, 'mobile-app/src/screens/CalendarScreen.tsx');
   const source = fs.readFileSync(screenPath, 'utf8');
 
   assert.ok(!source.includes('November 2026'), 'Judul bulan tidak boleh di-hardcode');

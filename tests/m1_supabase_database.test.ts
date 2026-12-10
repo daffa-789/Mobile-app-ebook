@@ -35,7 +35,7 @@ test('Milestone 1 — Supabase Database & Configuration Verification', async (t)
     const sharedPath = path.join(rootDir, 'shared/supabaseConfig.ts');
     assert.ok(fs.existsSync(sharedPath), 'shared/supabaseConfig.ts harus menjadi sumber tunggal');
 
-    const consumers = ['server/db.ts', 'src/admin/lib/supabaseConfig.js'];
+    const consumers = ['server/db.ts', 'src/admin-page/lib/supabaseConfig.ts'];
 
     for (const relPath of [...consumers, 'shared/supabaseConfig.ts']) {
       const content = fs.readFileSync(path.join(rootDir, relPath), 'utf8');

@@ -5,7 +5,7 @@ Suite E2E memakai layanan Supabase sungguhan, tetapi wajib diarahkan ke project 
 ## Persiapan satu kali
 
 1. Buat project Supabase terpisah khusus E2E. Jangan salin data produksi atau gunakan project staging yang dipakai bersama QA.
-2. Pada project yang masih kosong, jalankan `supabase_database/full_setup.sql` melalui SQL Editor Supabase. Skrip itu menghapus dan membuat ulang tabel, jadi jangan jalankan pada project yang sudah menyimpan data.
+2. Pada project yang masih kosong, jalankan `supabase_database/fullsetup.sql` melalui SQL Editor Supabase. Skrip itu menghapus dan membuat ulang tabel, jadi jangan jalankan pada project yang sudah menyimpan data.
 3. Simpan `E2E_SUPABASE_URL`, `E2E_SUPABASE_PROJECT_REF`, dan `E2E_SUPABASE_SECRET_KEY` pada `.env` root, menggunakan kredensial dari project khusus tes. Key ini melewati RLS, jadi jangan pernah commit atau kirim melalui chat. Key lama `service_role` juga diterima.
 
 ## Menjalankan suite

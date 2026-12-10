@@ -54,7 +54,7 @@ export const initOtpStore = async () => {
 
       if (process.env.NODE_ENV !== 'development') {
         throw new Error(
-          'Tabel email_verifications belum ada. Jalankan supabase_database/full_setup.sql ' +
+          'Tabel email_verifications belum ada. Jalankan supabase_database/fullsetup.sql ' +
             'di Supabase SQL Editor. (Cadangan berkas hanya aktif saat NODE_ENV=development, ' +
             'yaitu lewat `npm run dev`.)',
         );
@@ -67,7 +67,7 @@ export const initOtpStore = async () => {
         {
           berkas: '.otp-dev-store.json',
           catatan:
-            'Hanya untuk pengembangan. Jalankan supabase_database/full_setup.sql agar permanen.',
+            'Hanya untuk pengembangan. Jalankan supabase_database/fullsetup.sql agar permanen.',
         },
       );
       return mode;

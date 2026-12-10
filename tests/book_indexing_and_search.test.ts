@@ -142,10 +142,10 @@ test('Sistem Pengindeksan Materi & Pencarian Teks Sorotan Kuning (Ringkas)', asy
     assert.ok(readerSrc.includes('<BookSearchPanel'));
     assert.ok(readerSrc.includes('<HighlightedText'));
 
-    const modalSrc = read('src/admin/features/admin/BookModal.jsx');
+    const modalSrc = read('src/admin-page/features/admin/BookModal.tsx');
     assert.ok(modalSrc.includes('index_text'), 'Admin harus dapat menempel/memuat teks indeks');
 
-    const sqlSrc = read('supabase_database/full_setup.sql');
+    const sqlSrc = read('supabase_database/fullsetup.sql');
     assert.ok(sqlSrc.includes('CREATE TABLE public.book_pages'));
     assert.ok(sqlSrc.includes('CREATE TABLE public.book_index'));
     assert.ok(sqlSrc.includes('ALTER TABLE public.book_index ENABLE ROW LEVEL SECURITY'));

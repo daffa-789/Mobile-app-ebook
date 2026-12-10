@@ -32,7 +32,7 @@ console.log('    2. Isi VAPID_SUBJECT dengan email kontak Anda (wajib berawalan 
 console.log('       atau berupa URL https://) — dipakai push service untuk menghubungi');
 console.log('       Anda bila ada masalah pengiriman.');
 console.log('    3. Restart server, lalu jalankan blok PATCH Web Push pada');
-console.log('       supabase_database/full_setup.sql di SQL Editor Supabase.');
+console.log('       supabase_database/fullsetup.sql di SQL Editor Supabase.');
 console.log(`  ${line}`);
 console.log('  PERINGATAN: jangan pernah commit .env. Kunci privat di atas setara');
 console.log('  dengan kata sandi pengirim notifikasi aplikasi Anda.');

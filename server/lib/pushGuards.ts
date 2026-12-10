@@ -42,7 +42,7 @@ const warnSchemaOnce = (error, scope) => {
   logger.warn(scope, 'Tabel/kolom Web Push belum ada — fitur notifikasi dilewati', {
     pesan: error?.message,
     solusi:
-      'jalankan blok "PATCH Web Push" pada supabase_database/full_setup.sql di SQL Editor Supabase, lalu restart',
+      'jalankan blok "PATCH Web Push" pada supabase_database/fullsetup.sql di SQL Editor Supabase, lalu restart',
   });
 };
 

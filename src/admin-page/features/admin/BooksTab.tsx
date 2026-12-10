@@ -12,6 +12,17 @@ import {
   X,
 } from 'lucide-react';
 import { layout, typography, controls } from '@lib/styles';
+import type { AdminBook } from '@lib/adminTypes';
+
+type Props = {
+  books?: AdminBook[];
+  indexStatusMap?: Record<string, { indexed?: boolean; indexedPages?: number }>;
+  indexingBookId?: string | null;
+  onAddBook: () => void;
+  onEditBook: (book: AdminBook) => void;
+  onDeleteBook: (book: AdminBook) => void;
+  onRebuildIndex?: (book: AdminBook) => void;
+};
 
 const FILTERS = [
   { id: 'semua', label: 'Semua' },
@@ -31,7 +42,7 @@ export const BooksTab = ({
   onEditBook,
   onDeleteBook,
   onRebuildIndex,
-}) => {
+}: Props) => {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState('semua');
 

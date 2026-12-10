@@ -66,7 +66,7 @@ export const bookInputSchema = z.object({
  * @param {any} value - Nilai masukan
  * @returns {boolean} Hasil konversi boolean
  */
-export function parseBooleanFlag(value) {
+export function parseBooleanFlag(value: unknown): boolean {
   const result = booleanFlagSchema.safeParse(value);
   return result.success ? result.data : false;
 }
@@ -77,7 +77,7 @@ export function parseBooleanFlag(value) {
  * @param {any} value - Nilai masukan
  * @returns {number|null} Angka positif atau null
  */
-export function toPositiveNumber(value) {
+export function toPositiveNumber(value: unknown): number | null {
   const parsed = Number(value);
   return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
 }
@@ -92,8 +92,11 @@ export function toPositiveNumber(value) {
  * @param {number} [options.fallback=20] - Fallback jika tidak valid
  * @returns {number} Integer dalam batas rentang
  */
-export function toBoundedInt(value, { min = 1, max = 100, fallback = 20 } = {}) {
-  const parsed = Number.parseInt(value, 10);
+export function toBoundedInt(
+  value: unknown,
+  { min = 1, max = 100, fallback = 20 }: { min?: number; max?: number; fallback?: number } = {},
+): number {
+  const parsed = Number.parseInt(String(value), 10);
   if (!Number.isFinite(parsed)) return fallback;
   return Math.min(Math.max(parsed, min), max);
 }
@@ -105,8 +108,8 @@ export function toBoundedInt(value, { min = 1, max = 100, fallback = 20 } = {}) 
  * @param {string[]} allowed - Daftar string yang diizinkan
  * @returns {boolean} True jika cocok
  */
-export function isOneOf(value, allowed) {
-  return typeof value === 'string' && allowed.includes(value);
+export function isOneOf<T extends string>(value: unknown, allowed: readonly T[]): value is T {
+  return typeof value === 'string' && (allowed as readonly string[]).includes(value);
 }
 
 /**
@@ -115,7 +118,7 @@ export function isOneOf(value, allowed) {
  * @param {any} value - String tanggal
  * @returns {string|null} String YYYY-MM-DD valid atau null
  */
-export function toDateYmd(value) {
+export function toDateYmd(value: unknown): string | null {
   if (typeof value !== 'string') return null;
   const trimmed = value.trim();
   if (!/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return null;
@@ -132,7 +135,7 @@ export function toDateYmd(value) {
  * @param {number} max - Panjang maksimal karakter
  * @returns {string} String terpangkas
  */
-export function clippedText(value, max) {
+export function clippedText(value: unknown, max: number): string {
   return String(value ?? '')
     .trim()
     .slice(0, max);
@@ -148,8 +151,11 @@ export function clippedText(value, max) {
  * @param {number} options.fallback - Nilai fallback jika parsing gagal
  * @returns {number} Integer dalam batas
  */
-export function toRangedInt(value, { min, max, fallback }) {
-  const parsed = Number.parseInt(value, 10);
+export function toRangedInt(
+  value: unknown,
+  { min, max, fallback }: { min: number; max: number; fallback: number },
+): number {
+  const parsed = Number.parseInt(String(value), 10);
   if (!Number.isFinite(parsed)) return fallback;
   return Math.min(Math.max(parsed, min), max);
 }

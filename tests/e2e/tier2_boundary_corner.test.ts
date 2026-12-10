@@ -23,8 +23,8 @@ const rootDir = path.resolve(__dirname, '../..');
 
 export const suite = createTestSuite('Tier 2: Boundary & Corner Cases');
 
-let testEnv = null;
-let tokens = null;
+let testEnv: Awaited<ReturnType<typeof startTestServer>>;
+let tokens: ReturnType<typeof getTestTokens>;
 
 // ==========================================
 // CATEGORY A: LANDING PAGE & READER BOUNDARIES
@@ -247,8 +247,8 @@ suite.test('TC2.11: Reader Font Size Clamping Boundaries [12, 26]', () => {
   const minFont = 12;
   const maxFont = 26;
 
-  const clampDecrease = (current) => Math.max(current - 2, minFont);
-  const clampIncrease = (current) => Math.min(current + 2, maxFont);
+  const clampDecrease = (current: number) => Math.max(current - 2, minFont);
+  const clampIncrease = (current: number) => Math.min(current + 2, maxFont);
 
   // At minimum boundary
   assert.equal(clampDecrease(12), 12, 'Decreasing at minimum font (12) must stay at 12');

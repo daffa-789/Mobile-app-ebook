@@ -55,13 +55,16 @@ export const signInWithGoogleNative = async () => {
     if (!idToken) return { success: false, error: 'Google tidak mengembalikan idToken.' };
     return { success: true, idToken };
   } catch (error) {
-    const code = error?.code;
+    const code =
+      typeof error === 'object' && error !== null && 'code' in error ? error.code : undefined;
     if (code === sdk.statusCodes?.SIGN_IN_CANCELLED) {
       return { success: false, cancelled: true };
     }
     if (code === sdk.statusCodes?.PLAY_SERVICES_NOT_AVAILABLE) {
       return { success: false, fallback: true };
     }
-    return { success: false, error: error?.message || 'Login Google native gagal.' };
+    const message =
+      error instanceof Error && error.message ? error.message : 'Login Google native gagal.';
+    return { success: false, error: message };
   }
 };

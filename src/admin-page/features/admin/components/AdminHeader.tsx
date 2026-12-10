@@ -1,9 +1,17 @@
 import { LogOut, Menu } from 'lucide-react';
+import type { AdminUser } from '@lib/adminTypes';
+
+type Props = {
+  user: AdminUser;
+  onLogout?: () => void;
+  onOpenMenu: () => void;
+  title: string;
+};
 
 /**
  * AdminHeader — Header bersih dan minimalis tanpa teks breadcrumb root.
  */
-export function AdminHeader({ user, onLogout, onOpenMenu, title }) {
+export function AdminHeader({ user, onLogout, onOpenMenu, title }: Props) {
   const displayName = user?.name || user?.email || 'Administrator';
   const initials = displayName.slice(0, 2).toUpperCase();
 

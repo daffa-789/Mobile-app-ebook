@@ -2,11 +2,11 @@ import net from 'node:net';
 import { execSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 
-function stripAnsi(str) {
+function stripAnsi(str: string) {
   return str.replace(/\u001b\[[0-9;]*m/g, '');
 }
 
-function startServer(port) {
+function startServer(port: number) {
   return new Promise<net.Server>((resolve, reject) => {
     const server = net.createServer((socket) => {
       socket.write('echo\n');
@@ -18,7 +18,7 @@ function startServer(port) {
   });
 }
 
-function stopServer(server) {
+function stopServer(server: net.Server) {
   return new Promise<void>((resolve) => {
     server.close(() => resolve());
   });

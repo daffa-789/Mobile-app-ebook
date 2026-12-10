@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { createSecureOauthState, safeDecodeUriComponent } from '../mobile-app/src/lib/authUrl.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const read = (relative) => fs.readFileSync(path.join(ROOT, relative), 'utf8');
+const read = (relative: string) => fs.readFileSync(path.join(ROOT, relative), 'utf8');
 
 test('state OAuth memakai CSPRNG, bukan Math.random', () => {
   const lib = read('mobile-app/src/lib/authUrl.ts');
@@ -68,7 +68,7 @@ test('pembatalan QRIS menunggu server dan polling tidak tumpang tindih', () => {
   assert.match(src, /startPollingStatus\(activeOrder\.orderId\)/, 'gagal batal → polling dilanjut');
   assert.match(src, /pollBusyRef/);
   assert.ok(!src.includes('import { theme }'), 'impor theme mati dibuang');
-  for (const file of ['mobile-app/App.js', 'mobile-app/src/screens/ProfileScreen.tsx']) {
+  for (const file of ['mobile-app/App.tsx', 'mobile-app/src/screens/ProfileScreen.tsx']) {
     assert.ok(!read(file).includes('import { theme }'), `${file} bebas impor theme mati`);
   }
 });
@@ -130,7 +130,7 @@ test('rilis 0.1.9: modul native terlarang tetap tidak dipakai', () => {
   assert.equal(appJson.expo.jsEngine, undefined, 'Hermes tidak boleh dimatikan');
 
   const mobileFiles = [
-    'mobile-app/App.js',
+    'mobile-app/App.tsx',
     'mobile-app/src/screens/AuthScreen.tsx',
     'mobile-app/src/screens/ProScreen.tsx',
     'mobile-app/src/screens/ProfileScreen.tsx',

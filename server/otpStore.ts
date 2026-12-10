@@ -1,31 +1,58 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { supabaseServer } from './db.ts';
+import { requireSupabaseServer } from './db.ts';
 import { logger } from './logger.ts';
+import type { Json } from './types/database.ts';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const FILE_STORE_PATH = path.resolve(__dirname, '..', '.otp-dev-store.json');
 
-let mode = 'unknown';
-let initPromise = null;
+type OtpStoreMode = 'unknown' | 'table' | 'file';
+export type OtpRow = {
+  id: number;
+  email: string;
+  purpose: string;
+  code_hash: string;
+  payload: Json | null;
+  attempts: number | null;
+  expires_at: string;
+  created_at: string | null;
+};
 
-const readFileStore = () => {
+let mode: OtpStoreMode = 'unknown';
+let initPromise: Promise<OtpStoreMode> | null = null;
+
+const isOtpRow = (value: unknown): value is OtpRow => {
+  if (!value || typeof value !== 'object') return false;
+  const row = value as Record<string, unknown>;
+  return (
+    typeof row.id === 'number' &&
+    typeof row.email === 'string' &&
+    typeof row.purpose === 'string' &&
+    typeof row.code_hash === 'string' &&
+    typeof row.expires_at === 'string'
+  );
+};
+
+const readFileStore = (): OtpRow[] => {
   try {
-    const parsed = JSON.parse(fs.readFileSync(FILE_STORE_PATH, 'utf8'));
-    return Array.isArray(parsed) ? parsed : [];
+    const parsed: unknown = JSON.parse(fs.readFileSync(FILE_STORE_PATH, 'utf8'));
+    return Array.isArray(parsed) ? parsed.filter(isOtpRow) : [];
   } catch {
     return [];
   }
 };
 
-const writeFileStore = (rows) => {
+const writeFileStore = (rows: OtpRow[]): void => {
   fs.writeFileSync(FILE_STORE_PATH, JSON.stringify(rows, null, 2), 'utf8');
 };
 
-const isMissingTableError = (error) => {
-  const text = `${error?.code || ''} ${error?.message || ''}`.toLowerCase();
+const isMissingTableError = (error: unknown): boolean => {
+  const record =
+    typeof error === 'object' && error !== null ? (error as Record<string, unknown>) : {};
+  const text = `${record.code || ''} ${record.message || ''}`.toLowerCase();
   return (
     text.includes('42p01') ||
     text.includes('pgrst205') ||
@@ -40,7 +67,10 @@ export const initOtpStore = async () => {
 
   initPromise = (async () => {
     try {
-      const { error } = await supabaseServer.from('email_verifications').select('id').limit(1);
+      const { error } = await requireSupabaseServer()
+        .from('email_verifications')
+        .select('id')
+        .limit(1);
 
       if (!error) {
         mode = 'table';
@@ -84,23 +114,36 @@ const ensureOtpStore = async () => {
   return await initOtpStore();
 };
 
-export const deleteOtpByEmailPurpose = async (email, purpose) => {
+export const deleteOtpByEmailPurpose = async (email: string, purpose: string) => {
   await ensureOtpStore();
   if (mode === 'table') {
-    await supabaseServer
+    const { error } = await requireSupabaseServer()
       .from('email_verifications')
       .delete()
       .eq('email', email)
       .eq('purpose', purpose);
+    if (error) throw error;
     return;
   }
   writeFileStore(readFileStore().filter((r) => !(r.email === email && r.purpose === purpose)));
 };
 
-export const insertOtp = async ({ email, purpose, codeHash, payload, expiresAt }) => {
+export const insertOtp = async ({
+  email,
+  purpose,
+  codeHash,
+  payload,
+  expiresAt,
+}: {
+  email: string;
+  purpose: string;
+  codeHash: string;
+  payload?: Json | null;
+  expiresAt: string;
+}) => {
   await ensureOtpStore();
   if (mode === 'table') {
-    const { error } = await supabaseServer.from('email_verifications').insert({
+    const { error } = await requireSupabaseServer().from('email_verifications').insert({
       email,
       purpose,
       code_hash: codeHash,
@@ -126,17 +169,18 @@ export const insertOtp = async ({ email, purpose, codeHash, payload, expiresAt }
   writeFileStore(rows);
 };
 
-export const findLatestOtp = async (email, purpose) => {
+export const findLatestOtp = async (email: string, purpose: string) => {
   await ensureOtpStore();
   if (mode === 'table') {
-    const { data } = await supabaseServer
+    const { data, error } = await requireSupabaseServer()
       .from('email_verifications')
-      .select('id, code_hash, payload, attempts, expires_at, created_at')
+      .select('id, email, purpose, code_hash, payload, attempts, expires_at, created_at')
       .eq('email', email)
       .eq('purpose', purpose)
       .order('id', { ascending: false })
       .limit(1)
       .maybeSingle();
+    if (error) throw error;
     return data || null;
   }
 
@@ -146,18 +190,21 @@ export const findLatestOtp = async (email, purpose) => {
   return rows[0] || null;
 };
 
-export const incrementOtpAttempts = async (id) => {
+export const incrementOtpAttempts = async (id: number) => {
   await ensureOtpStore();
   if (mode === 'table') {
-    const { data } = await supabaseServer
+    const supabase = requireSupabaseServer();
+    const { data, error: selectError } = await supabase
       .from('email_verifications')
       .select('attempts')
       .eq('id', id)
       .maybeSingle();
-    await supabaseServer
+    if (selectError) throw selectError;
+    const { error: updateError } = await supabase
       .from('email_verifications')
       .update({ attempts: (data?.attempts || 0) + 1 })
       .eq('id', id);
+    if (updateError) throw updateError;
     return;
   }
 
@@ -169,10 +216,14 @@ export const incrementOtpAttempts = async (id) => {
   }
 };
 
-export const deleteOtpById = async (id) => {
+export const deleteOtpById = async (id: number) => {
   await ensureOtpStore();
   if (mode === 'table') {
-    await supabaseServer.from('email_verifications').delete().eq('id', id);
+    const { error } = await requireSupabaseServer()
+      .from('email_verifications')
+      .delete()
+      .eq('id', id);
+    if (error) throw error;
     return;
   }
   writeFileStore(readFileStore().filter((r) => Number(r.id) !== Number(id)));

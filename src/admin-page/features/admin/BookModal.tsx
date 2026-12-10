@@ -1,9 +1,31 @@
 import { useEffect, useRef, useState } from 'react';
+import type { Dispatch, DragEvent, FormEventHandler, SetStateAction } from 'react';
 import { CheckCircle2, FileText, FileUp, ImageUp, Loader2, LockKeyhole, X } from 'lucide-react';
 import { useDialogFocusTrap } from '@lib/useDialogFocusTrap';
 import { layout, typography, controls } from '@lib/styles';
 
-const formatSize = (bytes) => {
+type BookModalForm = {
+  title: string;
+  pages: string;
+  is_locked: boolean;
+  thumbnail: File | string | null;
+  content: File | null;
+  cover_url?: string;
+  content_name?: string;
+  index_text: string;
+};
+type UploadField = 'thumbnail' | 'content';
+type BookModalProps = {
+  isOpen?: boolean;
+  onClose: () => void;
+  bookForm: BookModalForm;
+  setBookForm: Dispatch<SetStateAction<BookModalForm>>;
+  onSubmit: FormEventHandler<HTMLFormElement>;
+  isSavingBook: boolean;
+  editingBookId?: string | null;
+};
+
+const formatSize = (bytes: number) => {
   const size = Number(bytes || 0);
   if (size >= 1024 * 1024) return `${(size / 1024 / 1024).toFixed(2)} MB`;
   return `${(size / 1024).toFixed(1)} KB`;
@@ -22,9 +44,9 @@ export const BookModal = ({
   onSubmit,
   isSavingBook,
   editingBookId = null,
-}) => {
-  const panelRef = useRef(null);
-  const [dragging, setDragging] = useState(null);
+}: BookModalProps) => {
+  const panelRef = useRef<HTMLDivElement>(null);
+  const [dragging, setDragging] = useState<UploadField | null>(null);
   const [thumbnailPreview, setThumbnailPreview] = useState('');
 
   useDialogFocusTrap(panelRef, { isOpen, onClose });
@@ -49,16 +71,16 @@ export const BookModal = ({
 
   if (!isOpen) return null;
 
-  const dropzoneProps = (field) => ({
-    onDragOver: (event) => {
+  const dropzoneProps = (field: UploadField) => ({
+    onDragOver: (event: DragEvent<HTMLDivElement>) => {
       event.preventDefault();
       setDragging(field);
     },
-    onDragLeave: (event) => {
+    onDragLeave: (event: DragEvent<HTMLDivElement>) => {
       event.preventDefault();
       setDragging((current) => (current === field ? null : current));
     },
-    onDrop: (event) => {
+    onDrop: (event: DragEvent<HTMLDivElement>) => {
       event.preventDefault();
       setDragging(null);
       const file = event.dataTransfer?.files?.[0];
@@ -66,7 +88,7 @@ export const BookModal = ({
     },
   });
 
-  const isDragging = (field) => dragging === field;
+  const isDragging = (field: UploadField) => dragging === field;
 
   return (
     <div

@@ -12,6 +12,15 @@ import { Feather } from '@expo/vector-icons';
 import { theme } from '../theme';
 import { AuthField } from './AuthField';
 
+type ForgotPasswordViewProps = {
+  identifier: string;
+  onChangeIdentifier: (value: string) => void;
+  errorMessage: string;
+  isSubmitting: boolean;
+  onSubmit: () => void;
+  onBack: () => void;
+};
+
 /**
  * Tampilan pengajuan pemulihan kata sandi (email atau nomor WhatsApp).
  */
@@ -22,7 +31,7 @@ export const ForgotPasswordView = ({
   isSubmitting,
   onSubmit,
   onBack,
-}) => (
+}: ForgotPasswordViewProps) => (
   <KeyboardAvoidingView
     style={styles.keyboardAvoid}
     behavior={Platform.OS === 'ios' ? 'padding' : undefined}

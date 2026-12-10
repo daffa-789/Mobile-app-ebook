@@ -33,4 +33,6 @@ export const RESET_UNIFORM_WA_RESPONSE = {
 export const OTP_VALIDITY_LABEL = 'berlaku 10 menit';
 
 /** Pesan galat pertama dari hasil `safeParse` Zod. */
-export const firstIssueMessage = (parsed) => parsed.error.issues[0]?.message || 'Input tidak valid';
+export const firstIssueMessage = (parsed: {
+  error: { issues: Array<{ message?: string }> };
+}) => parsed.error.issues[0]?.message || 'Input tidak valid';

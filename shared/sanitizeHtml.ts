@@ -30,7 +30,7 @@ const JAVASCRIPT_URL_REGEX =
   /\s+(?:href|src|action)\s*=\s*(?:"\s*(?:javascript|vbscript):[^"]*"|'\s*(?:javascript|vbscript):[^']*'|(?:javascript|vbscript):[^\s>]+)/gi;
 const CSS_EXPRESSION_REGEX = /style\s*=\s*(?:"[^"]*expression\([^"]*"|'[^']*expression\([^']*')/gi;
 
-function sanitizeForNode(html) {
+function sanitizeForNode(html: string) {
   let previous;
   let cleaned = html;
   do {
@@ -47,7 +47,7 @@ function sanitizeForNode(html) {
     .trim();
 }
 
-export function sanitizeHtml(rawHtml) {
+export function sanitizeHtml(rawHtml: unknown) {
   if (typeof rawHtml !== 'string' || !rawHtml.trim()) return '';
   if (typeof DOMPurify.sanitize === 'function') {
     return DOMPurify.sanitize(rawHtml, HTML_ONLY_PROFILE).trim();

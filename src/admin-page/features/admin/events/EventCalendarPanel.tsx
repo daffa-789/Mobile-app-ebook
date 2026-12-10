@@ -2,6 +2,20 @@ import { Calendar, ChevronLeft, ChevronRight } from 'lucide-react';
 import { DAY_NAMES, MONTH_NAMES } from '@lib/date';
 import { layout } from '@lib/styles';
 import { CATEGORY_STYLE, EVENT_CATEGORIES } from './constants';
+import type { AdminEvent } from '@lib/adminTypes';
+import { getCalendarMonthGrid } from '@lib/date';
+
+type Props = {
+  calMonth: number;
+  calYear: number;
+  calendarGrid: ReturnType<typeof getCalendarMonthGrid>;
+  eventsByDate: Map<string, AdminEvent[]>;
+  selectedCalDate: string;
+  onSelectDate: (date: string) => void;
+  onPrevMonth: () => void;
+  onNextMonth: () => void;
+  onGoToday: () => void;
+};
 
 export const EventCalendarPanel = ({
   calMonth,
@@ -13,7 +27,7 @@ export const EventCalendarPanel = ({
   onPrevMonth,
   onNextMonth,
   onGoToday,
-}) => (
+}: Props) => (
   <>
     <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-cream-200">
       <div>

@@ -15,7 +15,7 @@ export const COPIED_MESSAGE = 'berhasil di salin';
  * @param {string} text - Teks yang akan disalin
  * @returns {Promise<{ success: boolean, error?: string }>}
  */
-export const copyTextWithToast = async (text) => {
+export const copyTextWithToast = async (text: string) => {
   const value = String(text || '').trim();
   if (!value) return { success: false, error: 'Tautan belum tersedia.' };
 

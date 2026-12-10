@@ -12,7 +12,7 @@ import {
 import { Feather } from '@expo/vector-icons';
 /* Reader PDF native: berkas dirender di dalam aplikasi (bukan Chrome Custom
  * Tab), sehingga tidak ada bilah alamat maupun tombol unduh bawaan browser. */
-import Pdf from 'react-native-pdf';
+import Pdf, { type PdfError, type PdfRef } from 'react-native-pdf';
 /* Proteksi isi buku: FLAG_SECURE hanya selama layar pembaca terbuka, untuk
  * SEMUA format naskah (PDF sekarang, DOCX/TXT kelak). Hook resmi menyalakan
  * pencegahan saat komponen dipasang dan melepasnya otomatis saat unmount,
@@ -26,23 +26,37 @@ import { apiRequest } from '../api/client.ts';
 import { htmlToPlainText, paginateText, buildReaderFallback } from '../lib/catalog.ts';
 import { HighlightedText } from '../components/HighlightedText';
 import { BookSearchPanel } from '../components/BookSearchPanel';
+import { getErrorMessage } from '../lib/errors';
+import type { Book } from '../types';
+
+type ReaderScreenProps = {
+  book: Book;
+  onBack: () => void;
+  initialSearchQuery?: string;
+  initialPage?: number;
+};
+
+type PagePreview = {
+  pageNumber: number;
+  text: string;
+};
 
 export const ReaderScreen = ({
   book,
   onBack,
   initialSearchQuery = '',
   initialPage = 1,
-}) => {
+}: ReaderScreenProps) => {
   /* Dipanggil sebelum cabang `if (isPdf)`, sehingga buku DOCX/TXT yang kelak
    * ditambahkan otomatis terlindungi tanpa perubahan kode. Kunci unik mencegah
    * bentrok bila di kemudian hari ada guard lain di aplikasi. */
   usePreventScreenCapture('wahidiyah-reader');
 
   const { isDownloaded, downloadBook, deleteDownloadedBook } = useBooks();
-  const pdfRef = useRef(null);
+  const pdfRef = useRef<PdfRef | null>(null);
 
-  const [pdfUrl, setPdfUrl] = useState(null);
-  const [pdfStatus, setPdfStatus] = useState('idle');
+  const [pdfUrl, setPdfUrl] = useState<string | null>(null);
+  const [pdfStatus, setPdfStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle');
   const [pdfError, setPdfError] = useState('');
   const [pdfReloadToken, setPdfReloadToken] = useState(0);
   const [pdfTargetPage, setPdfTargetPage] = useState(Math.max(1, Number(initialPage) || 1));
@@ -51,15 +65,15 @@ export const ReaderScreen = ({
 
   const [fontSize, setFontSize] = useState(16);
   const [currentPage, setCurrentPage] = useState(Math.max(1, Number(initialPage) || 1));
-  const [pages, setPages] = useState([]);
+  const [pages, setPages] = useState<string[]>([]);
   const [isLoadingContent, setIsLoadingContent] = useState(true);
-  const [contentError, setContentError] = useState(null);
+  const [contentError, setContentError] = useState<string | null>(null);
   const [fullContentText, setFullContentText] = useState('');
 
   const [searchVisible, setSearchVisible] = useState(false);
-  const [searchInitialTab, setSearchInitialTab] = useState('search');
+  const [searchInitialTab, setSearchInitialTab] = useState<'search' | 'index'>('search');
   const [activeSearchQuery, setActiveSearchQuery] = useState(initialSearchQuery || '');
-  const [pageHighlightModal, setPageHighlightModal] = useState(null);
+  const [pageHighlightModal, setPageHighlightModal] = useState<PagePreview | null>(null);
   const [pageHighlightLoading, setPageHighlightLoading] = useState(false);
 
   const isPdf =
@@ -98,7 +112,7 @@ export const ReaderScreen = ({
       })
       .catch((error) => {
         if (!isMounted) return;
-        setPdfError(error?.message || 'Gagal menyiapkan PDF. Periksa koneksi lalu coba lagi.');
+        setPdfError(getErrorMessage(error, 'Gagal menyiapkan PDF. Periksa koneksi lalu coba lagi.'));
         setPdfStatus('error');
       });
 
@@ -148,7 +162,10 @@ export const ReaderScreen = ({
           setPages(paginateText(fallback));
         }
       } catch (err) {
-        console.warn('[ReaderScreen] Gagal memuat naskah HTML:', err.message);
+        console.warn(
+          '[ReaderScreen] Gagal memuat naskah HTML:',
+          getErrorMessage(err, 'Kesalahan tidak diketahui'),
+        );
         if (isMounted) {
           const fallback = book.sample_text || buildReaderFallback(book);
           setFullContentText(fallback);
@@ -171,12 +188,12 @@ export const ReaderScreen = ({
   const safeCurrentPage = Math.min(Math.max(1, currentPage), totalPages);
   const currentContent = pages[safeCurrentPage - 1] || fullContentText || 'Naskah belum tersedia.';
 
-  const openSearchPanel = (tab = 'search') => {
+  const openSearchPanel = (tab: 'search' | 'index' = 'search') => {
     setSearchInitialTab(tab);
     setSearchVisible(true);
   };
 
-  const handleJumpToPage = (pageNum, queryText) => {
+  const handleJumpToPage = (pageNum: number, queryText: string) => {
     const target = Math.max(1, Number(pageNum) || 1);
     if (typeof queryText === 'string') {
       setActiveSearchQuery(queryText);
@@ -242,7 +259,7 @@ export const ReaderScreen = ({
   };
 
   if (isPdf) {
-    const handlePdfError = (error) => {
+    const handlePdfError = (error: PdfError) => {
       const message =
         typeof error === 'string' ? error : error?.message || 'Berkas PDF tidak dapat ditampilkan.';
       setPdfError(message);

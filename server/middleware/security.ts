@@ -2,6 +2,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import compression from 'compression';
 import express from 'express';
+import type { Application } from 'express';
 import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
 import {
   ALLOWED_ORIGINS,
@@ -35,7 +36,7 @@ export const responseCompression = compression({ threshold: 1024 });
 
 export const jsonBody = express.json({ limit: '1mb' });
 
-export const trustProxy = (app) => {
+export const trustProxy = (app: Application): void => {
   app.set('trust proxy', TRUST_PROXY);
 };
 

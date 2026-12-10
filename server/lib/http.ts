@@ -1,41 +1,52 @@
+import type { NextFunction, Request, RequestHandler, Response } from 'express';
 import { CONTENT_MIME_BY_EXTENSION } from './constants.ts';
 
 export const DB_DOWN_MESSAGE =
   'Layanan database Cloud sedang sibuk atau tidak terjangkau. Silakan periksa koneksi internet Anda.';
 
-export const isDbDown = (error) =>
-  error?.code === 'ECONNREFUSED' || Boolean(error?.message?.includes('ECONNREFUSED'));
+const errorRecord = (error: unknown): Record<string, unknown> | null =>
+  typeof error === 'object' && error !== null ? (error as Record<string, unknown>) : null;
+
+export const isDbDown = (error: unknown) => {
+  const record = errorRecord(error);
+  return (
+    record?.code === 'ECONNREFUSED' ||
+    (typeof record?.message === 'string' && record.message.includes('ECONNREFUSED'))
+  );
+};
 
 const includeErrorDetail = process.env.NODE_ENV === 'development';
 
-export const fail = (res, error) => {
+export const fail = (res: Response, error: unknown) => {
+  const record = errorRecord(error);
+  const message = error instanceof Error ? error.message : undefined;
   /* Service layer melempar Error ber-`statusCode` untuk kegagalan yang memang
    * bagian aturan bisnis (lihat lib/errors.js). Terjemahkan apa adanya supaya
    * route tidak perlu menulis cabang status satu per satu.
    */
-  if (error?.statusCode) {
-    return res.status(error.statusCode).json({
+  if (typeof record?.statusCode === 'number') {
+    return res.status(record.statusCode).json({
       success: false,
-      message: error.message,
-      ...(error.extra || {}),
+      message,
+      ...(typeof record.extra === 'object' && record.extra !== null ? record.extra : {}),
     });
   }
   if (isDbDown(error)) {
     return res.status(503).json({
       success: false,
       message: DB_DOWN_MESSAGE,
-      error: includeErrorDetail ? error.message : undefined,
+      error: includeErrorDetail ? message : undefined,
       isDatabaseError: true,
     });
   }
   return res.status(500).json({
     success: false,
-    error: includeErrorDetail ? error.message : undefined,
+    error: includeErrorDetail ? message : undefined,
   });
 };
 
-export const internalErrorDetail = (error, exposeDetail = includeErrorDetail) =>
-  exposeDetail ? error?.message : undefined;
+export const internalErrorDetail = (error: unknown, exposeDetail = includeErrorDetail) =>
+  exposeDetail && error instanceof Error ? error.message : undefined;
 
 /**
  * Helper jawaban galat 4xx — memampatkan pola yang sebelumnya ditulis tangan
@@ -52,7 +63,9 @@ export const internalErrorDetail = (error, exposeDetail = includeErrorDetail) =>
  * `isDatabaseError`) — tanpa itu, pemanggil kembali menulis objek manual
  * dan helper-nya jadi setengah berguna.
  */
-const reject = (status: number) => (res, message: string, extra?: Record<string, unknown>) =>
+const reject =
+  (status: number) =>
+  (res: Response, message: string, extra?: Record<string, unknown>) =>
   res.status(status).json({ success: false, message, ...extra });
 
 export const badRequest = reject(400);
@@ -61,35 +74,42 @@ export const forbidden = reject(403);
 export const notFound = reject(404);
 export const conflict = reject(409);
 
-export const authFailureMessage = (error, exposeDetail = includeErrorDetail) =>
-  exposeDetail
-    ? error?.message || 'Terjadi kesalahan pada server'
-    : 'Terjadi kesalahan pada server';
+export const authFailureMessage = (error: unknown, exposeDetail = includeErrorDetail) =>
+  exposeDetail && error instanceof Error ? error.message : 'Terjadi kesalahan pada server';
 
 /**
  * Bungkus handler async route Express untuk menangkap error dan mengalihkannya ke fail(res, error).
  * @param {Function} handler - Fungsi handler route Express (req, res, next)
  * @returns {Function} Express middleware wrapper
  */
-export const wrap = (handler) => async (req, res, next) => {
-  try {
-    await handler(req, res, next);
-  } catch (error) {
-    fail(res, error);
-  }
-};
+export const wrap = (
+  handler: (req: Request, res: Response, next: NextFunction) => unknown,
+): RequestHandler =>
+  async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      await handler(req, res, next);
+    } catch (error) {
+      fail(res, error);
+    }
+  };
 
 /**
  * Tentukan MIME type konten buku yang aman dari ekstensi berkas.
  * @param {Object} book - Objek buku dengan properti content_extension
  * @returns {string} MIME type kanonis yang aman
  */
-export const safeContentMime = (book) =>
-  CONTENT_MIME_BY_EXTENSION[
-    String(book?.content_extension || '')
-      .replace('.', '')
-      .toLowerCase()
-  ] || 'application/octet-stream';
+export const safeContentMime = (book: unknown) => {
+  const extension =
+    typeof book === 'object' && book !== null && 'content_extension' in book
+      ? book.content_extension
+      : '';
+  const key = String(extension || '')
+    .replace('.', '')
+    .toLowerCase();
+  return Object.hasOwn(CONTENT_MIME_BY_EXTENSION, key)
+    ? CONTENT_MIME_BY_EXTENSION[key as keyof typeof CONTENT_MIME_BY_EXTENSION]
+    : 'application/octet-stream';
+};
 
 const DATA_URL_PATTERN = /^data:([^;]+);base64,(.+)$/;
 
@@ -101,7 +121,7 @@ const DATA_URL_PATTERN = /^data:([^;]+);base64,(.+)$/;
  * @returns {boolean} True jika berhasil disajikan, false jika bukan data URL
  */
 export const sendDataUrl = (
-  res,
+  res: Response,
   url: string,
   { contentType, cacheControl }: { contentType?: string; cacheControl?: string } = {},
 ) => {
@@ -131,5 +151,8 @@ export const sendDataUrl = (
  * @param {{ message: string, user: object }} result - Hasil gerbang pembelian
  * @returns {import('express').Response} Respons JSON
  */
-export const replyAlreadyPro = (res, result) =>
+export const replyAlreadyPro = (
+  res: Response,
+  result: { message: string; user: unknown },
+) =>
   res.json({ success: true, alreadyPro: true, message: result.message, user: result.user });

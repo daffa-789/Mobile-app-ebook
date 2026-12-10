@@ -1,4 +1,4 @@
-import { BaseWhatsAppProvider } from './base.ts';
+import { BaseWhatsAppProvider, type OtpDeliveryResult } from './base.ts';
 import { logger } from '../logger.ts';
 
 /**
@@ -19,7 +19,11 @@ export class DemoProvider extends BaseWhatsAppProvider {
     phone,
     code,
     purpose = 'register',
-  }): Promise<Record<string, unknown>> {
+  }: {
+    phone: string;
+    code: string;
+    purpose?: string;
+  }): Promise<OtpDeliveryResult> {
     logger.info('WHATSAPP', `[DEMO OTP] Pesan ke ${phone}: Kode = ${code}`, {
       purpose,
       mode: 'demo (kredensial gateway belum diisi atau provider=demo)',

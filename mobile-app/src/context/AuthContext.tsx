@@ -6,13 +6,72 @@ import { apiRequest, setUnauthorizedHandler } from '../api/client';
 import { clearSessionToken, getSessionToken, storeSessionToken } from '../lib/sessionToken';
 import { configureGoogleNative, signInWithGoogleNative } from '../lib/googleNative';
 import { safeDecodeUriComponent } from '../lib/authUrl';
+import { getErrorMessage, getErrorStatus } from '../lib/errors';
+import type { ProviderProps, UserProfile } from '../types';
 
-const AuthContext = createContext(null);
+export type AuthResult = {
+  success: boolean;
+  error?: string;
+  cancelled?: boolean;
+  timedOut?: boolean;
+  alreadyHandled?: boolean;
+  user?: UserProfile;
+  requiresVerification?: boolean;
+  method?: string;
+  identifier?: string;
+  devOtp?: string;
+  message?: string;
+  token?: string;
+};
+
+type AuthContextValue = {
+  user: UserProfile | null;
+  sessionToken: string | null;
+  loading: boolean;
+  isAuthenticated: boolean;
+  isPro: boolean;
+  entitlementNow: number;
+  login: (emailOrPhone: string, password: string) => Promise<AuthResult>;
+  register: (input: {
+    fullName: string;
+    email: string;
+    phone: string;
+    password: string;
+  }) => Promise<AuthResult>;
+  verifyRegistration: (input: {
+    identifier?: string;
+    email?: string;
+    phone?: string;
+    code: string;
+  }) => Promise<AuthResult>;
+  resendVerification: (input: {
+    identifier: string;
+    method?: string;
+    purpose?: string;
+  }) => Promise<AuthResult>;
+  requestPasswordReset: (input: { identifier: string; method?: string }) => Promise<AuthResult>;
+  resetPassword: (input: {
+    identifier?: string;
+    email?: string;
+    phone?: string;
+    code: string;
+    password: string;
+    method?: string;
+  }) => Promise<AuthResult>;
+  startGoogleLogin: () => Promise<AuthResult>;
+  startGoogleMobile: () => Promise<AuthResult>;
+  exchangeGoogleCode: (code: string) => Promise<AuthResult>;
+  refreshSession: () => Promise<AuthResult>;
+  updateUser: (updatedData: Partial<UserProfile>) => Promise<AuthResult>;
+  logout: () => Promise<void>;
+};
+
+const AuthContext = createContext<AuthContextValue | null>(null);
 
 const MAX_TIMEOUT_MS = 2_147_483_647;
 const isDateValue = (value: unknown): value is Date => value instanceof Date;
 
-const hasActiveProEntitlement = (user, now = Date.now()) => {
+const hasActiveProEntitlement = (user: UserProfile | null, now = Date.now()) => {
   const hasProFlag =
     user?.is_pro === true ||
     user?.is_pro === 1 ||
@@ -32,19 +91,19 @@ const hasActiveProEntitlement = (user, now = Date.now()) => {
   return Number.isFinite(expiresAtMs) && Number.isFinite(nowMs) && expiresAtMs > nowMs;
 };
 
-export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(null);
-  const [sessionToken, setSessionToken] = useState(null);
+export const AuthProvider = ({ children }: ProviderProps) => {
+  const [user, setUser] = useState<UserProfile | null>(null);
+  const [sessionToken, setSessionToken] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [entitlementNow, setEntitlementNow] = useState(() => Date.now());
   /* Kode sesi Google sekali pakai bisa datang dua kali: dari hasil
    * openAuthSessionAsync dan dari deep link App.js. Set ini memastikan
    * penukaran hanya dilakukan sekali untuk kode yang sama. */
-  const handledGoogleCodesRef = useRef(new Set());
+  const handledGoogleCodesRef = useRef(new Set<string>());
   /* Chrome Custom Tab tidak bisa ditutup dari JS di Android. Setelah timeout
    * 120 dtk UI boleh pulang, tetapi sesi lama masih bisa hidup; ref ini
    * mencegah tab kedua dibuka sebelum sesi pertama benar-benar selesai. */
-  const browserSessionRef = useRef(null);
+  const browserSessionRef = useRef<ReturnType<typeof WebBrowser.openAuthSessionAsync> | null>(null);
 
   const rawProExpiry = user?.subscription_expires_at ?? user?.subscriptionExpiresAt ?? null;
   const proExpiryMs =
@@ -60,8 +119,8 @@ export const AuthProvider = ({ children }) => {
       if (nextState === 'active') refreshEntitlementClock();
     });
 
-    let expiryTimer;
-    if (Number.isFinite(proExpiryMs)) {
+    let expiryTimer: ReturnType<typeof setTimeout> | undefined;
+    if (proExpiryMs !== null && Number.isFinite(proExpiryMs)) {
       const refreshAtExpiry = () => {
         const remainingMs = proExpiryMs - Date.now();
         if (remainingMs <= 0) {
@@ -91,7 +150,7 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   // Simpan sesi ke penyimpanan lokal & SecureStore
-  const persistSession = useCallback(async (token, profile) => {
+  const persistSession = useCallback(async (token: string, profile: UserProfile) => {
     try {
       if (token) {
         await storeSessionToken(token);
@@ -179,14 +238,15 @@ export const AuthProvider = ({ children }) => {
           }
         } catch (verifyErr) {
           // Jika 401 atau 403, sesi sudah tidak sah di server
-          if (verifyErr.status === 401 || verifyErr.status === 403) {
+          const status = getErrorStatus(verifyErr);
+          if (status === 401 || status === 403) {
             console.warn('[AuthContext] Token sudah kedaluwarsa saat validasi boot.');
             if (isMounted) await clearSession();
           } else {
             // Galat koneksi / offline: pertahankan sesi lokal agar pengguna tetap bisa membaca offline
             console.warn(
               '[AuthContext] Verifikasi online gagal, menggunakan sesi offline:',
-              verifyErr.message,
+              getErrorMessage(verifyErr, 'Kesalahan tidak diketahui'),
             );
           }
         }
@@ -205,7 +265,7 @@ export const AuthProvider = ({ children }) => {
     };
   }, [clearSession]);
 
-  const login = async (emailOrPhone, password) => {
+  const login = async (emailOrPhone: string, password: string): Promise<AuthResult> => {
     try {
       const res = await apiRequest('/api/auth/login', {
         method: 'POST',
@@ -223,10 +283,11 @@ export const AuthProvider = ({ children }) => {
       setUser(profile);
       return { success: true, user: profile };
     } catch (err) {
-      if (err.status && err.status >= 400 && err.status < 500) {
+      const status = getErrorStatus(err);
+      if (status && status >= 400 && status < 500) {
         return {
           success: false,
-          error: err.message || 'Email atau password belum sesuai.',
+          error: getErrorMessage(err, 'Email atau password belum sesuai.'),
         };
       }
       return {
@@ -236,7 +297,17 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  const register = async ({ fullName, email, phone, password }) => {
+  const register = async ({
+    fullName,
+    email,
+    phone,
+    password,
+  }: {
+    fullName: string;
+    email: string;
+    phone: string;
+    password: string;
+  }): Promise<AuthResult> => {
     try {
       const res = await apiRequest('/api/auth/register', {
         method: 'POST',
@@ -258,10 +329,11 @@ export const AuthProvider = ({ children }) => {
         message: res.message || 'Kode verifikasi telah dikirimkan ke email Anda.',
       };
     } catch (err) {
-      if (err.status && err.status >= 400 && err.status < 500) {
+      const status = getErrorStatus(err);
+      if (status && status >= 400 && status < 500) {
         return {
           success: false,
-          error: err.message || 'Pendaftaran belum dapat diproses.',
+          error: getErrorMessage(err, 'Pendaftaran belum dapat diproses.'),
         };
       }
       return {
@@ -271,7 +343,17 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  const verifyRegistration = async ({ identifier, email, phone, code }) => {
+  const verifyRegistration = async ({
+    identifier,
+    email,
+    phone,
+    code,
+  }: {
+    identifier?: string;
+    email?: string;
+    phone?: string;
+    code: string;
+  }): Promise<AuthResult> => {
     try {
       const res = await apiRequest('/api/auth/verify-registration', {
         method: 'POST',
@@ -298,12 +380,20 @@ export const AuthProvider = ({ children }) => {
     } catch (err) {
       return {
         success: false,
-        error: err.message || 'Kode verifikasi tidak valid atau telah kedaluwarsa.',
+        error: getErrorMessage(err, 'Kode verifikasi tidak valid atau telah kedaluwarsa.'),
       };
     }
   };
 
-  const resendVerification = async ({ identifier, method = 'email', purpose = 'registration' }) => {
+  const resendVerification = async ({
+    identifier,
+    method = 'email',
+    purpose = 'registration',
+  }: {
+    identifier: string;
+    method?: string;
+    purpose?: string;
+  }): Promise<AuthResult> => {
     try {
       const res = await apiRequest('/api/auth/resend-verification', {
         method: 'POST',
@@ -321,12 +411,18 @@ export const AuthProvider = ({ children }) => {
     } catch (err) {
       return {
         success: false,
-        error: err.message || 'Gagal mengirim ulang kode verifikasi.',
+        error: getErrorMessage(err, 'Gagal mengirim ulang kode verifikasi.'),
       };
     }
   };
 
-  const requestPasswordReset = async ({ identifier, method = 'email' }) => {
+  const requestPasswordReset = async ({
+    identifier,
+    method = 'email',
+  }: {
+    identifier: string;
+    method?: string;
+  }): Promise<AuthResult> => {
     try {
       const res = await apiRequest('/api/auth/request-password-reset', {
         method: 'POST',
@@ -347,12 +443,26 @@ export const AuthProvider = ({ children }) => {
     } catch (err) {
       return {
         success: false,
-        error: err.message || 'Gagal mengajukan pemulihan kata sandi.',
+        error: getErrorMessage(err, 'Gagal mengajukan pemulihan kata sandi.'),
       };
     }
   };
 
-  const resetPassword = async ({ identifier, email, phone, code, password, method = 'email' }) => {
+  const resetPassword = async ({
+    identifier,
+    email,
+    phone,
+    code,
+    password,
+    method = 'email',
+  }: {
+    identifier?: string;
+    email?: string;
+    phone?: string;
+    code: string;
+    password: string;
+    method?: string;
+  }): Promise<AuthResult> => {
     try {
       const res = await apiRequest('/api/auth/reset-password', {
         method: 'POST',
@@ -372,7 +482,7 @@ export const AuthProvider = ({ children }) => {
     } catch (err) {
       return {
         success: false,
-        error: err.message || 'Gagal memperbarui kata sandi.',
+        error: getErrorMessage(err, 'Gagal memperbarui kata sandi.'),
       };
     }
   };
@@ -408,8 +518,8 @@ export const AuthProvider = ({ children }) => {
       };
       sessionPromise.then(releaseSession, releaseSession);
 
-      let timeoutId;
-      const timeoutPromise = new Promise((resolve) => {
+      let timeoutId: ReturnType<typeof setTimeout> | undefined;
+      const timeoutPromise = new Promise<{ type: 'timeout' }>((resolve) => {
         timeoutId = setTimeout(() => resolve({ type: 'timeout' }), 120000);
       });
       let result;
@@ -451,7 +561,10 @@ export const AuthProvider = ({ children }) => {
        * App.js akan menutup sheet begitu `user` terisi. */
       return { success: false, cancelled: true, error: 'Login Google dibatalkan.' };
     } catch (err) {
-      return { success: false, error: err.message || 'Gagal memulai otorisasi Google.' };
+      return {
+        success: false,
+        error: getErrorMessage(err, 'Gagal memulai otorisasi Google.'),
+      };
     }
   };
 
@@ -479,7 +592,7 @@ export const AuthProvider = ({ children }) => {
       }
       return { success: false, error: 'Sesi Google tidak valid. Coba lagi.' };
     } catch (err) {
-      return { success: false, error: err.message || 'Gagal masuk dengan Google.' };
+      return { success: false, error: getErrorMessage(err, 'Gagal masuk dengan Google.') };
     }
   };
 
@@ -487,7 +600,7 @@ export const AuthProvider = ({ children }) => {
    * fungsi ini. Tanpa identitas stabil, listener didaftarkan ulang tiap render
    * dan kode sekali-pakai berisiko ditukar dua kali. */
   const exchangeGoogleCode = useCallback(
-    async (code) => {
+    async (code: string): Promise<AuthResult> => {
       const cleanCode = typeof code === 'string' ? code.trim() : '';
       if (!cleanCode) {
         return { success: false, error: 'Kode otentikasi Google tidak ditemukan.' };
@@ -513,7 +626,10 @@ export const AuthProvider = ({ children }) => {
         return { success: false, error: 'Kode otentikasi Google tidak valid.' };
       } catch (err) {
         handledGoogleCodesRef.current.delete(cleanCode);
-        return { success: false, error: err.message || 'Gagal menukar kode otorisasi Google.' };
+        return {
+          success: false,
+          error: getErrorMessage(err, 'Gagal menukar kode otorisasi Google.'),
+        };
       }
     },
     [persistSession],
@@ -530,11 +646,11 @@ export const AuthProvider = ({ children }) => {
       }
       return { success: false };
     } catch (err) {
-      return { success: false, error: err.message };
+      return { success: false, error: getErrorMessage(err, 'Gagal memperbarui sesi.') };
     }
   };
 
-  const updateUser = async (updatedData) => {
+  const updateUser = async (updatedData: Partial<UserProfile>): Promise<AuthResult> => {
     const nextUser = { ...user, ...updatedData };
     setUser(nextUser);
     await AsyncStorage.setItem('@user_profile', JSON.stringify(nextUser));
@@ -573,4 +689,8 @@ export const AuthProvider = ({ children }) => {
   );
 };
 
-export const useAuth = () => useContext(AuthContext);
+export const useAuth = (): AuthContextValue => {
+  const context = useContext(AuthContext);
+  if (!context) throw new Error('useAuth must be used within an AuthProvider.');
+  return context;
+};

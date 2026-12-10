@@ -29,14 +29,19 @@ export const vapidConfig = () => ({
 const MISSING_SCHEMA_CODES = new Set(['42P01', '42703']);
 
 /** Galat "tabel/kolom belum ada" (kode PostgreSQL) atau pesan turunannya. */
-const isMissingSchema = (error) =>
-  MISSING_SCHEMA_CODES.has(error?.code) ||
+type DatabaseError = { code?: string; message?: string } | null | undefined;
+
+const isMissingSchema = (error: DatabaseError): error is Exclude<DatabaseError, null | undefined> =>
+  (typeof error?.code === 'string' && MISSING_SCHEMA_CODES.has(error.code)) ||
   /does not exist|schema cache/i.test(String(error?.message || ''));
 
 let schemaWarningLogged = false;
 
 /** Peringatkan sekali per proses bahwa skema push belum lengkap. */
-const warnSchemaOnce = (error, scope) => {
+const warnSchemaOnce = (
+  error: Exclude<DatabaseError, null | undefined>,
+  scope: string,
+) => {
   if (schemaWarningLogged) return;
   schemaWarningLogged = true;
   logger.warn(scope, 'Tabel/kolom Web Push belum ada — fitur notifikasi dilewati', {
@@ -58,7 +63,7 @@ const warnSchemaOnce = (error, scope) => {
  * @param {string} [scope] - Label log
  * @returns {boolean} `true` bila galatnya karena skema belum lengkap
  */
-export const noteSchemaMissing = (error, scope = 'PUSH') => {
+export const noteSchemaMissing = (error: DatabaseError, scope = 'PUSH'): boolean => {
   if (!isMissingSchema(error)) return false;
   warnSchemaOnce(error, scope);
   return true;

@@ -13,9 +13,9 @@
  * sehingga tidak tertimpa oleh fallback. Ini yang membuat `is_pro: false`
  * tidak keliru jatuh ke default.
  */
-type RawRecord = Record<string, any>;
+type RawRecord = Record<string, unknown>;
 
-const pick = (source: RawRecord | null | undefined, ...keys: string[]) => {
+const pick = (source: RawRecord | null | undefined, ...keys: string[]): unknown => {
   if (!source) return undefined;
   for (const key of keys) {
     const value = source[key];
@@ -24,7 +24,7 @@ const pick = (source: RawRecord | null | undefined, ...keys: string[]) => {
   return undefined;
 };
 
-const EVENT_BADGE_COLORS = {
+const EVENT_BADGE_COLORS: Record<string, string> = {
   Mujahadah: 'bg-brand-50 text-brand-800 border-brand-200',
   Pengajian: 'bg-brand-50 text-brand-800 border-brand-200',
   Kubro: 'bg-brand-50 text-brand-800 border-brand-200',
@@ -88,14 +88,17 @@ export const normalizeBook = (book: RawRecord = {}) => ({
   coverUrl:
     book.cover_url ||
     book.coverUrl ||
-    (book.has_thumbnail ? `/api/books/${encodeURIComponent(book.id)}/thumbnail` : null),
+    (book.has_thumbnail
+      ? `/api/books/${encodeURIComponent(String(book.id ?? ''))}/thumbnail`
+      : null),
   contentUrl:
     book.contentUrl ||
-    (book.has_content ? `/api/books/${encodeURIComponent(book.id)}/content` : null),
+    (book.has_content ? `/api/books/${encodeURIComponent(String(book.id ?? ''))}/content` : null),
   contentName: pick(book, 'content_name', 'contentName') || null,
   contentType:
-    pick(book, 'content_type', 'contentType') || (book.content_extension || '').replace('.', ''),
-  contentExtension: book.content_extension || '',
+    pick(book, 'content_type', 'contentType') ||
+    (typeof book.content_extension === 'string' ? book.content_extension.replace('.', '') : ''),
+  contentExtension: typeof book.content_extension === 'string' ? book.content_extension : '',
   hasContent: Boolean(pick(book, 'has_content', 'hasContent')),
   createdAt: pick(book, 'created_at', 'createdAt') || null,
 });
@@ -104,7 +107,7 @@ export const normalizeEvent = (event: RawRecord = {}) => {
   const dateStr = String(pick(event, 'event_date', 'date') ?? '').slice(0, 10);
   const timeStart = pick(event, 'time_start', 'timeStart') || '';
   const timeEnd = pick(event, 'time_end', 'timeEnd') || '';
-  const category = event.category || '';
+  const category = typeof event.category === 'string' ? event.category : '';
   return {
     id: event.id,
     title: event.title || 'Tanpa judul',

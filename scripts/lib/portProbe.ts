@@ -8,8 +8,12 @@
 import net from 'net';
 
 /** `true` bila ada yang menyimak di port tersebut (atau host tidak bisa dihubungi dalam `timeout`). */
-export function probePort(port, host = '127.0.0.1', timeout = 1000) {
-  return new Promise((resolve) => {
+export function probePort(
+  port: number,
+  host = '127.0.0.1',
+  timeout = 1000,
+): Promise<boolean> {
+  return new Promise<boolean>((resolve) => {
     const socket = new net.Socket();
     let done = false;
     socket.setTimeout(timeout);

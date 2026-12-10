@@ -2,8 +2,11 @@
  * Membuat penyimpanan warm-up katalog sekali konsumsi untuk sebuah aplikasi.
  * Daftar endpoint dapat berbeda, sementara perilaku promise-nya tetap sama.
  */
-export const createCatalogWarmup = (apiJson, paths) => {
-  const warmup = new Map();
+export const createCatalogWarmup = <T>(
+  apiJson: (path: string) => Promise<T>,
+  paths: readonly string[],
+) => {
+  const warmup = new Map<string, Promise<T>>();
 
   for (const path of paths) {
     try {
@@ -17,7 +20,7 @@ export const createCatalogWarmup = (apiJson, paths) => {
   }
 
   return {
-    takeWarmCatalogResponse(path) {
+    takeWarmCatalogResponse(path: string) {
       const promise = warmup.get(path) ?? null;
       warmup.delete(path);
       return promise;

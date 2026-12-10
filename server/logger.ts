@@ -3,7 +3,11 @@
    NO_COLOR dipasang — log yang di-pipe ke berkas tetap bersih. */
 const ansiEnabled = Boolean(process.stdout?.isTTY) && !process.env.NO_COLOR;
 
-const wrapAnsi = (code) => (text) => (ansiEnabled ? `\x1b[${code}m${text}\x1b[0m` : String(text));
+type LogValue = string | number;
+type Colorizer = (text: LogValue) => string;
+
+const wrapAnsi = (code: number): Colorizer => (text: LogValue) =>
+  ansiEnabled ? `\x1b[${code}m${text}\x1b[0m` : String(text);
 
 export const color = {
   cyan: wrapAnsi(36),
@@ -27,7 +31,7 @@ const timeWIB = () =>
     hour12: false,
   }).format(new Date());
 
-const LEVEL_STYLE = {
+const LEVEL_STYLE: Record<string, Colorizer> = {
   INFO: color.cyan,
   OK: color.green,
   WARN: color.yellow,
@@ -36,7 +40,12 @@ const LEVEL_STYLE = {
   DATA: color.magenta,
 };
 
-const emit = (level, scope, message, meta?: Record<string, unknown>) => {
+const emit = (
+  level: string,
+  scope: string,
+  message: string,
+  meta?: Record<string, unknown>,
+) => {
   const paint = LEVEL_STYLE[level] || color.white;
   const head = `${color.dim(timeWIB())} ${paint(level.padEnd(5))} ${color.bold(`[${scope}]`)}`;
 
@@ -51,15 +60,32 @@ const emit = (level, scope, message, meta?: Record<string, unknown>) => {
 };
 
 export const logger = {
-  info: (scope, message, meta?: Record<string, unknown>) => emit('INFO', scope, message, meta),
-  ok: (scope, message, meta?: Record<string, unknown>) => emit('OK', scope, message, meta),
-  warn: (scope, message, meta?: Record<string, unknown>) => emit('WARN', scope, message, meta),
-  error: (scope, message, meta?: Record<string, unknown>) => emit('ERROR', scope, message, meta),
-  data: (scope, message, meta?: Record<string, unknown>) => emit('DATA', scope, message, meta),
+  info: (scope: string, message: string, meta?: Record<string, unknown>) =>
+    emit('INFO', scope, message, meta),
+  ok: (scope: string, message: string, meta?: Record<string, unknown>) =>
+    emit('OK', scope, message, meta),
+  warn: (scope: string, message: string, meta?: Record<string, unknown>) =>
+    emit('WARN', scope, message, meta),
+  error: (scope: string, message: string, meta?: Record<string, unknown>) =>
+    emit('ERROR', scope, message, meta),
+  data: (scope: string, message: string, meta?: Record<string, unknown>) =>
+    emit('DATA', scope, message, meta),
 
   color,
 
-  request: ({ method, path, status, durationMs, ip }) => {
+  request: ({
+    method,
+    path,
+    status,
+    durationMs,
+    ip,
+  }: {
+    method: string;
+    path: string;
+    status: number;
+    durationMs: number;
+    ip?: string;
+  }) => {
     const statusPaint = status >= 500 ? color.red : status >= 400 ? color.yellow : color.green;
     const slow = durationMs >= 1000 ? color.yellow(' (lambat)') : '';
     const line = [
@@ -76,7 +102,7 @@ export const logger = {
   },
 };
 
-export const banner = (title, lines = []) => {
+export const banner = (title: string, lines: string[] = []) => {
   const bar = color.gray('─'.repeat(Math.max(46, title.length + 4)));
   console.log('');
   console.log(`  ${color.bold(color.green(title))}`);

@@ -13,15 +13,25 @@ import { apiJson, authHeaders } from '@lib/api';
 import { formatWIB as formatWIBShared } from '@lib/date';
 import { controls } from '@lib/styles';
 
-const formatWIB = (isoStr) => {
+type AdminLog = {
+  id: string;
+  type: string;
+  action?: string;
+  detail?: string;
+  createdAt?: string;
+  /* API mengirim `null` bila baris tidak punya `created_at`; formatter sudah
+   * menanganinya sebagai "-". */
+  timestamp?: string | null;
+};
+const formatWIB = (isoStr: string | null | undefined) => {
   if (!isoStr) return '-';
   const formatted = formatWIBShared(isoStr, { withTime: true, withSeconds: true });
 
   return formatted === '-' || formatted === String(isoStr) ? formatted : `${formatted} WIB`;
 };
 
-export const LogsTab = ({ sessionToken }) => {
-  const [logs, setLogs] = useState([]);
+export const LogsTab = ({ sessionToken }: { sessionToken: string | null }) => {
+  const [logs, setLogs] = useState<AdminLog[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [filterType, setFilterType] = useState('all');
@@ -31,11 +41,13 @@ export const LogsTab = ({ sessionToken }) => {
 
   const loadLogs = useCallback(async () => {
     try {
-      const res = await apiJson('/api/admin/logs?limit=100', { headers });
+      const res = (await apiJson('/api/admin/logs?limit=100', {
+        headers,
+      })) as { logs?: AdminLog[] };
       setLogs(res.logs || []);
       setError('');
     } catch (err) {
-      setError(err?.message || 'Gagal memuat log aktivitas.');
+      setError(err instanceof Error ? err.message : 'Gagal memuat log aktivitas.');
     } finally {
       setLoading(false);
     }

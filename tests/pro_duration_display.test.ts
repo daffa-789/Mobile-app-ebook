@@ -10,7 +10,7 @@ import {
 } from '../mobile-app/src/lib/proMembership.ts';
 
 const ROOT_DIR = process.cwd();
-const read = (rel) => fs.readFileSync(path.join(ROOT_DIR, rel), 'utf8');
+const read = (rel: string) => fs.readFileSync(path.join(ROOT_DIR, rel), 'utf8');
 
 test('Durasi masa langganan Pro mobile (sebelah Paket Bulanan)', async (t) => {
   await t.test('shared/plans.ts dan proMembership.ts memakai durasi default 30 hari', () => {

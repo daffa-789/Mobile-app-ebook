@@ -12,6 +12,45 @@ import {
 import { Feather } from '@expo/vector-icons';
 import { apiRequest } from '../api/client.ts';
 import { HighlightedText } from './HighlightedText';
+import { getErrorMessage } from '../lib/errors';
+import type { searchPages } from '../../../shared/textSearch.ts';
+
+type SearchResult = ReturnType<typeof searchPages> & {
+  bookId?: string;
+  indexed?: boolean;
+};
+
+type IndexTerm = {
+  token: string;
+  totalFrequency: number;
+  pages: number[];
+};
+
+type IndexResponse = {
+  terms?: IndexTerm[];
+};
+
+type PagePreview = {
+  pageNumber: number;
+  text: string;
+};
+
+type BookSearchPanelProps = {
+  visible: boolean;
+  initialTab?: 'search' | 'index';
+  bookId: string;
+  isPdf: boolean;
+  localPages?: string[];
+  query: string;
+  onChangeQuery?: (query: string) => void;
+  onApplyQuery?: (query: string, result: SearchResult | null) => void;
+  onJumpToPage?: (pageNumber: number, query: string) => void;
+  onClose?: () => void;
+};
+const PANEL_TABS = [
+  { id: 'search', icon: 'search', label: 'Cari Kata' },
+  { id: 'index', icon: 'list', label: 'Indeks Materi' },
+] as const;
 
 /**
  * Panel Cari Kata & Indeks Materi (ringkas) di ReaderScreen.
@@ -27,15 +66,19 @@ export const BookSearchPanel = ({
   onApplyQuery,
   onJumpToPage,
   onClose,
-}) => {
-  const [tab, setTab] = useState(initialTab);
+}: BookSearchPanelProps) => {
+  const [tab, setTab] = useState<'search' | 'index'>(initialTab);
   const [inputText, setInputText] = useState(query || '');
   const [searching, setSearching] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
-  const [result, setResult] = useState<any>(null);
+  const [result, setResult] = useState<SearchResult | null>(null);
   const [matchIdx, setMatchIdx] = useState(0);
-  const [preview, setPreview] = useState<any>(null);
-  const [indexState, setIndexState] = useState<{ loading: boolean; error: string; data: any }>({
+  const [preview, setPreview] = useState<PagePreview | null>(null);
+  const [indexState, setIndexState] = useState<{
+    loading: boolean;
+    error: string;
+    data: IndexResponse | null;
+  }>({
     loading: false,
     error: '',
     data: null,
@@ -63,14 +106,19 @@ export const BookSearchPanel = ({
     apiRequest(`/api/books/${encodeURIComponent(bookId)}/index`)
       .then((res) => mounted && setIndexState({ loading: false, error: '', data: res }))
       .catch((err) =>
-        mounted && setIndexState({ loading: false, error: err?.message || 'Gagal memuat indeks.', data: null }),
+        mounted &&
+        setIndexState({
+          loading: false,
+          error: getErrorMessage(err, 'Gagal memuat indeks.'),
+          data: null,
+        }),
       );
     return () => {
       mounted = false;
     };
   }, [visible, tab, bookId, indexState.data]);
 
-  const runSearch = async (rawTerm) => {
+  const runSearch = async (rawTerm: string) => {
     const q = String(rawTerm ?? inputText).trim();
     onChangeQuery?.(q);
     if (!q) {
@@ -84,13 +132,17 @@ export const BookSearchPanel = ({
     setErrorMsg('');
     setPreview(null);
     try {
-      let data;
+      let data: SearchResult;
       if (!isPdf && Array.isArray(localPages) && localPages.length > 0) {
-        const { searchPages } = await import('../../../shared/textSearch.ts');
+        const { searchPages: searchLocalPages } = await import('../../../shared/textSearch.ts');
         data = {
           bookId,
           indexed: true,
-          ...searchPages(localPages.map((text, idx) => ({ pageNumber: idx + 1, text })), q, { includePageText: true }),
+          ...searchLocalPages(
+            localPages.map((text, idx) => ({ pageNumber: idx + 1, text })),
+            q,
+            { includePageText: true },
+          ),
         };
       } else {
         data = await apiRequest(`/api/books/${encodeURIComponent(bookId)}/search?q=${encodeURIComponent(q)}`);
@@ -100,7 +152,7 @@ export const BookSearchPanel = ({
       onApplyQuery?.(q, data);
       if (data?.matches?.length > 0) onJumpToPage?.(data.matches[0].pageNumber, q);
     } catch (err) {
-      setErrorMsg(err?.message || 'Gagal mencari teks dalam buku.');
+      setErrorMsg(getErrorMessage(err, 'Gagal mencari teks dalam buku.'));
     } finally {
       setSearching(false);
     }
@@ -109,14 +161,14 @@ export const BookSearchPanel = ({
   const matches = result?.matches || [];
   const activeQuery = result?.query || inputText;
 
-  const stepMatch = (delta) => {
+  const stepMatch = (delta: number) => {
     if (!matches.length) return;
     const next = (matchIdx + delta + matches.length) % matches.length;
     setMatchIdx(next);
     if (matches[next]) onJumpToPage?.(matches[next].pageNumber, activeQuery);
   };
 
-  const openPreview = async (item) => {
+  const openPreview = async (item: SearchResult['matches'][number]) => {
     if (item.pageText) {
       setPreview({ pageNumber: item.pageNumber, text: item.pageText });
       return;
@@ -125,7 +177,7 @@ export const BookSearchPanel = ({
       const res = await apiRequest(`/api/books/${encodeURIComponent(bookId)}/pages/${item.pageNumber}`);
       setPreview({ pageNumber: res.pageNumber, text: res.text });
     } catch (err) {
-      setErrorMsg(err?.message || 'Gagal memuat teks halaman.');
+      setErrorMsg(getErrorMessage(err, 'Gagal memuat teks halaman.'));
     }
   };
 
@@ -141,10 +193,7 @@ export const BookSearchPanel = ({
         <View style={s.sheet}>
           <View style={s.header}>
             <View style={s.rowGap}>
-              {[
-                { id: 'search', icon: 'search', label: 'Cari Kata' },
-                { id: 'index', icon: 'list', label: 'Indeks Materi' },
-              ].map((t) => (
+              {PANEL_TABS.map((t) => (
                 <TouchableOpacity
                   key={t.id}
                   style={[s.tabBtn, tab === t.id && s.tabActive]}

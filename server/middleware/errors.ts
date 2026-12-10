@@ -1,12 +1,15 @@
+import type { ErrorRequestHandler, RequestHandler } from 'express';
 import multer from 'multer';
 import { internalErrorDetail } from '../lib/http.ts';
 
-export const apiNotFound = (req, res) => {
+export const apiNotFound: RequestHandler = (_req, res) => {
   res.status(404).json({ success: false, message: 'Endpoint API tidak ditemukan.' });
 };
 
-export const errorHandler = (error, req, res, next) => {
-  if (error?.type === 'entity.too.large') {
+export const errorHandler: ErrorRequestHandler = (error, _req, res, next) => {
+  const record =
+    typeof error === 'object' && error !== null ? (error as Record<string, unknown>) : null;
+  if (record?.type === 'entity.too.large') {
     return res.status(413).json({
       success: false,
       message: 'Ukuran data yang dikirim terlalu besar.',

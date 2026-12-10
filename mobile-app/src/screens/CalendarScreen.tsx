@@ -16,7 +16,8 @@ import {
   toIsoDate,
 } from '../lib/calendar';
 
-const CATEGORY_FILTERS = ['Semua', 'Kubro', 'Mujahadah', 'Pengajian'];
+const CATEGORY_FILTERS = ['Semua', 'Kubro', 'Mujahadah', 'Pengajian'] as const;
+type CategoryFilter = (typeof CATEGORY_FILTERS)[number];
 
 export const CalendarScreen = () => {
   const { events } = useBooks();
@@ -25,11 +26,16 @@ export const CalendarScreen = () => {
     const now = new Date();
     return toIsoDate(now.getFullYear(), now.getMonth(), now.getDate());
   }, []);
-  const today = parseIsoDate(todayIso);
+  const today =
+    parseIsoDate(todayIso) ?? {
+      year: new Date().getFullYear(),
+      monthIndex: new Date().getMonth(),
+      day: new Date().getDate(),
+    };
 
   const [view, setView] = useState({ year: today.year, month: today.monthIndex });
   const [selectedIso, setSelectedIso] = useState(todayIso);
-  const [activeFilter, setActiveFilter] = useState('Semua');
+  const [activeFilter, setActiveFilter] = useState<CategoryFilter>('Semua');
 
   const totalDays = daysInMonth(view.year, view.month);
   const blankCells = leadingBlankCells(view.year, view.month);
@@ -40,7 +46,7 @@ export const CalendarScreen = () => {
 
   const selected = parseIsoDate(selectedIso);
   const selectedInThisMonth =
-    Boolean(selected) && selected.year === view.year && selected.monthIndex === view.month;
+    selected !== null && selected.year === view.year && selected.monthIndex === view.month;
 
   const filteredEvents = events.filter((ev) => {
     if (activeFilter === 'Semua') return true;
@@ -115,7 +121,7 @@ export const CalendarScreen = () => {
           ))}
 
           {Array.from({ length: totalDays }, (_, idx) => idx + 1).map((day) => {
-            const isSelected = selectedInThisMonth && day === selected.day;
+            const isSelected = selectedInThisMonth && day === selected?.day;
             const hasEvent = eventDays.has(day);
 
             return (

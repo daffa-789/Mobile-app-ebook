@@ -14,7 +14,7 @@ type BrowserWindow = {
   __openAuthModal?: () => void;
 };
 
-function runBrowserAuthEffect(platform, browserWindow) {
+function runBrowserAuthEffect(platform: string, browserWindow: BrowserWindow): boolean[] {
   const source = fs.readFileSync(path.resolve(rootDir, 'mobile-app/App.tsx'), 'utf8');
   const ast = parse(source, { sourceType: 'module', plugins: ['jsx', 'typescript'] });
   const navigator = ast.program.body.find(
@@ -33,17 +33,20 @@ function runBrowserAuthEffect(platform, browserWindow) {
         node.callee.object.name === 'React' &&
         node.callee.property.type === 'Identifier' &&
         node.callee.property.name === 'useEffect' &&
-        source.slice(node.start, node.end).includes('__openAuthModal'),
+        source.slice(node.start ?? 0, node.end ?? undefined).includes('__openAuthModal'),
     );
   assert.ok(effect, 'Efek autentikasi browser harus ditemukan di MainNavigator');
   const callback = effect.arguments[0];
-  const opened = [];
+  const opened: boolean[] = [];
   const context = {
     Platform: { OS: platform },
     window: browserWindow,
-    setAuthModalVisible: (visible) => opened.push(visible),
+    setAuthModalVisible: (visible: boolean) => opened.push(visible),
   };
-  runInNewContext(`(${source.slice(callback.start, callback.end)})()`, context);
+  const start = callback.start;
+  const end = callback.end;
+  assert.ok(typeof start === 'number' && typeof end === 'number', 'Node AST harus punya rentang');
+  runInNewContext(`(${source.slice(start, end)})()`, context);
   return opened;
 }
 
@@ -67,6 +70,7 @@ describe('Kompatibilitas startup autentikasi native dan web', () => {
     const browserWindow: BrowserWindow = { location: { search: '' } };
     const opened = runBrowserAuthEffect('web', browserWindow);
     assert.deepEqual(opened, []);
+    assert.ok(browserWindow.__openAuthModal, 'callback global harus terpasang');
     browserWindow.__openAuthModal();
     assert.deepEqual(opened, [true]);
   });
@@ -81,11 +85,11 @@ describe('Auth Gate & Logout Behavior Verification', () => {
 
     // Initial state must be null, not DEFAULT_USER
     assert.ok(
-      src.includes('const [user, setUser] = useState(null)'),
+      src.includes('const [user, setUser] = useState<UserProfile | null>(null)'),
       'user initial state must be null',
     );
     assert.ok(
-      src.includes('const [sessionToken, setSessionToken] = useState(null)'),
+      src.includes('const [sessionToken, setSessionToken] = useState<string | null>(null)'),
       'sessionToken initial state must be null',
     );
 
@@ -134,7 +138,8 @@ describe('Auth Gate & Logout Behavior Verification', () => {
 
     // Explicit error handling: must NOT swallow 401/409 errors
     assert.ok(
-      src.includes('err.status >= 400 && err.status < 500'),
+      src.includes('const status = getErrorStatus(err)') &&
+        src.includes('status >= 400 && status < 500'),
       'login and register handle HTTP 4xx validation and auth rejection errors',
     );
   });
@@ -171,7 +176,7 @@ describe('Auth Gate & Logout Behavior Verification', () => {
     assert.ok(!src.includes('authMessage'), 'state pesan kontekstual dihapus');
     assert.ok(!src.includes('message={'), 'sheet tidak menerima prop pesan');
     assert.ok(
-      src.includes('const openAuth = (action = null)'),
+      src.includes('const openAuth = (action: (() => void) | null = null)'),
       'openAuth kini hanya menerima aksi tertunda',
     );
     assert.ok(src.includes('onClose={handleCloseAuth}'), 'X membatalkan aksi');

@@ -1,5 +1,5 @@
 import crypto from 'crypto';
-import { supabaseServer } from '../db.ts';
+import { requireSupabaseServer } from '../db.ts';
 import {
   generateId,
   hasActivePro,
@@ -9,6 +9,7 @@ import {
   TRANSACTION_PENDING_STATUS,
 } from '../auth.ts';
 import { logger } from '../logger.ts';
+import type { PublicUser } from '../types/identity.ts';
 import { QRIS_ADMIN_FEE, SUBSCRIPTION_PLANS, findPlan } from './constants.ts';
 import { toPositiveNumber } from './validate.ts';
 
@@ -18,7 +19,39 @@ export const ENDED_SUBSCRIPTION_STATUS = 'Berakhir';
 
 const DEFAULT_PLAN_DAYS = 30;
 
-const planDaysFromPeriod = (period) => {
+type DatabaseError = { message?: string; code?: string };
+type MembershipUser = NonNullable<Awaited<ReturnType<typeof loadMembershipUser>>>;
+type InsertTransaction = {
+  txId: string;
+  userId: string;
+  planName?: string;
+  amount: number;
+  adminFee: number;
+  totalPaid: number;
+  method: string;
+  status?: 'pending' | 'success' | 'rejected' | null;
+};
+type ManualTransferPricing =
+  | { ok: false; message: string; conflict?: boolean }
+  | {
+      ok: true;
+      plan: (typeof SUBSCRIPTION_PLANS)[number];
+      planName: string;
+      amount: number;
+      adminFee: number;
+      totalPaid: number;
+    };
+
+const errorMessage = (error: unknown): string =>
+  error instanceof Error ? error.message : String(error);
+
+const defaultPlanName = (): string => {
+  const plan = findPlan();
+  if (!plan) throw new Error('Tidak ada paket langganan yang dikonfigurasi.');
+  return plan.name;
+};
+
+const planDaysFromPeriod = (period: unknown): number => {
   if (typeof period === 'number' && Number.isFinite(period) && period > 0) {
     return Math.floor(period);
   }
@@ -32,21 +65,24 @@ const planDaysFromPeriod = (period) => {
   return DEFAULT_PLAN_DAYS;
 };
 
-const expiresAtFromNow = (days = DEFAULT_PLAN_DAYS, from = new Date()) =>
+const expiresAtFromNow = (days = DEFAULT_PLAN_DAYS, from = new Date()): string =>
   new Date(from.getTime() + days * 86400000).toISOString();
 
-const generateRefNo = () => `0000${crypto.randomInt(10000000, 100000000)}`;
+const generateRefNo = (): string => `0000${crypto.randomInt(10000000, 100000000)}`;
 
-const throwIfDatabaseError = ({ error }, operation) => {
+const throwIfDatabaseError = (
+  { error }: { error: DatabaseError | null },
+  operation: string,
+): void => {
   if (!error) return;
-  const wrappedError = new Error(`${operation} gagal: ${error.message || 'Galat basis data.'}`, {
-    cause: error,
-  });
-  if (error.code) wrappedError.code = error.code;
+  const wrappedError = Object.assign(
+    new Error(`${operation} gagal: ${error.message || 'Galat basis data.'}`, { cause: error }),
+    error.code ? { code: error.code } : {},
+  );
   throw wrappedError;
 };
 
-export const toRefCode = (refNo) => 'REF-' + String(refNo).slice(-8);
+export const toRefCode = (refNo: string | number) => 'REF-' + String(refNo).slice(-8);
 
 export async function insertTransaction({
   txId,
@@ -57,13 +93,13 @@ export async function insertTransaction({
   totalPaid,
   method,
   status = 'success',
-}) {
+}: InsertTransaction) {
   const refNo = generateRefNo();
-  const result = await supabaseServer.from('transactions').insert({
+  const result = await requireSupabaseServer().from('transactions').insert({
     id: txId,
     ref_no: refNo,
     user_id: userId,
-    plan_name: planName || findPlan().name,
+    plan_name: planName || defaultPlanName(),
     amount: Number(amount) || 0,
     admin_fee: Number(adminFee) || 0,
     total_paid: Number(totalPaid) || 0,
@@ -81,12 +117,18 @@ export async function activatePaidMembership({
   price,
   refCode,
   periodFallback = null,
+}: {
+  userId: string;
+  planName?: string;
+  price: number;
+  refCode: string;
+  periodFallback?: unknown;
 }) {
   const subId = generateId('sub');
   const days = planDaysFromPeriod(periodFallback);
   const expiresAt = expiresAtFromNow(days);
 
-  const userUpdate = await supabaseServer
+  const userUpdate = await requireSupabaseServer()
     .from('users')
     .update({
       is_pro: true,
@@ -95,10 +137,10 @@ export async function activatePaidMembership({
     .eq('id', userId);
   throwIfDatabaseError(userUpdate, 'Pembaruan status Pro pengguna');
 
-  const subscriptionInsert = await supabaseServer.from('subscriptions').insert({
+  const subscriptionInsert = await requireSupabaseServer().from('subscriptions').insert({
     id: subId,
     user_id: userId,
-    plan_name: planName || findPlan().name,
+    plan_name: planName || defaultPlanName(),
     price: Number(price) || 0,
     status: ACTIVE_SUBSCRIPTION_STATUS,
     expires_at: expiresAt,
@@ -110,9 +152,9 @@ export async function activatePaidMembership({
   return { subscriptionId: subId, expiresAt, days };
 }
 
-export async function restorePendingTransaction(transactionId) {
+export async function restorePendingTransaction(transactionId: string) {
   try {
-    const result = await supabaseServer
+    const result = await requireSupabaseServer()
       .from('transactions')
       .update({ status: TRANSACTION_PENDING_STATUS, verified_at: null })
       .eq('id', transactionId)
@@ -121,14 +163,14 @@ export async function restorePendingTransaction(transactionId) {
   } catch (error) {
     logger.error('MEMBERSHIP', 'Gagal memulihkan transaksi ke pending', {
       transactionId,
-      pesan: error.message,
+      pesan: errorMessage(error),
     });
     throw error;
   }
 }
 
 /** Alasan penolakan bila pengguna masih berstatus Pro; `null` bila ia boleh membayar. */
-const activeSubscriptionConflict = (user) => {
+const activeSubscriptionConflict = (user: MembershipUser | null | undefined) => {
   if (!hasActivePro(user)) return null;
   return {
     success: false,
@@ -150,7 +192,20 @@ const activeSubscriptionConflict = (user) => {
  * @returns {Promise<{ membership: object, conflict: object|null }>} `conflict`
  *   sudah berpola hasil bisnis `outcome: 'already-pro'`, siap dikembalikan pemanggil.
  */
-export const resolvePurchaseGate = async (userId, fallbackUser) => {
+/**
+ * Hasil `resolvePurchaseGate` saat pengguna sudah punya langganan aktif.
+ * `outcome` sengaja literal supaya pemanggil bisa menyempitkan union-nya.
+ */
+export type PurchaseGateConflict = {
+  outcome: 'already-pro';
+  message: string;
+  user: PublicUser;
+};
+
+export const resolvePurchaseGate = async (
+  userId: string,
+  fallbackUser: MembershipUser,
+): Promise<{ membership: MembershipUser; conflict: PurchaseGateConflict | null }> => {
   await settleExpiredMembership(userId);
   const membership = (await loadMembershipUser(userId)) || fallbackUser;
 
@@ -174,7 +229,7 @@ export const resolvePurchaseGate = async (userId, fallbackUser) => {
  */
 const MEMBERSHIP_SWEEP_INTERVAL_MS = 24 * 60 * 60 * 1000;
 
-export function startMembershipSweeper(intervalMs = MEMBERSHIP_SWEEP_INTERVAL_MS) {
+export function startMembershipSweeper(intervalMs = MEMBERSHIP_SWEEP_INTERVAL_MS): NodeJS.Timeout {
   const run = async () => {
     const before = new Date();
     await settleExpiredMembership(undefined);
@@ -183,12 +238,12 @@ export function startMembershipSweeper(intervalMs = MEMBERSHIP_SWEEP_INTERVAL_MS
     });
   };
   run().catch((error) =>
-    logger.error('MEMBERSHIP', 'Penyapu kedaluwarsa gagal', { pesan: error?.message }),
+    logger.error('MEMBERSHIP', 'Penyapu kedaluwarsa gagal', { pesan: errorMessage(error) }),
   );
   const timer = setInterval(
     () =>
       run().catch((error) =>
-        logger.error('MEMBERSHIP', 'Penyapu kedaluwarsa gagal', { pesan: error?.message }),
+        logger.error('MEMBERSHIP', 'Penyapu kedaluwarsa gagal', { pesan: errorMessage(error) }),
       ),
     intervalMs,
   );
@@ -223,7 +278,9 @@ const matchCatalogPlan = ({
  * `SUBSCRIPTION_PLANS`; nominal kiriman klien hanya dipakai sebagai klaim yang
  * harus cocok, dan `admin_fee`/`total_paid` dari body tidak dibaca sama sekali.
  */
-export const resolveManualTransferPricing = (body: Record<string, unknown> = {}) => {
+export const resolveManualTransferPricing = (
+  body: Record<string, unknown> = {},
+): ManualTransferPricing => {
   const plan = matchCatalogPlan({ planId: body.plan_id, planName: body.plan_name });
   if (!plan) {
     return {

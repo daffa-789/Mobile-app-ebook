@@ -24,7 +24,14 @@
  * @example
  * throw createServiceError('Buku tidak ditemukan', { statusCode: 404, code: 'BOOK_NOT_FOUND' });
  */
-export function createServiceError(message, { statusCode = 500, code = null, extra = null } = {}) {
+export function createServiceError(
+  message: string,
+  {
+    statusCode = 500,
+    code = null,
+    extra = null,
+  }: { statusCode?: number; code?: string | null; extra?: Record<string, unknown> | null } = {},
+) {
   const error = new Error(message);
   error.statusCode = statusCode;
   if (code) error.code = code;

@@ -5,7 +5,7 @@
  * notifikasi push. Route hanya menerjemahkan hasilnya menjadi respons HTTP.
  */
 
-import { supabaseServer } from '../db.ts';
+import { requireSupabaseServer } from '../db.ts';
 import { generateId } from '../auth.ts';
 import { createServiceError } from '../lib/errors.ts';
 import { clippedText, parseBooleanFlag, toDateYmd } from '../lib/validate.ts';
@@ -33,9 +33,11 @@ type EventInput = {
 
 const toEventRow = (body: EventInput = {}) => {
   const timeStart = TIME_PATTERN.test(String(body.time_start || ''))
-    ? body.time_start
+    ? String(body.time_start)
     : DEFAULT_TIME_START;
-  const timeEnd = TIME_PATTERN.test(String(body.time_end || '')) ? body.time_end : DEFAULT_TIME_END;
+  const timeEnd = TIME_PATTERN.test(String(body.time_end || ''))
+    ? String(body.time_end)
+    : DEFAULT_TIME_END;
   return {
     title: clippedText(body.title, 200).trim(),
     event_date: toDateYmd(body.event_date),
@@ -48,7 +50,10 @@ const toEventRow = (body: EventInput = {}) => {
   };
 };
 
-const requireEventFields = (row) => {
+type EventRowInput = ReturnType<typeof toEventRow>;
+const requireEventFields: (
+  row: EventRowInput,
+) => asserts row is EventRowInput & { event_date: string } = (row) => {
   if (!row.title || !row.event_date || !row.location) {
     throw createServiceError('Judul, tanggal, dan lokasi wajib diisi', { statusCode: 400 });
   }
@@ -58,7 +63,7 @@ const requireEventFields = (row) => {
    menggagalkan permintaan admin bila push service sedang bermasalah.
    Kalau jarak H-1 belum tiba (agenda masih jauh), fungsi ini tidak
    mengirim apa pun — penyapu berkala di server.js yang menyusul nanti. */
-const trySendReminder = async (eventId) => {
+const trySendReminder = async (eventId: string) => {
   try {
     const result = await sendEventReminderNow(eventId);
     if (result.sent > 0) {
@@ -71,7 +76,7 @@ const trySendReminder = async (eventId) => {
   } catch (error) {
     logger.warn('PUSH', 'Pengingat H-1 gagal dikirim (agenda tetap tersimpan)', {
       agenda: eventId,
-      pesan: error.message,
+      pesan: error instanceof Error ? error.message : String(error),
     });
     return null;
   }
@@ -82,7 +87,7 @@ const trySendReminder = async (eventId) => {
  * @returns {Promise<Array>} Daftar baris agenda
  */
 export async function listEvents() {
-  const { data, error } = await supabaseServer
+  const { data, error } = await requireSupabaseServer()
     .from('events')
     .select('*')
     .order('event_date', { ascending: true });
@@ -100,7 +105,7 @@ export async function createEvent(body: EventInput = {}) {
   requireEventFields(row);
   const id = generateId('evt');
 
-  const { error } = await supabaseServer.from('events').insert({ id, ...row });
+  const { error } = await requireSupabaseServer().from('events').insert({ id, ...row });
   if (error) throw error;
 
   const broadcastNotification =
@@ -113,7 +118,7 @@ export async function createEvent(body: EventInput = {}) {
     } catch (annError) {
       logger.warn('PUSH', 'Gagal menyiarkan pengumuman agenda baru', {
         agenda: id,
-        pesan: annError.message,
+        pesan: annError instanceof Error ? annError.message : String(annError),
       });
     }
   }
@@ -132,7 +137,7 @@ export async function updateEvent({ id, body = {} }: { id: string; body?: EventI
   const row = toEventRow(body);
   requireEventFields(row);
 
-  const { data, error } = await supabaseServer
+  const { data, error } = await requireSupabaseServer()
     .from('events')
     .update(row)
     .eq('id', id)
@@ -151,8 +156,12 @@ export async function updateEvent({ id, body = {} }: { id: string; body?: EventI
  * Hapus agenda kegiatan berdasarkan ID.
  * @param {string} id - ID agenda
  */
-export async function deleteEvent(id) {
-  const { data, error } = await supabaseServer.from('events').delete().eq('id', id).select('id');
+export async function deleteEvent(id: string) {
+  const { data, error } = await requireSupabaseServer()
+    .from('events')
+    .delete()
+    .eq('id', id)
+    .select('id');
   if (error) throw error;
   if (!data?.length) throw createServiceError('Agenda tidak ditemukan', { statusCode: 404 });
 }
@@ -163,7 +172,7 @@ export async function deleteEvent(id) {
  * @returns {Promise<{ sent: number, failed?: number, skipped?: boolean, reason?: string, pruned?: number }>}
  */
 export async function sendEventReminderManually({ id, type }: { id: string; type: string }) {
-  const { data: event, error } = await supabaseServer
+  const { data: event, error } = await requireSupabaseServer()
     .from('events')
     .select('id, title, event_date')
     .eq('id', id)

@@ -3,7 +3,11 @@ import { Feather } from '@expo/vector-icons';
 import { useBooks } from '../context/BookContext';
 import { formatRupiah, formatPurchaseDate } from '../lib/catalog';
 
-export const SubscriptionHistoryScreen = ({ onBack }) => {
+type SubscriptionHistoryScreenProps = {
+  onBack: () => void;
+};
+
+export const SubscriptionHistoryScreen = ({ onBack }: SubscriptionHistoryScreenProps) => {
   const { subscriptions } = useBooks();
 
   return (

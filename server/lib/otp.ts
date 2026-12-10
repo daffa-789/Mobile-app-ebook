@@ -9,6 +9,8 @@ import {
   insertOtp,
 } from '../otpStore.ts';
 import { logger } from '../logger.ts';
+import type { Json } from '../types/database.ts';
+import type { OtpRow } from '../otpStore.ts';
 
 const OTP_TTL_MS = 10 * 60 * 1000;
 const OTP_RESEND_COOLDOWN_MS = 60 * 1000;
@@ -18,25 +20,28 @@ type OtpIssueInput = {
   email?: string | null;
   phone?: string | null;
   identifier?: string | null;
-  purpose: string;
-  payload?: unknown;
-  deliveryMethod?: string;
+  purpose: 'register' | 'reset';
+  payload?: Json | null;
+  deliveryMethod?: 'email' | 'whatsapp';
 };
 
 type OtpConsumeInput = {
   email?: string | null;
   phone?: string | null;
   identifier?: string | null;
-  purpose: string;
+  purpose: 'register' | 'reset';
   code: string;
 };
+type OtpConsumeResult =
+  | { ok: false; status: 400 | 429; message: string }
+  | { ok: true; row: OtpRow };
 
-const hashOtp = (identifier, purpose, code) =>
+const hashOtp = (identifier: string, purpose: string, code: string) =>
   crypto.createHash('sha256').update(`${purpose}:${identifier}:${code}`).digest('hex');
 
 const IPV4_MAPPED_PREFIX = '::ffff:';
 
-const isLoopbackAddress = (ip) => {
+const isLoopbackAddress = (ip: string | null | undefined) => {
   const value = String(ip ?? '')
     .trim()
     .toLowerCase();
@@ -49,13 +54,13 @@ const isLoopbackAddress = (ip) => {
 
 // Bocor tidaknya OTP ke respons HTTP: butuh flag eksplisit, bukan sekadar
 // NODE_ENV=development, dan hanya untuk permintaan dari mesin yang sama.
-export const canExposeDevOtp = (env = process.env, ip = null) => {
+export const canExposeDevOtp = (env: NodeJS.ProcessEnv = process.env, ip: string | null = null) => {
   if (String(env.EXPOSE_DEV_OTP ?? '') !== '1') return false;
   if (env.NODE_ENV === 'production') return false;
   return ip === null ? true : isLoopbackAddress(ip);
 };
 
-export function resendCooldownRemaining(row) {
+export function resendCooldownRemaining(row: { created_at?: string | null } | null | undefined) {
   if (!row?.created_at) return 0;
   const issuedAt = new Date(row.created_at).getTime();
   if (Number.isNaN(issuedAt)) return 0;
@@ -73,6 +78,7 @@ export async function issueOtp({
   deliveryMethod = 'email',
 }: OtpIssueInput) {
   const target = identifier || (deliveryMethod === 'whatsapp' && phone ? phone : email);
+  if (!target) throw new Error('Alamat email atau nomor WhatsApp wajib diisi.');
   const code = String(crypto.randomInt(100000, 1000000));
 
   await deleteOtpByEmailPurpose(target, purpose);
@@ -91,7 +97,7 @@ export async function issueOtp({
       deliveredBy = res.deliveredBy;
     } catch (waError) {
       logger.error('WHATSAPP', 'Gagal mengirim kode via WA, memakai mode demo', {
-        pesan: waError.message,
+        pesan: waError instanceof Error ? waError.message : String(waError),
       });
       deliveredBy = 'demo';
     }
@@ -101,7 +107,7 @@ export async function issueOtp({
       deliveredBy = 'email';
     } catch (mailError) {
       logger.error('MAIL', 'Gagal mengirim kode, memakai mode pengembangan', {
-        pesan: mailError.message,
+        pesan: mailError instanceof Error ? mailError.message : String(mailError),
       });
       deliveredBy = 'demo';
     }
@@ -116,8 +122,9 @@ export async function consumeOtp({
   identifier,
   purpose,
   code,
-}: OtpConsumeInput) {
+}: OtpConsumeInput): Promise<OtpConsumeResult> {
   const target = identifier || phone || email;
+  if (!target) throw new Error('Alamat email atau nomor WhatsApp wajib diisi.');
   const row = await findLatestOtp(target, purpose);
 
   if (!row) {

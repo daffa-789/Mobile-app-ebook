@@ -1,6 +1,7 @@
 import { Router } from 'express';
-import { requireAdmin, requireAuth } from '../auth.ts';
+import { requireAdmin, requireAuth, requireAuthUser } from '../auth.ts';
 import { badRequest, fail, internalErrorDetail, replyAlreadyPro, wrap } from '../lib/http.ts';
+import { paramString, queryIntOrUndefined } from '../lib/query.ts';
 import { isOneOf } from '../lib/validate.ts';
 import { paymentRateLimiter } from '../middleware/security.ts';
 import {
@@ -16,7 +17,9 @@ transactionsRouter.get(
   requireAuth,
   requireAdmin,
   wrap(async (req, res) => {
-    const transactions = await listTransactions({ limit: req.query.limit });
+    const transactions = await listTransactions({
+      limit: queryIntOrUndefined(req.query.limit),
+    });
     res.json({ success: true, transactions });
   }),
 );
@@ -32,7 +35,7 @@ transactionsRouter.put(
       return badRequest(res, 'Aksi harus "approve" atau "reject".');
     }
 
-    const result = await verifyTransaction({ id: req.params.id, action });
+    const result = await verifyTransaction({ id: paramString(req.params.id), action });
 
     if (result.outcome === 'idempotent') {
       return res.json({
@@ -53,7 +56,10 @@ transactionsRouter.put(
 
 transactionsRouter.post('/transactions', paymentRateLimiter, requireAuth, async (req, res) => {
   try {
-    const result = await createManualTransaction({ user: req.user, body: req.body || {} });
+    const result = await createManualTransaction({
+      user: requireAuthUser(req),
+      body: req.body || {},
+    });
 
     if (result.outcome === 'already-pro') return replyAlreadyPro(res, result);
 
@@ -68,7 +74,9 @@ transactionsRouter.post('/transactions', paymentRateLimiter, requireAuth, async 
   } catch (error) {
     /* Harga paket tidak cocok dan sejenisnya adalah galat 4xx dari service;
        sisanya kegagalan penyimpanan → 500 dengan pesan khas endpoint ini. */
-    if (error?.statusCode) return fail(res, error);
+    if (typeof error === 'object' && error !== null && 'statusCode' in error) {
+      return fail(res, error);
+    }
 
     res.status(500).json({
       success: false,

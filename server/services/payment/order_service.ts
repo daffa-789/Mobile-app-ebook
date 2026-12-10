@@ -10,7 +10,7 @@
  * berpola `outcome` — pemetaan ke status HTTP menjadi tanggung jawab controller.
  */
 
-import { supabaseServer } from '../../db.ts';
+import { requireSupabaseServer } from '../../db.ts';
 import { generateId, toPublicUser, TRANSACTION_PENDING_STATUS } from '../../auth.ts';
 import { insertTransaction, resolvePurchaseGate } from '../../lib/membership.ts';
 import { QRIS_ADMIN_FEE, SUBSCRIPTION_PLANS, findPlan } from '../../lib/constants.ts';
@@ -36,8 +36,16 @@ import { rejectTransaction } from './settlement_service.ts';
  * @param {{ orderId: string, viewerId: string, viewerRole: string }} params
  * @returns {Promise<{ transaction: Object|null, forbidden: boolean }>}
  */
-export async function loadTransactionForViewer({ orderId, viewerId, viewerRole }) {
-  const { data, error } = await supabaseServer
+export async function loadTransactionForViewer({
+  orderId,
+  viewerId,
+  viewerRole,
+}: {
+  orderId: string;
+  viewerId: string;
+  viewerRole: string;
+}) {
+  const { data, error } = await requireSupabaseServer()
     .from('transactions')
     .select(TRANSACTION_COLUMNS)
     .eq('id', orderId)
@@ -62,7 +70,17 @@ export async function loadTransactionForViewer({ orderId, viewerId, viewerRole }
  *  - `already-pro`         : langganan masih aktif, tidak perlu membayar lagi.
  *  - `reused` / `created`  : order siap dipakai beserta payload QR-nya.
  */
-export async function createQrisOrder({ planId, userId, fallbackUser, phone }) {
+export async function createQrisOrder({
+  planId,
+  userId,
+  fallbackUser,
+  phone,
+}: {
+  planId?: string | null;
+  userId: string;
+  fallbackUser: Parameters<typeof toPublicUser>[0];
+  phone?: string | null;
+}) {
   /* Cek konfigurasi lebih dulu, sebelum `insertTransaction`. Kalau kunci
    * produksi dipasang bersama flag sandbox (atau kunci belum diisi), charge
    * PASTI gagal — menulis order pending lalu menandainya rejected hanya
@@ -70,10 +88,12 @@ export async function createQrisOrder({ planId, userId, fallbackUser, phone }) {
   try {
     assertMidtransReady();
   } catch (error) {
+    const details =
+      typeof error === 'object' && error !== null ? (error as Record<string, unknown>) : {};
     return {
       outcome: 'gateway-unavailable',
-      code: error.code,
-      message: error.message,
+      code: typeof details.code === 'string' ? details.code : undefined,
+      message: error instanceof Error ? error.message : String(error),
     };
   }
 
@@ -82,7 +102,8 @@ export async function createQrisOrder({ planId, userId, fallbackUser, phone }) {
     throw createServiceError('Paket langganan tidak valid.', { statusCode: 400 });
   }
 
-  const plan = findPlan(planId);
+  const plan = findPlan(planId || undefined);
+  if (!plan) throw new Error('Tidak ada paket langganan yang dikonfigurasi.');
   const amount = plan.price;
   const adminFee = QRIS_ADMIN_FEE;
   const totalPaid = amount + adminFee;
@@ -90,7 +111,7 @@ export async function createQrisOrder({ planId, userId, fallbackUser, phone }) {
   const { membership, conflict } = await resolvePurchaseGate(userId, fallbackUser);
   if (conflict) return conflict;
 
-  const { data: pendingTx } = await supabaseServer
+  const { data: pendingTx, error: pendingError } = await requireSupabaseServer()
     .from('transactions')
     .select(TRANSACTION_COLUMNS)
     .eq('user_id', userId)
@@ -100,6 +121,7 @@ export async function createQrisOrder({ planId, userId, fallbackUser, phone }) {
     .order('created_at', { ascending: false })
     .limit(1)
     .maybeSingle();
+  if (pendingError) throw pendingError;
 
   const reusable = pendingTx && (pendingTx.midtrans_qr_string || pendingTx.midtrans_qr_url);
   if (reusable) {
@@ -138,7 +160,12 @@ export async function createQrisOrder({ planId, userId, fallbackUser, phone }) {
     method: MIDTRANS_PAYMENT_METHOD_LABEL,
     status: TRANSACTION_PENDING_STATUS,
   });
-  await supabaseServer.from('transactions').update({ expires_at: expiredAt }).eq('id', orderId);
+  const supabase = requireSupabaseServer();
+  const { error: expiryError } = await supabase
+    .from('transactions')
+    .update({ expires_at: expiredAt })
+    .eq('id', orderId);
+  if (expiryError) throw expiryError;
 
   const pendingRow = { id: orderId, status: TRANSACTION_PENDING_STATUS };
 
@@ -152,8 +179,8 @@ export async function createQrisOrder({ planId, userId, fallbackUser, phone }) {
         { id: 'admin-fee', price: adminFee, quantity: 1, name: 'Biaya Administrasi' },
       ],
       customerDetails: {
-        first_name: membership?.name || 'Pembaca Wahidiyah',
-        email: membership?.email || undefined,
+        first_name: String(membership?.name || 'Pembaca Wahidiyah'),
+        email: typeof membership?.email === 'string' ? membership.email : undefined,
         phone: phone || undefined,
       },
     });
@@ -171,8 +198,14 @@ export async function createQrisOrder({ planId, userId, fallbackUser, phone }) {
    * Midtrans sebagai `/v2/qris/<transaction_id>/qr-code`, susun URL itu dari
    * `transaction_id` agar pengguna tetap punya tautan untuk ditempel.
    * Hanya di sandbox: di produksi URL internal tidak boleh dibocorkan. */
-  const chargePayload = charge?.data && typeof charge.data === 'object' ? charge.data : {};
-  const transactionId = charge?.transaction_id || chargePayload?.transaction_id || null;
+  const chargePayload =
+    charge?.data && typeof charge.data === 'object' && !Array.isArray(charge.data)
+      ? (charge.data as Record<string, unknown>)
+      : {};
+  const transactionId =
+    (typeof charge?.transaction_id === 'string' && charge.transaction_id) ||
+    (typeof chargePayload.transaction_id === 'string' && chargePayload.transaction_id) ||
+    null;
   const sandboxQrFallback =
     !MIDTRANS_IS_PRODUCTION && qrString && transactionId
       ? `https://api.sandbox.midtrans.com/v2/qris/${encodeURIComponent(transactionId)}/qr-code`
@@ -188,7 +221,7 @@ export async function createQrisOrder({ planId, userId, fallbackUser, phone }) {
     });
   }
 
-  await supabaseServer
+  const { error: chargeUpdateError } = await supabase
     .from('transactions')
     .update({
       midtrans_transaction_id: transactionId,
@@ -197,6 +230,7 @@ export async function createQrisOrder({ planId, userId, fallbackUser, phone }) {
       expires_at: expiredAt,
     })
     .eq('id', orderId);
+  if (chargeUpdateError) throw chargeUpdateError;
 
   logger.ok('MIDTRANS', 'Charge QRIS dibuat', {
     orderId,

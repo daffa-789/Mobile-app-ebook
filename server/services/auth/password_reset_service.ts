@@ -10,13 +10,26 @@
  * (`./messages.js`) — jangan menambah cabang pesan di sini.
  */
 
-import { supabaseServer } from '../../db.ts';
+import { requireSupabaseServer } from '../../db.ts';
 import { hashPassword, normalizeEmail } from '../../auth.ts';
 import { canExposeDevOtp, consumeOtp, issueOtp } from '../../lib/otp.ts';
 import { deleteOtpByEmailPurpose, deleteOtpById } from '../../otpStore.ts';
 import { sendGoogleAccountEmail, isMailerConfigured } from '../../mailer.ts';
 import { logger } from '../../logger.ts';
 import { normalizePhone, isValidPhone } from '../../whatsapp.ts';
+
+type PasswordResetMethod = 'email' | 'whatsapp';
+type PasswordResetRequestInput = {
+  method: PasswordResetMethod;
+  email?: string | null;
+  phone?: string | null;
+  clientIp?: string;
+};
+type PasswordResetInput = PasswordResetRequestInput & {
+  identifier?: string | null;
+  code: string;
+  password: string;
+};
 
 /**
  * Meminta kode pemulihan password via WhatsApp atau email.
@@ -25,7 +38,12 @@ import { normalizePhone, isValidPhone } from '../../whatsapp.ts';
  * bila akun tidak dikenal atau terdaftar lewat Google — gap enumerasi akun
  * ditutup dengan tidak memberi tahu peminta apakah akun ada atau tidak.
  */
-export async function requestPasswordReset({ method, email: rawEmail, phone: rawPhone, clientIp }) {
+export async function requestPasswordReset({
+  method,
+  email: rawEmail,
+  phone: rawPhone,
+  clientIp,
+}: PasswordResetRequestInput) {
   if (method === 'whatsapp') {
     const normalizedPhone = normalizePhone(rawPhone);
     if (!normalizedPhone || !isValidPhone(normalizedPhone)) {
@@ -36,11 +54,12 @@ export async function requestPasswordReset({ method, email: rawEmail, phone: raw
       };
     }
 
-    const { data: account } = await supabaseServer
+    const { data: account, error: accountError } = await requireSupabaseServer()
       .from('users')
       .select('id, email, phone, login_method')
       .eq('phone', normalizedPhone)
       .maybeSingle();
+    if (accountError) throw accountError;
 
     if (!account) {
       logger.info('OTP', 'Permintaan reset untuk nomor WA tak terdaftar', {
@@ -85,11 +104,12 @@ export async function requestPasswordReset({ method, email: rawEmail, phone: raw
     return { ok: false, status: 400, message: 'Masukkan alamat email yang valid.' };
   }
 
-  const { data: account } = await supabaseServer
+  const { data: account, error: accountError } = await requireSupabaseServer()
     .from('users')
     .select('id, login_method')
     .eq('email', email)
     .maybeSingle();
+  if (accountError) throw accountError;
 
   if (!account) {
     logger.info('OTP', 'Permintaan reset untuk email tak terdaftar (respons disamakan)', { email });
@@ -104,7 +124,7 @@ export async function requestPasswordReset({ method, email: rawEmail, phone: raw
         deliveredBy = 'email';
       } catch (mailError) {
         logger.error('MAIL', 'Gagal mengirim pemberitahuan akun Google', {
-          pesan: mailError.message,
+          pesan: mailError instanceof Error ? mailError.message : String(mailError),
         });
       }
     }
@@ -149,7 +169,7 @@ export async function resetPassword({
   identifier,
   code,
   password,
-}) {
+}: PasswordResetInput) {
   const target =
     method === 'whatsapp'
       ? normalizePhone(rawPhone || identifier)
@@ -162,7 +182,8 @@ export async function resetPassword({
     return { ok: false, status: 400, message: 'Password baru minimal 8 karakter.' };
   }
 
-  let userLookup = supabaseServer.from('users').select('id, login_method');
+  const supabase = requireSupabaseServer();
+  let userLookup = supabase.from('users').select('id, login_method');
   userLookup =
     method === 'whatsapp' ? userLookup.eq('phone', target) : userLookup.eq('email', target);
   const { data: targetAccount } = await userLookup.maybeSingle();
@@ -185,10 +206,11 @@ export async function resetPassword({
 
   await deleteOtpById(result.row.id);
 
-  let userUpdate = supabaseServer.from('users').update({ password: await hashPassword(password) });
+  let userUpdate = supabase.from('users').update({ password: await hashPassword(password) });
   userUpdate =
     method === 'whatsapp' ? userUpdate.eq('phone', target) : userUpdate.eq('email', target);
-  await userUpdate;
+  const { error: updateError } = await userUpdate;
+  if (updateError) throw updateError;
 
   logger.ok('OTP', 'Password berhasil direset', { target, method });
   return { ok: true };

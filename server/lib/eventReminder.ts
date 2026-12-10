@@ -14,7 +14,7 @@
    Penyimpanan langganan ada di `pushSubscriptionStore.js`; gerbang VAPID dan
    toleransi skema ada di `pushGuards.js` — keduanya dipakai modul lain juga. */
 
-import { supabaseServer } from '../db.ts';
+import { requireSupabaseServer } from '../db.ts';
 import { logger } from '../logger.ts';
 import { PUSH_REMINDER_HOUR } from '../config.ts';
 import { todayWib } from './time.ts';
@@ -22,7 +22,7 @@ import { sendWebPush } from './webpush.ts';
 import { isPushConfigured, vapidConfig, noteSchemaMissing } from './pushGuards.ts';
 import { deactivateSubscription } from './pushSubscriptionStore.ts';
 
-const addDaysYmd = (ymd, days) => {
+const addDaysYmd = (ymd: string, days: number) => {
   const [y, m, d] = ymd.split('-').map(Number);
   const date = new Date(Date.UTC(y, m - 1, d));
   date.setUTCDate(date.getUTCDate() + days);
@@ -31,7 +31,7 @@ const addDaysYmd = (ymd, days) => {
 
 const EVENT_ICON = '/icon-192.png';
 
-const buildEventPayload = (event, { type = 'auto' } = {}) => {
+const buildEventPayload = (event: EventPushRow, { type = 'auto' }: { type?: string } = {}) => {
   const tomorrow = addDaysYmd(todayWib(), 1);
   const eventYmd = String(event.event_date || '').slice(0, 10);
   const isTomorrow = eventYmd === tomorrow;
@@ -92,12 +92,16 @@ const broadcastPush = async ({
   payload,
   ttl = 24 * 60 * 60,
   urgency = 'normal',
+}: {
+  payload: ReturnType<typeof buildEventPayload>;
+  ttl?: number;
+  urgency?: 'very-low' | 'low' | 'normal' | 'high';
 }): Promise<PushResult> => {
   if (!isPushConfigured()) {
     return { sent: 0, failed: 0, skipped: true, reason: 'vapid-not-configured' };
   }
 
-  const { data: subs, error } = await supabaseServer
+  const { data: subs, error } = await requireSupabaseServer()
     .from('push_subscriptions')
     .select('id, endpoint, p256dh, auth')
     .eq('is_active', true);
@@ -140,7 +144,9 @@ const broadcastPush = async ({
       }
     } catch (error) {
       failed += 1;
-      logger.warn('PUSH', 'Pengiriman notifikasi error', { pesan: error.message });
+      logger.warn('PUSH', 'Pengiriman notifikasi error', {
+        pesan: error instanceof Error ? error.message : String(error),
+      });
     }
   }
 
@@ -176,8 +182,12 @@ type PushResult = {
  * bisa membedakan "tabel belum ada" (fitur dilewati tenang) dari
  * "agenda tidak ditemukan" — dua hal yang dilaporkan dengan `reason` berbeda.
  */
-const loadEventRow = async (eventId: string, columns = EVENT_PUSH_COLUMNS) => {
-  const { data: event, error } = await supabaseServer
+const loadEventRow = async (
+  eventId: string,
+  columns: typeof EVENT_PUSH_COLUMNS | `${typeof EVENT_PUSH_COLUMNS}, reminder_sent_at` =
+    EVENT_PUSH_COLUMNS,
+) => {
+  const { data: event, error } = await requireSupabaseServer()
     .from('events')
     .select(columns)
     .eq('id', eventId)
@@ -243,7 +253,7 @@ export const sendEventReminderNow = async (
 
   /* Tandai terkirim HANYA bila benar-benar ada yang menerima dan memang jadwal besok */
   if (result.sent > 0 && eventYmd === tomorrow) {
-    const { error: markError } = await supabaseServer
+    const { error: markError } = await requireSupabaseServer()
       .from('events')
       .update({ reminder_sent_at: new Date().toISOString() })
       .eq('id', eventId);
@@ -264,7 +274,7 @@ export const sweepDueReminders = async () => {
 
   const tomorrow = addDaysYmd(todayWib(), 1);
 
-  const { data: due, error } = await supabaseServer
+  const { data: due, error } = await requireSupabaseServer()
     .from('events')
     .select('id, title')
     .eq('event_date', tomorrow)
@@ -306,7 +316,7 @@ export const sweepDueReminders = async () => {
     } catch (error) {
       logger.warn('PUSH', 'Pengingat agenda gagal dikirim', {
         event: event.id,
-        pesan: error.message,
+        pesan: error instanceof Error ? error.message : String(error),
       });
     }
   }
@@ -316,7 +326,9 @@ export const sweepDueReminders = async () => {
 };
 
 /** Loop penyapu — dijadwalkan dari server.js saat boot. */
-export const startReminderScheduler = ({ intervalMs = 15 * 60 * 1000 } = {}) => {
+export const startReminderScheduler = ({
+  intervalMs = 15 * 60 * 1000,
+}: { intervalMs?: number } = {}): NodeJS.Timeout | null => {
   if (!isPushConfigured()) {
     logger.warn('PUSH', 'Notifikasi mati — kunci VAPID belum diisi di .env', {
       cara_mengaktifkan:
@@ -327,7 +339,9 @@ export const startReminderScheduler = ({ intervalMs = 15 * 60 * 1000 } = {}) => 
 
   const run = () => {
     sweepDueReminders().catch((error) => {
-      logger.warn('PUSH', 'Penyapu pengingat gagal', { pesan: error.message });
+      logger.warn('PUSH', 'Penyapu pengingat gagal', {
+        pesan: error instanceof Error ? error.message : String(error),
+      });
     });
   };
 

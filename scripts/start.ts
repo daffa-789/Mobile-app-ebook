@@ -28,7 +28,8 @@ const skipBuild = args.includes('--no-build');
 
 const PORT = Number(process.env.PORT) || 5000;
 const C = pc;
-const log = (colorFn, msg) => console.log(typeof colorFn === 'function' ? colorFn(msg) : msg);
+const log = (colorFn: (message: string) => string, msg: string): void =>
+  console.log(colorFn(msg));
 
 const env = { ...process.env };
 if (process.platform === 'win32') {
@@ -43,7 +44,7 @@ const serverScript = path.resolve(rootDir, 'server', 'server.ts');
 const distDir = path.resolve(rootDir, 'dist', 'landing');
 const distIndex = path.join(distDir, 'index.html');
 
-async function freePort(port) {
+async function freePort(port: number): Promise<void> {
   if (process.platform !== 'win32') return;
   if (!(await probePort(port))) return;
   log(C.yellow, `[START] Port ${port} sedang terikat. Memeriksa pemilik...`);
@@ -111,7 +112,7 @@ async function main() {
       await runBuild();
       log(C.green, '[START] Build selesai.');
     } catch (e) {
-      log(C.red, `[START] ${e.message}`);
+      log(C.red, `[START] ${e instanceof Error ? e.message : String(e)}`);
       process.exit(1);
     }
   }

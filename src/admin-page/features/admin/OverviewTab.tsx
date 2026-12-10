@@ -15,6 +15,16 @@ import { formatWIB } from '@lib/date';
 import { formatRupiah } from '@lib/formatUtils';
 import { layout, typography, surfaces } from '@lib/styles';
 import { DEFAULT_PLAN } from '@lib/plans';
+import type { AdminBook, AdminTransaction, AdminUser } from '@lib/adminTypes';
+import type { LucideIcon } from 'lucide-react';
+
+type Props = {
+  stats: Record<string, number | string | null> | null;
+  books?: AdminBook[];
+  users?: AdminUser[];
+  transactions?: AdminTransaction[];
+  onExportFull: () => void;
+};
 
 const formatCurrency = formatRupiah;
 const CHART_COLORS = { pro: '#14523A', regular: '#D4AF4F' };
@@ -24,7 +34,13 @@ const CHART_COLORS = { pro: '#14523A', regular: '#D4AF4F' };
  * 4 kartu KPI dinamis, komposisi langganan, pendapatan, dan transaksi terakhir.
  * Seluruh data bersumber dari props (hook useAdminDashboardData), tanpa perubahan alur CRUD.
  */
-export const OverviewTab = ({ stats, books = [], users = [], transactions = [], onExportFull }) => {
+export const OverviewTab = ({
+  stats,
+  books = [],
+  users = [],
+  transactions = [],
+  onExportFull,
+}: Props) => {
   const proCount = useMemo(() => users.filter((item) => Boolean(item.isPro)).length, [users]);
   const regularCount = Math.max(users.length - proCount, 0);
   const conversionRate = users.length > 0 ? (proCount / users.length) * 100 : 0;
@@ -49,7 +65,12 @@ export const OverviewTab = ({ stats, books = [], users = [], transactions = [], 
     [transactions],
   );
 
-  const kpis = [
+  const kpis: {
+    label: string;
+    value: string;
+    icon: LucideIcon;
+    tone: 'emerald' | 'gold' | 'sand' | 'deep';
+  }[] = [
     {
       label: 'Total Pengguna',
       value: (stats?.totalUsers ?? users.length).toLocaleString('id-ID'),
@@ -244,7 +265,7 @@ export const OverviewTab = ({ stats, books = [], users = [], transactions = [], 
                 </div>
               </div>
               <p className="border-t border-cream-100 pt-1.5 text-[11px] text-ink-400">
-                {formatWIB(tx.createdAt, { withSeconds: false })}
+                {formatWIB(tx.createdAt ?? '-', { withSeconds: false })}
               </p>
             </div>
           ))}
@@ -283,7 +304,7 @@ export const OverviewTab = ({ stats, books = [], users = [], transactions = [], 
                     <TxStatusBadge status={tx.status} />
                   </td>
                   <td className="px-3.5 py-2.5 text-ink-400">
-                    {formatWIB(tx.createdAt, { withSeconds: false })}
+                    {formatWIB(tx.createdAt ?? '-', { withSeconds: false })}
                   </td>
                 </tr>
               ))}

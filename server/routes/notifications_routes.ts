@@ -32,7 +32,7 @@ const subscriptionRateLimit = rateLimit({
   },
 });
 
-const isValidKey = (value) =>
+const isValidKey = (value: unknown): value is string =>
   typeof value === 'string' &&
   value.length > 0 &&
   value.length <= MAX_KEY_LENGTH &&
@@ -58,7 +58,10 @@ notificationsRouter.post(
     }
 
     const endpoint = req.body?.endpoint;
-    const keys = req.body?.keys || {};
+    const keys =
+      typeof req.body?.keys === 'object' && req.body.keys !== null
+        ? (req.body.keys as Record<string, unknown>)
+        : {};
 
     if (!isAllowedPushEndpoint(endpoint)) {
       return badRequest(res, 'Endpoint langganan harus berasal dari layanan push yang didukung.');
@@ -75,7 +78,12 @@ notificationsRouter.post(
     }).catch((error) => {
       /* Tabel belum dibuat (pemilik belum menjalankan blok PATCH) — balas 503
        dengan petunjuk, bukan 500 mentah. */
-      if (error?.schemaMissing) {
+      if (
+        typeof error === 'object' &&
+        error !== null &&
+        'schemaMissing' in error &&
+        error.schemaMissing === true
+      ) {
         return { schemaMissing: true };
       }
       throw error;

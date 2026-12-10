@@ -37,7 +37,7 @@ export const getStoredSession = () => {
   }
 };
 
-export const saveSession = (session) => {
+export const saveSession = (session: { token: string; user: unknown }) => {
   try {
     window.localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session));
   } catch {}
@@ -47,7 +47,9 @@ export const clearSession = () => {
   window.localStorage.removeItem(SESSION_STORAGE_KEY);
 };
 
-export const authHeaders = (token = getStoredSession()?.token) =>
+export const authHeaders = (
+  token: string | null | undefined = getStoredSession()?.token,
+): Record<string, string> =>
   token ? { Authorization: `Bearer ${token}` } : {};
 
 export { readableError };

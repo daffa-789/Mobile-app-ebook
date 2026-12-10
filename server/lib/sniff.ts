@@ -6,7 +6,7 @@
 
 import { fileTypeFromBuffer } from 'file-type';
 
-const looksLikeText = (buffer) => {
+const looksLikeText = (buffer: Buffer) => {
   const sample = buffer.subarray(0, 8192);
   if (sample.includes(0)) return false;
   try {
@@ -20,14 +20,15 @@ const looksLikeText = (buffer) => {
   }
 };
 
-const ascii = (buffer, start, end) => buffer.toString('latin1', start, end);
+const ascii = (buffer: Buffer, start: number, end: number) => buffer.toString('latin1', start, end);
 
 /** Deteksi MIME gambar dari isi berkas lewat library, atau null bila bukan gambar. */
-export const sniffImageMime = async (buffer) => {
+export const sniffImageMime = async (buffer: Buffer) => {
   if (!buffer?.length) return null;
   try {
     const detected = await fileTypeFromBuffer(buffer);
-    const mime = String(detected?.mime || '').toLowerCase();
+    if (!detected) return null;
+    const mime = detected.mime.toLowerCase();
     if (!mime.startsWith('image/')) return null;
     return detected.mime;
   } catch {
@@ -36,7 +37,7 @@ export const sniffImageMime = async (buffer) => {
 };
 
 /** Deteksi tipe konten (mime + ekstensi) dari isi berkas lewat library, atau null. */
-export const sniffContentType = async (buffer) => {
+export const sniffContentType = async (buffer: Buffer) => {
   if (!buffer?.length) return null;
   try {
     const detected = await fileTypeFromBuffer(buffer);
@@ -47,7 +48,7 @@ export const sniffContentType = async (buffer) => {
 };
 
 /** Apakah isi berkas benar-benar cocok dengan ekstensi konten yang diizinkan. */
-export const matchesContentExtension = async (buffer, extension) => {
+export const matchesContentExtension = async (buffer: Buffer, extension: string) => {
   if (!buffer?.length) return false;
   const ext = String(extension || '')
     .replace(/^\./, '')
@@ -77,7 +78,7 @@ export const matchesContentExtension = async (buffer, extension) => {
 };
 
 /** Deteksi MIME gambar dari data URL, tanpa mempercayai label di dalam URL-nya. */
-export const sniffDataUrlImage = async (dataUrl) => {
+export const sniffDataUrlImage = async (dataUrl: string) => {
   const match = /^data:[^;]+;base64,(.+)$/.exec(String(dataUrl || ''));
   if (!match) return null;
   try {

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useApp } from '@context/AppContext';
 import { apiJsonSend } from '@lib/api';
 import { toast } from 'sonner';
+import type { FormEvent } from 'react';
 
 /**
  * AdminLogin — Halaman masuk panel admin yang sengaja dibuat datar dan tenang:
@@ -35,7 +36,7 @@ export function AdminLogin() {
     );
   }
 
-  const handleSubmit = async (event) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setErrorMessage('');
 
@@ -46,19 +47,23 @@ export function AdminLogin() {
 
     setIsLoading(true);
     try {
-      const response = await apiJsonSend('/api/auth/login', {
+      const response = (await apiJsonSend('/api/auth/login', {
         email: email.trim(),
         password,
-      });
+      })) as {
+        user?: Record<string, unknown> & { role?: string; name?: string; email?: string };
+        token?: string;
+      };
 
-      if (!response.user || response.user.role !== 'admin') {
+      if (!response.user || response.user.role !== 'admin' || !response.token) {
         throw new Error('Akses ditolak: akun ini bukan administrator.');
       }
 
       login(response.user, response.token);
       toast.success(`Selamat datang, ${response.user.name || response.user.email}`);
     } catch (error) {
-      const message = error?.message || 'Gagal masuk. Periksa email dan kata sandi.';
+      const message =
+        error instanceof Error ? error.message : 'Gagal masuk. Periksa email dan kata sandi.';
       setErrorMessage(message);
       toast.error(message);
     } finally {

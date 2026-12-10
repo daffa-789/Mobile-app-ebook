@@ -1,6 +1,6 @@
 import { Router } from 'express';
-import { supabaseServer } from '../db.ts';
-import { requireAuth } from '../auth.ts';
+import { requireSupabaseServer } from '../db.ts';
+import { requireAuth, requireUser } from '../auth.ts';
 import { wrap } from '../lib/http.ts';
 import { findPlan } from '../lib/constants.ts';
 
@@ -10,10 +10,10 @@ subscriptionsRouter.get(
   '/subscriptions/my',
   requireAuth,
   wrap(async (req, res) => {
-    const { data: subs, error: subError } = await supabaseServer
+    const { data: subs, error: subError } = await requireSupabaseServer()
       .from('subscriptions')
       .select('*')
-      .eq('user_id', req.user.id)
+      .eq('user_id', requireUser(req).id)
       .order('created_at', { ascending: false });
 
     if (subError) throw subError;
@@ -24,10 +24,10 @@ subscriptionsRouter.get(
     }
 
     // Fallback: jika subscriptions kosong tetapi ada transaksi sukses di tabel transactions
-    const { data: txs, error: txError } = await supabaseServer
+    const { data: txs, error: txError } = await requireSupabaseServer()
       .from('transactions')
       .select('*')
-      .eq('user_id', req.user.id)
+      .eq('user_id', requireUser(req).id)
       .eq('status', 'success')
       .order('created_at', { ascending: false });
 

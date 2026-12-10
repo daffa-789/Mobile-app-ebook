@@ -5,7 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const read = (relative) => fs.readFileSync(path.join(root, relative), 'utf8');
+const read = (relative: string) => fs.readFileSync(path.join(root, relative), 'utf8');
 
 /**
  * Regresi 11 November 2026 — kartu QRIS dibuat minimal atas permintaan pemilik:

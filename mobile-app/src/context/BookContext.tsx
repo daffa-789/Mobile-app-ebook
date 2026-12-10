@@ -3,22 +3,95 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { apiRequest } from '../api/client.ts';
 import { useAuth } from './AuthContext.tsx';
 import { normalizeBook, normalizeEvent, normalizeSubscription } from '../lib/catalog.ts';
+import { getErrorMessage } from '../lib/errors';
+import type { Book, CalendarEvent, ProviderProps, Subscription } from '../types';
 
-const BookContext = createContext(null);
+type BookContextValue = {
+  books: Book[];
+  events: CalendarEvent[];
+  subscriptions: Subscription[];
+  downloadedBooks: Book[];
+  loading: boolean;
+  error: string | null;
+  lastSyncedAt: string | null;
+  refreshBooks: () => Promise<{ success: boolean; error?: string }>;
+  refreshSubscriptions: () => Promise<{
+    success: boolean;
+    subscriptions?: Subscription[];
+    error?: string;
+  }>;
+  isDownloaded: (bookId: string) => boolean;
+  downloadBook: (book: Book, contentText?: string) => Promise<{ success: boolean; error?: string }>;
+  deleteDownloadedBook: (bookId: string) => Promise<{ success: boolean; error?: string }>;
+};
+
+const BookContext = createContext<BookContextValue | null>(null);
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isBook(value: unknown): value is Book {
+  return (
+    isRecord(value) &&
+    typeof value.id === 'string' &&
+    typeof value.title === 'string' &&
+    typeof value.author === 'string' &&
+    typeof value.category === 'string' &&
+    typeof value.description === 'string' &&
+    typeof value.pages_count === 'number' &&
+    typeof value.is_locked === 'boolean' &&
+    (typeof value.cover_url === 'string' || value.cover_url === null) &&
+    typeof value.file_type === 'string' &&
+    typeof value.content_name === 'string' &&
+    typeof value.sample_text === 'string'
+  );
+}
+
+function isCalendarEvent(value: unknown): value is CalendarEvent {
+  return (
+    isRecord(value) &&
+    typeof value.id === 'string' &&
+    typeof value.title === 'string' &&
+    typeof value.event_date === 'string' &&
+    typeof value.dateDisplay === 'string' &&
+    typeof value.time_start === 'string' &&
+    typeof value.time_end === 'string' &&
+    typeof value.location === 'string' &&
+    typeof value.mapsUrl === 'string' &&
+    typeof value.category === 'string' &&
+    typeof value.description === 'string'
+  );
+}
+
+function isSubscription(value: unknown): value is Subscription {
+  return (
+    isRecord(value) &&
+    typeof value.id === 'string' &&
+    typeof value.plan_name === 'string' &&
+    typeof value.amount === 'number' &&
+    typeof value.status === 'string' &&
+    typeof value.created_at === 'string' &&
+    typeof value.expires_at === 'string' &&
+    typeof value.payment_method === 'string' &&
+    typeof value.formattedAmount === 'string' &&
+    typeof value.formattedDate === 'string'
+  );
+}
 
 const CACHE_KEY = '@catalog_cache_v1';
 const OFFLINE_MANIFEST_KEY = '@offline_books_manifest';
 
-export const BookProvider = ({ children }) => {
+export const BookProvider = ({ children }: ProviderProps) => {
   const { sessionToken } = useAuth();
 
-  const [books, setBooks] = useState([]);
-  const [events, setEvents] = useState([]);
-  const [subscriptions, setSubscriptions] = useState([]);
-  const [downloadedBooks, setDownloadedBooks] = useState([]);
+  const [books, setBooks] = useState<Book[]>([]);
+  const [events, setEvents] = useState<CalendarEvent[]>([]);
+  const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
+  const [downloadedBooks, setDownloadedBooks] = useState<Book[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-  const [lastSyncedAt, setLastSyncedAt] = useState(null);
+  const [error, setError] = useState<string | null>(null);
+  const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
 
   // 1. Muat cache awal dan manifest unduhan offline
   useEffect(() => {
@@ -33,17 +106,34 @@ export const BookProvider = ({ children }) => {
 
         if (offlineManifest && isMounted) {
           try {
-            setDownloadedBooks(JSON.parse(offlineManifest));
+            const parsed: unknown = JSON.parse(offlineManifest);
+            if (Array.isArray(parsed)) {
+              setDownloadedBooks(parsed.filter(isBook));
+            }
           } catch (_) {}
         }
 
         if (cachedCatalog && isMounted) {
           try {
-            const parsed = JSON.parse(cachedCatalog);
-            if (Array.isArray(parsed.books)) setBooks(parsed.books);
-            if (Array.isArray(parsed.events)) setEvents(parsed.events);
-            if (Array.isArray(parsed.subscriptions)) setSubscriptions(parsed.subscriptions);
-            if (parsed.lastSyncedAt) setLastSyncedAt(parsed.lastSyncedAt);
+            const parsed: unknown = JSON.parse(cachedCatalog);
+            if (isRecord(parsed)) {
+              if (Array.isArray(parsed.books)) {
+                setBooks(
+                  parsed.books.filter(isBook),
+                );
+              }
+              if (Array.isArray(parsed.events)) {
+                setEvents(
+                  parsed.events.filter(isCalendarEvent),
+                );
+              }
+              if (Array.isArray(parsed.subscriptions)) {
+                setSubscriptions(
+                  parsed.subscriptions.filter(isSubscription),
+                );
+              }
+              if (typeof parsed.lastSyncedAt === 'string') setLastSyncedAt(parsed.lastSyncedAt);
+            }
           } catch (_) {}
         }
       } catch (err) {
@@ -61,11 +151,11 @@ export const BookProvider = ({ children }) => {
   }, []);
 
   // 2. Sinkronkan seluruh data katalog dari API
-  const refreshBooks = useCallback(async () => {
+  const refreshBooks = useCallback(async (): Promise<{ success: boolean; error?: string }> => {
     setLoading(true);
     setError(null);
     try {
-      const endpoints = [
+      const endpoints: Promise<unknown>[] = [
         apiRequest('/api/books').catch(() => null),
         apiRequest('/api/events').catch(() => null),
       ];
@@ -79,26 +169,32 @@ export const BookProvider = ({ children }) => {
       const [booksRes, eventsRes, subsRes] = results;
 
       let nextBooks = books;
-      if (booksRes && Array.isArray(booksRes.books)) {
-        nextBooks = booksRes.books.map(normalizeBook).filter(Boolean);
+      if (isRecord(booksRes) && Array.isArray(booksRes.books)) {
+        nextBooks = booksRes.books
+          .map(normalizeBook)
+          .filter((book): book is Book => book !== null);
         setBooks(nextBooks);
       }
 
       let nextEvents = events;
-      if (eventsRes && Array.isArray(eventsRes.events)) {
-        nextEvents = eventsRes.events.map(normalizeEvent).filter(Boolean);
+      if (isRecord(eventsRes) && Array.isArray(eventsRes.events)) {
+        nextEvents = eventsRes.events
+          .map(normalizeEvent)
+          .filter((event): event is CalendarEvent => event !== null);
         setEvents(nextEvents);
       }
 
       let nextSubs = subscriptions;
-      if (subsRes) {
-        const rawSubs = Array.isArray(subsRes.subscriptions)
+      if (isRecord(subsRes)) {
+        const rawSubs: unknown[] = Array.isArray(subsRes.subscriptions)
           ? subsRes.subscriptions
           : Array.isArray(subsRes.transactions)
             ? subsRes.transactions
             : [];
         if (rawSubs.length > 0) {
-          nextSubs = rawSubs.map(normalizeSubscription).filter(Boolean);
+          nextSubs = rawSubs
+            .map(normalizeSubscription)
+            .filter((subscription): subscription is Subscription => subscription !== null);
           setSubscriptions(nextSubs);
         }
       }
@@ -119,9 +215,10 @@ export const BookProvider = ({ children }) => {
 
       return { success: true };
     } catch (err) {
-      console.warn('[BookContext] Gagal sinkronisasi katalog:', err.message);
-      setError(err.message || 'Gagal memuat katalog terbaru.');
-      return { success: false, error: err.message };
+      const message = getErrorMessage(err, 'Gagal memuat katalog terbaru.');
+      console.warn('[BookContext] Gagal sinkronisasi katalog:', message);
+      setError(message);
+      return { success: false, error: message };
     } finally {
       setLoading(false);
     }
@@ -132,12 +229,14 @@ export const BookProvider = ({ children }) => {
     if (!sessionToken) return { success: false };
     try {
       const res = await apiRequest('/api/subscriptions/my');
-      const rawSubs = Array.isArray(res?.subscriptions)
+      const rawSubs: unknown[] = isRecord(res) && Array.isArray(res.subscriptions)
         ? res.subscriptions
-        : Array.isArray(res?.transactions)
+        : isRecord(res) && Array.isArray(res.transactions)
           ? res.transactions
           : [];
-      const normalized = rawSubs.map(normalizeSubscription).filter(Boolean);
+      const normalized = rawSubs
+        .map(normalizeSubscription)
+        .filter((subscription): subscription is Subscription => subscription !== null);
       setSubscriptions(normalized);
 
       // Perbarui juga di cache
@@ -152,8 +251,9 @@ export const BookProvider = ({ children }) => {
 
       return { success: true, subscriptions: normalized };
     } catch (err) {
-      console.warn('[BookContext] Gagal refresh langganan:', err.message);
-      return { success: false, error: err.message };
+      const message = getErrorMessage(err, 'Gagal memperbarui langganan.');
+      console.warn('[BookContext] Gagal refresh langganan:', message);
+      return { success: false, error: message };
     }
   }, [sessionToken]);
 
@@ -164,14 +264,14 @@ export const BookProvider = ({ children }) => {
 
   // 4. Manajemen Unduhan Buku Offline
   const isDownloaded = useCallback(
-    (bookId) => {
+    (bookId: string) => {
       return downloadedBooks.some((b) => b.id === bookId);
     },
     [downloadedBooks],
   );
 
   const downloadBook = useCallback(
-    async (book, contentText = '') => {
+    async (book: Book, contentText = '') => {
       try {
         const itemToSave = {
           ...book,
@@ -190,14 +290,14 @@ export const BookProvider = ({ children }) => {
 
         return { success: true };
       } catch (err) {
-        return { success: false, error: err.message };
+        return { success: false, error: getErrorMessage(err, 'Gagal menyimpan unduhan.') };
       }
     },
     [downloadedBooks],
   );
 
   const deleteDownloadedBook = useCallback(
-    async (bookId) => {
+    async (bookId: string) => {
       try {
         const nextDownloads = downloadedBooks.filter((b) => b.id !== bookId);
         setDownloadedBooks(nextDownloads);
@@ -205,7 +305,7 @@ export const BookProvider = ({ children }) => {
         await AsyncStorage.removeItem(`@book_content_${bookId}`);
         return { success: true };
       } catch (err) {
-        return { success: false, error: err.message };
+        return { success: false, error: getErrorMessage(err, 'Gagal menghapus unduhan.') };
       }
     },
     [downloadedBooks],
@@ -233,4 +333,8 @@ export const BookProvider = ({ children }) => {
   );
 };
 
-export const useBooks = () => useContext(BookContext);
+export const useBooks = (): BookContextValue => {
+  const context = useContext(BookContext);
+  if (!context) throw new Error('useBooks must be used within a BookProvider.');
+  return context;
+};

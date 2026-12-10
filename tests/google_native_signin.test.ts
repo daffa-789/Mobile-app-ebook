@@ -11,9 +11,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { pluginNames } from './helpers/expoPlugins.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const read = (relative) => fs.readFileSync(path.join(ROOT, relative), 'utf8');
+const read = (relative: string) => fs.readFileSync(path.join(ROOT, relative), 'utf8');
 
 test('SDK Google Sign-In native tetap terdaftar pada rilis 0.1.9', () => {
   const appJson = JSON.parse(read('app.json'));
@@ -23,7 +24,7 @@ test('SDK Google Sign-In native tetap terdaftar pada rilis 0.1.9', () => {
   assert.equal(appJson.expo.android.versionCode, 11);
   assert.deepEqual(appJson.expo.runtimeVersion, { policy: 'appVersion' });
   assert.ok(pkg.dependencies['@react-native-google-signin/google-signin']);
-  const plugins = appJson.expo.plugins.map((entry) => (Array.isArray(entry) ? entry[0] : entry));
+  const plugins = pluginNames(appJson.expo.plugins);
   assert.ok(plugins.includes('@react-native-google-signin/google-signin'));
   assert.ok(plugins.includes('expo-build-properties'), 'Hermes V1 & 32-bit tidak boleh hilang');
 });

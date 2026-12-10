@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const rootDir = process.cwd();
-const read = (rel) => fs.readFileSync(path.join(rootDir, rel), 'utf8');
+const read = (rel: string) => fs.readFileSync(path.join(rootDir, rel), 'utf8');
 
 test('Audit fixes: admin AppContext, mobile AuthScreen styles, and Profile server sync', async (t) => {
   await t.test('Admin AppContext provides updateUserRole and drops legacy PWA slices', () => {

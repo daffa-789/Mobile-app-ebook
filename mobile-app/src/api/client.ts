@@ -32,7 +32,7 @@ export function isSessionFreeEndpoint(endpoint: string) {
   return SESSION_FREE_ENDPOINTS.some((ep) => path === ep || path.startsWith(`${ep}/`));
 }
 
-let onUnauthorizedCallback = null;
+let onUnauthorizedCallback: ((error: Error) => void) | null = null;
 
 /**
  * Daftarkan handler saat menerima respons 401 Unauthorized pada endpoint terproteksi.
@@ -121,7 +121,7 @@ export async function apiRequest(endpoint: string, options: ApiRequestOptions = 
 
     if (!res.ok) {
       const errorMsg = data?.message || data?.error || `Request gagal (${res.status})`;
-      const error = Object.assign(new Error(errorMsg), {
+      const error = Object.assign(new Error(String(errorMsg)), {
         status: res.status,
         data,
       });
@@ -144,16 +144,20 @@ export async function apiRequest(endpoint: string, options: ApiRequestOptions = 
     }
 
     return data;
-  } catch (err) {
-    if (err?.name === 'AbortError') {
-      const timeoutError = new Error(`Request timeout setelah ${timeoutMs}ms`);
-      timeoutError.timeout = true;
-      timeoutError.network = true;
+  } catch (error: unknown) {
+    if (error instanceof Error && error.name === 'AbortError') {
+      const timeoutError = Object.assign(new Error(`Request timeout setelah ${timeoutMs}ms`), {
+        timeout: true,
+        network: true,
+      });
       console.warn(`[API] Timeout pada ${endpoint}:`, timeoutError.message);
       throw timeoutError;
     }
-    console.warn(`[API] Error pada ${endpoint}:`, err.message);
-    throw err;
+    console.warn(
+      `[API] Error pada ${endpoint}:`,
+      error instanceof Error ? error.message : error,
+    );
+    throw error;
   } finally {
     if (timeoutId) {
       clearTimeout(timeoutId);

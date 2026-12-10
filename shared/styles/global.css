@@ -1,5 +1,5 @@
 @import 'tailwindcss';
-@config "../../tailwind.config.js";
+@config "../../tailwind.config.ts";
 
 :root {
   /* Full font bawaan OS — 0 KB unduhan font. Stack mirroring

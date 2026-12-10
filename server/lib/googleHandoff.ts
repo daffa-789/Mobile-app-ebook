@@ -54,7 +54,7 @@ export const MOBILE_HANDOFF_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
 };
 
-const escapeHtml = (value) =>
+const escapeHtml = (value: unknown) =>
   String(value ?? '')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
@@ -76,7 +76,17 @@ const escapeHtml = (value) =>
  * @param {Record<string, string>} [params.params] - Parameter query
  * @returns {{ deepLinkUrl: string, intentUrl: string }}
  */
-export const buildMobileAuthUrls = ({ scheme, androidPackage, path, params = {} }) => {
+export const buildMobileAuthUrls = ({
+  scheme,
+  androidPackage,
+  path,
+  params = {},
+}: {
+  scheme: string;
+  androidPackage: string;
+  path: string;
+  params?: Record<string, string>;
+}) => {
   const cleanPath = String(path || '').replace(/^\/+/, '');
   if (!scheme || !androidPackage || !cleanPath) {
     throw new Error('Konfigurasi deep link mobile belum lengkap.');
@@ -101,7 +111,17 @@ export const buildMobileAuthUrls = ({ scheme, androidPackage, path, params = {} 
  * @param {string} options.deepLinkUrl
  * @returns {string} Dokumen HTML lengkap
  */
-export const buildMobileHandoffHtml = ({ status, message = '', intentUrl, deepLinkUrl }) => {
+export const buildMobileHandoffHtml = ({
+  status,
+  message = '',
+  intentUrl,
+  deepLinkUrl,
+}: {
+  status: 'success' | 'failure';
+  message?: string;
+  intentUrl: string;
+  deepLinkUrl: string;
+}) => {
   const isSuccess = status === 'success';
   const safeIntent = escapeHtml(intentUrl);
   const safeDeepLink = escapeHtml(deepLinkUrl);

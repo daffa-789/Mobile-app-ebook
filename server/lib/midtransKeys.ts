@@ -20,7 +20,7 @@
 export const SANDBOX_KEY_PREFIX = 'SB-Mid-';
 
 /** Hanya 'true' (tanpa peka huruf/spasi) yang berarti lingkungan produksi. */
-export const isProductionFlag = (value) =>
+export const isProductionFlag = (value: unknown) =>
   String(value ?? 'false')
     .trim()
     .toLowerCase() === 'true';
@@ -29,8 +29,8 @@ export const isProductionFlag = (value) =>
  * 'sandbox' bila prefiks `SB-Mid-` pasti; 'unknown' bila tanpa prefiks
  * (bisa sandbox lama maupun produksi); null bila kunci kosong.
  */
-export const keyEnvironment = (key) => {
-  const value = (key || '').trim();
+export const keyEnvironment = (key: unknown): 'sandbox' | 'unknown' | null => {
+  const value = String(key ?? '').trim();
   if (!value) return null;
   return value.startsWith(SANDBOX_KEY_PREFIX) ? 'sandbox' : 'unknown';
 };
@@ -40,7 +40,13 @@ export const keyEnvironment = (key) => {
  * (sandbox) dipasang bersama `MIDTRANS_IS_PRODUCTION=true`. Kunci tanpa
  * prefiks sengaja dibiarkan — lihat penjelasan di atas.
  */
-export const environmentMismatch = ({ isProduction, serverKey }) => {
+export const environmentMismatch = ({
+  isProduction,
+  serverKey,
+}: {
+  isProduction: boolean;
+  serverKey: string | null | undefined;
+}) => {
   if (!isProduction) return null;
   if (keyEnvironment(serverKey) !== 'sandbox') return null;
 
@@ -53,7 +59,13 @@ export const environmentMismatch = ({ isProduction, serverKey }) => {
  * sering menampilkan client key tanpa `SB-`, dan QRIS Core API tidak memakai
  * client key untuk men-charge.
  */
-export const clientKeyNotice = ({ serverKey, clientKey }) => {
+export const clientKeyNotice = ({
+  serverKey,
+  clientKey,
+}: {
+  serverKey: string | null | undefined;
+  clientKey: string | null | undefined;
+}) => {
   const serverEnv = keyEnvironment(serverKey);
   const clientEnv = keyEnvironment(clientKey);
   if (!serverEnv || !clientEnv) return null;
@@ -63,7 +75,7 @@ export const clientKeyNotice = ({ serverKey, clientKey }) => {
 };
 
 /** Perbaikan yang dimaksud, tanpa pernah menyadur nilai kunci apa pun. */
-export const mismatchRemediation = (isProduction) =>
+export const mismatchRemediation = (isProduction: boolean) =>
   isProduction
     ? 'set MIDTRANS_IS_PRODUCTION=false untuk memakai kunci sandbox tersebut, atau ganti dengan kunci produksi (Mid-server-…) dari akun yang sudah terverifikasi'
     : 'pastikan MIDTRANS_SERVER_KEY diambil dari dashboard sandbox; bila kunci tidak berprefiks SB-Mid- dan charge ditolak 401, ganti dengan kunci sandbox yang benar atau set MIDTRANS_IS_PRODUCTION=true bila memang memakai akun produksi';

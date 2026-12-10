@@ -24,18 +24,8 @@ export const CONTENT_MIME_BY_EXTENSION = {
   epub: 'application/epub+zip',
 };
 
-export const BOOK_FIELDS = [
-  'id',
-  'title',
-  'pages',
-  'is_locked',
-  'cover_url',
-  'content_name',
-  'content_extension',
-  'content_size',
-  'created_at',
-  'updated_at',
-].join(', ');
+export const BOOK_FIELDS =
+  'id, title, pages, is_locked, cover_url, content_name, content_extension, content_size, created_at, updated_at';
 
 export const QRIS_ADMIN_FEE = 3000;
 

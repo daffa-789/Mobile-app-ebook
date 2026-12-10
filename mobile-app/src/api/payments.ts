@@ -23,7 +23,7 @@ export async function createPaymentCharge({
 /**
  * Periksa status transaksi pembayaran QRIS terkini di server & Midtrans.
  */
-export async function checkPaymentStatus(orderId) {
+export async function checkPaymentStatus(orderId: string) {
   if (!orderId) throw new Error('orderId wajib disertakan untuk memeriksa status.');
   return apiRequest(`/api/payments/qris/${encodeURIComponent(orderId)}/status`, {
     method: 'GET',
@@ -33,7 +33,7 @@ export async function checkPaymentStatus(orderId) {
 /**
  * Batalkan transaksi QRIS pending milik pengguna agar dapat membuat kode baru.
  */
-export async function cancelPayment(orderId) {
+export async function cancelPayment(orderId: string) {
   if (!orderId) throw new Error('orderId wajib disertakan untuk membatalkan tagihan.');
   return apiRequest(`/api/payments/qris/${encodeURIComponent(orderId)}/cancel`, {
     method: 'POST',
@@ -52,7 +52,7 @@ export async function reconcilePayment() {
 /**
  * URL endpoint gambar QR code PNG yang dilindungi auth server.
  */
-export function getQrImageUrl(orderId) {
+export function getQrImageUrl(orderId: string | null | undefined) {
   if (!orderId) return null;
   return buildApiUrl(API_BASE_URL, `/payments/qris/${encodeURIComponent(orderId)}/qr.png`);
 }

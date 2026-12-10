@@ -6,7 +6,7 @@
  * @module server/services/transactions_service
  */
 
-import { supabaseServer } from '../db.ts';
+import { requireSupabaseServer } from '../db.ts';
 import {
   decideTransactionVerification,
   generateId,
@@ -20,8 +20,10 @@ import {
   resolvePurchaseGate,
   restorePendingTransaction,
   toRefCode,
+  type PurchaseGateConflict,
 } from '../lib/membership.ts';
 import { createServiceError } from '../lib/errors.ts';
+import type { PublicUser } from '../types/identity.ts';
 import { toBoundedInt } from '../lib/validate.ts';
 
 /**
@@ -33,7 +35,7 @@ import { toBoundedInt } from '../lib/validate.ts';
  * @returns {Promise<Array<object>>} Daftar transaksi lengkap beserta nama dan email pengguna
  */
 export async function listTransactions({ limit }: { limit?: number } = {}) {
-  let query = supabaseServer
+  let query = requireSupabaseServer()
     .from('transactions')
     .select('*, users(name, email)')
     .order('created_at', { ascending: false });
@@ -65,8 +67,15 @@ export async function listTransactions({ limit }: { limit?: number } = {}) {
  * @param {'approve'|'reject'} params.action - Aksi verifikasi
  * @returns {Promise<{ outcome: string, status: string, message: string }>} Hasil verifikasi
  */
-export async function verifyTransaction({ id, action }) {
-  const { data: tx, error: transactionError } = await supabaseServer
+export async function verifyTransaction({
+  id,
+  action,
+}: {
+  id: string;
+  action: 'approve' | 'reject';
+}) {
+  const supabase = requireSupabaseServer();
+  const { data: tx, error: transactionError } = await supabase
     .from('transactions')
     .select('*')
     .eq('id', id)
@@ -94,7 +103,7 @@ export async function verifyTransaction({ id, action }) {
     );
   }
 
-  const { data: claimed, error: claimError } = await supabaseServer
+  const { data: claimed, error: claimError } = await supabase
     .from('transactions')
     .update({ status: decision.targetStatus, verified_at: new Date().toISOString() })
     .eq('id', id)
@@ -121,7 +130,12 @@ export async function verifyTransaction({ id, action }) {
       try {
         await restorePendingTransaction(id);
       } catch (rollbackError) {
-        activationError.rollbackError = rollbackError;
+        const failure =
+          activationError instanceof Error
+            ? activationError
+            : new Error(String(activationError), { cause: activationError });
+        Object.assign(failure, { rollbackError });
+        throw failure;
       }
       throw activationError;
     }
@@ -150,9 +164,25 @@ export async function createManualTransaction({
   user,
   body = {},
 }: {
-  user: { id: string };
+  user: Parameters<typeof toPublicUser>[0];
   body?: Record<string, unknown>;
-}) {
+}): Promise<
+  | PurchaseGateConflict
+  | {
+      outcome: 'pending';
+      transaction: {
+        id: string;
+        refNo: string;
+        amount: number;
+        adminFee: number;
+        totalPaid: number;
+        planName: string;
+        paymentMethod: string;
+        status: string;
+      };
+      user: PublicUser;
+    }
+> {
   const pricing = resolveManualTransferPricing(body);
   if (!pricing.ok) {
     throw createServiceError(pricing.message, { statusCode: 400 });
@@ -162,7 +192,7 @@ export async function createManualTransaction({
   if (conflict) return conflict;
 
   const txId = generateId('tx');
-  const method = body.payment_method || 'Bank Transfer';
+  const method = String(body.payment_method || 'Bank Transfer');
 
   const refNo = await insertTransaction({
     txId,

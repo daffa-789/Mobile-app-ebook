@@ -9,7 +9,7 @@
  * alih-alih menumpang pada modul registrasi atau pemulihan sandi.
  */
 
-import { supabaseServer } from '../../db.ts';
+import { requireSupabaseServer } from '../../db.ts';
 import { normalizeEmail } from '../../auth.ts';
 import { canExposeDevOtp, issueOtp, resendCooldownRemaining } from '../../lib/otp.ts';
 import { findLatestOtp } from '../../otpStore.ts';
@@ -28,6 +28,11 @@ export async function resendVerificationOtp({
   identifier: rawTarget,
   purpose: rawPurpose,
   clientIp,
+}: {
+  method?: string;
+  identifier: unknown;
+  purpose?: string;
+  clientIp?: string;
 }) {
   const purpose = rawPurpose === 'reset' || rawPurpose === 'password_reset' ? 'reset' : 'register';
   /* WhatsApp hanya untuk pemulihan kata sandi. Kode pendaftaran selalu lewat
@@ -67,7 +72,7 @@ export async function resendVerificationOtp({
   }
 
   if (purpose === 'reset') {
-    let checkLookup = supabaseServer.from('users').select('login_method');
+    let checkLookup = requireSupabaseServer().from('users').select('login_method');
     checkLookup =
       deliveryMethod === 'whatsapp'
         ? checkLookup.eq('phone', target)

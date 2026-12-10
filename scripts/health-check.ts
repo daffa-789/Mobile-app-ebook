@@ -28,7 +28,7 @@ console.log(pc.bold(pc.cyan('\n🔍 PEMERIKSAAN KESEHATAN SISTEM (WAHIDIYAH BOOK
 let totalChecks = 0;
 let passedChecks = 0;
 
-function report(label, success, details = '') {
+function report(label: string, success: boolean, details = ''): void {
   totalChecks += 1;
   if (success) {
     passedChecks += 1;
@@ -119,7 +119,7 @@ async function checkDatabase() {
       .select('*', { count: 'exact', head: true });
     report('Tabel Events', !eventErr, eventErr ? eventErr.message : `${eventCount ?? 0} agenda`);
   } catch (err) {
-    report('Koneksi Database', false, err.message);
+    report('Koneksi Database', false, err instanceof Error ? err.message : String(err));
   }
 }
 

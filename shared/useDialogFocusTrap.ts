@@ -20,7 +20,7 @@ export const useDialogFocusTrap = (
     const previouslyFocused = document.activeElement;
     panel?.focus();
 
-    const handleKeyDown = (event) => {
+    const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault();
         onCloseRef.current?.();

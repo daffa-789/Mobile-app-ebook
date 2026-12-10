@@ -1,13 +1,17 @@
 import { useState, useCallback, useEffect } from 'react';
 import { apiJson, readableError } from '@lib/api';
 import { takeWarmCatalogResponse } from '@lib/catalogWarmup';
-import { normalizeBook, normalizeEvent } from '@lib/normalizers';
+import { normalizeAdminBook, normalizeAdminEvent } from '@lib/adminTypes';
+import type { AdminBook, AdminEvent } from '@lib/adminTypes';
+
+type CatalogBook = AdminBook;
+type CatalogEvent = AdminEvent;
 
 export const useCatalogSlice = () => {
-  const [books, setBooks] = useState([]);
-  const [events, setEvents] = useState([]);
-  const [catalogError, setCatalogError] = useState(null);
-  const [agendaError, setAgendaError] = useState(null);
+  const [books, setBooks] = useState<CatalogBook[]>([]);
+  const [events, setEvents] = useState<CatalogEvent[]>([]);
+  const [catalogError, setCatalogError] = useState<string | null>(null);
+  const [agendaError, setAgendaError] = useState<string | null>(null);
   const [loadingCatalog, setLoadingCatalog] = useState(true);
   const [loadingAgenda, setLoadingAgenda] = useState(true);
 
@@ -16,7 +20,7 @@ export const useCatalogSlice = () => {
       setLoadingCatalog(true);
       const warm = takeWarmCatalogResponse('/api/books');
       const payload = await (warm ?? apiJson('/api/books', { cache: 'no-store' }));
-      const nextBooks = (payload.books || []).map(normalizeBook);
+      const nextBooks = ((payload as { books?: unknown[] }).books || []).map(normalizeAdminBook);
       setBooks(nextBooks);
       setCatalogError(null);
       return nextBooks;
@@ -33,7 +37,7 @@ export const useCatalogSlice = () => {
       setLoadingAgenda(true);
       const warm = takeWarmCatalogResponse('/api/events');
       const payload = await (warm ?? apiJson('/api/events', { cache: 'no-store' }));
-      const nextEvents = (payload.events || []).map(normalizeEvent);
+      const nextEvents = ((payload as { events?: unknown[] }).events || []).map(normalizeAdminEvent);
       setEvents(nextEvents);
       setAgendaError(null);
       return nextEvents;

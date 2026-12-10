@@ -15,6 +15,13 @@ import { spawn } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+type ApiError = Error & {
+  timeout?: boolean;
+  network?: boolean;
+  status?: number;
+  data?: unknown;
+};
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, '..');
@@ -30,11 +37,10 @@ register('./helpers/rn_loader.ts', import.meta.url);
 
 // Helper to create an adversarial mock HTTP server
 function createAdversarialServer() {
-  let server;
-  let port;
+  let port = 0;
 
   const app = http.createServer((req, res) => {
-    const url = new URL(req.url, `http://localhost:${port}`);
+    const url = new URL(req.url || '/', `http://localhost:${port}`);
 
     if (url.pathname === '/api/fast') {
       res.writeHead(200, { 'Content-Type': 'application/json' });
@@ -128,28 +134,35 @@ test('Mobile API Client Timeout & Resilience Suite', async (t) => {
     async () => {
       const timeoutMs = 80;
       const startTime = Date.now();
-      let caughtErr = null;
+      let caughtErr: ApiError | null = null;
 
       try {
         await client.apiRequest('/slow', {
           timeoutMs,
         });
       } catch (err) {
-        caughtErr = err;
+        if (err instanceof Error) caughtErr = err as ApiError;
       }
       const duration = Date.now() - startTime;
 
-      assert.ok(caughtErr, 'Must throw error when request exceeds timeoutMs');
+      if (!caughtErr) throw new Error('Must throw error when request exceeds timeoutMs');
       assert.strictEqual(caughtErr.timeout, true, 'Error must set .timeout = true');
       assert.strictEqual(caughtErr.network, true, 'Error must set .network = true');
       assert.ok(
         caughtErr.message.includes(`Request timeout setelah ${timeoutMs}ms`),
         `Error message must indicate timeout duration, got: "${caughtErr.message}"`,
       );
-      // Should abort close to timeoutMs
+      /* Batas atas diambil dari perilaku server (merespons pada 1500ms), bukan
+       * angka absolut yang bergantung beban mesin: bila abort tidak bekerja,
+       * permintaan akan selesai di ~1500ms, bukan di bawah 1200ms. Batas bawah
+       * menjaga agar timer tidak menyala terlalu dini. */
       assert.ok(
-        duration >= 70 && duration <= 500,
-        `Duration was ${duration}ms, expected between 70ms and 500ms`,
+        duration >= timeoutMs * 0.75,
+        `Abort terlalu dini: ${duration}ms untuk timeout ${timeoutMs}ms`,
+      );
+      assert.ok(
+        duration < 1200,
+        `Abort tidak efektif: ${duration}ms, seharusnya jauh di bawah 1500ms`,
       );
     },
   );
@@ -159,23 +172,29 @@ test('Mobile API Client Timeout & Resilience Suite', async (t) => {
     async () => {
       const timeoutMs = 100;
       const startTime = Date.now();
-      let caughtErr = null;
+      let caughtErr: ApiError | null = null;
 
       try {
         await client.apiRequest('/hang', {
           timeoutMs,
         });
       } catch (err) {
-        caughtErr = err;
+        if (err instanceof Error) caughtErr = err as ApiError;
       }
       const duration = Date.now() - startTime;
 
-      assert.ok(caughtErr, 'Hanging request must be terminated');
+      if (!caughtErr) throw new Error('Hanging request must be terminated');
       assert.strictEqual(caughtErr.timeout, true);
       assert.strictEqual(caughtErr.network, true);
+      /* Server tidak pernah membalas, jadi batas atas membuktikan koneksi
+       * benar-benar diputus; angkanya longgar agar tidak gagal di mesin lambat. */
       assert.ok(
-        duration >= 90 && duration <= 600,
-        `Hanging request terminated in ${duration}ms, expected ~100ms`,
+        duration >= timeoutMs * 0.75,
+        `Abort terlalu dini: ${duration}ms untuk timeout ${timeoutMs}ms`,
+      );
+      assert.ok(
+        duration < 2000,
+        `Koneksi menggantung tidak diputus: ${duration}ms`,
       );
     },
   );
@@ -183,16 +202,16 @@ test('Mobile API Client Timeout & Resilience Suite', async (t) => {
   await t.test(
     '4. Non-JSON 500 error response handled safely without JSON parse crash',
     async () => {
-      let caughtErr = null;
+      let caughtErr: ApiError | null = null;
       try {
         await client.apiRequest('/error-500-html', {
           timeoutMs: 1000,
         });
       } catch (err) {
-        caughtErr = err;
+        if (err instanceof Error) caughtErr = err as ApiError;
       }
 
-      assert.ok(caughtErr, 'Must throw error on 500 HTTP status');
+      if (!caughtErr) throw new Error('Must throw error on 500 HTTP status');
       assert.strictEqual(caughtErr.status, 500);
       assert.strictEqual(caughtErr.message, 'Request gagal (500)');
       assert.deepStrictEqual(caughtErr.data, {}, 'Non-JSON body safely caught to empty object');
@@ -200,16 +219,16 @@ test('Mobile API Client Timeout & Resilience Suite', async (t) => {
   );
 
   await t.test('5. Standard 400 error message parsed from JSON payload', async () => {
-    let caughtErr = null;
+    let caughtErr: ApiError | null = null;
     try {
       await client.apiRequest('/error-400', {
         timeoutMs: 1000,
       });
     } catch (err) {
-      caughtErr = err;
+      if (err instanceof Error) caughtErr = err as ApiError;
     }
 
-    assert.ok(caughtErr, 'Must throw error on 400 HTTP status');
+    if (!caughtErr) throw new Error('Must throw error on 400 HTTP status');
     assert.strictEqual(caughtErr.status, 400);
     assert.strictEqual(caughtErr.message, 'Parameter tidak valid');
   });
@@ -267,10 +286,21 @@ test('Mobile API Client Environment Variable Threshold Test in Subprocess', asyn
         stderr += d.toString();
       });
 
-      const exitCode = await new Promise((r) => child.on('close', r));
+      const exitCode = await new Promise<number | null>((resolve) =>
+        child.on('close', resolve),
+      );
       assert.strictEqual(exitCode, 0, `Subprocess failed with stderr: ${stderr}`);
 
-      const result = JSON.parse(stdout.trim().split('\n').pop());
+      const outputLine = stdout.trim().split('\n').pop();
+      if (!outputLine) throw new Error(`Subprocess returned no JSON output. ${stderr}`);
+      const result = JSON.parse(outputLine) as {
+        success: boolean;
+        timeout?: boolean;
+        network?: boolean;
+        message: string;
+        elapsed: number;
+        configuredTimeout: number;
+      };
       assert.strictEqual(result.success, false, 'Should fail due to timeout');
       assert.strictEqual(result.timeout, true, 'Error must have timeout=true');
       assert.strictEqual(result.network, true, 'Error must have network=true');

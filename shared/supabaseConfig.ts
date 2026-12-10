@@ -7,7 +7,7 @@ const procEnv: PublicEnvironment =
 
 /* Penting: Next.js (Turbopack) hanya meng-inline akses anggota yang ditulis
  * langsung `process.env.KUNCI` — bukan lewat alias seperti procEnv di atas.
- * Nilai VITE_SUPABASE_* itu sendiri disuntikkan blok `env` di next.config.mjs
+ * Nilai VITE_SUPABASE_* itu sendiri disuntikkan blok `env` di next.config.ts
  * (baca saat build dari .env lokal / env proyek Vercel, keduanya memakai
  * nama VITE_*). Tanpa inlining, klien admin kehilangan kunci anonim dan
  * unggah naskah ke Supabase Storage gagal. */

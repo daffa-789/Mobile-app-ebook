@@ -8,6 +8,7 @@
 import { Router } from 'express';
 import { requireAdmin, requireAuth } from '../auth.ts';
 import { wrap } from '../lib/http.ts';
+import { paramString, queryString } from '../lib/query.ts';
 import {
   createEvent,
   deleteEvent,
@@ -50,7 +51,7 @@ eventsRouter.put(
   requireAuth,
   requireAdmin,
   wrap(async (req, res) => {
-    const { reminderSent } = await updateEvent({ id: req.params.id, body: req.body });
+    const { reminderSent } = await updateEvent({ id: paramString(req.params.id), body: req.body });
     res.json({ success: true, message: 'Agenda berhasil diperbarui', reminderSent });
   }),
 );
@@ -61,7 +62,7 @@ eventsRouter.delete(
   requireAuth,
   requireAdmin,
   wrap(async (req, res) => {
-    await deleteEvent(req.params.id);
+    await deleteEvent(paramString(req.params.id));
     res.json({ success: true, message: 'Jadwal kegiatan berhasil dihapus' });
   }),
 );
@@ -72,8 +73,8 @@ eventsRouter.post(
   requireAuth,
   requireAdmin,
   wrap(async (req, res) => {
-    const type = req.body?.type || req.query?.type || 'auto';
-    const result = await sendEventReminderManually({ id: req.params.id, type });
+    const type = req.body?.type || queryString(req.query?.type, 'auto');
+    const result = await sendEventReminderManually({ id: paramString(req.params.id), type });
 
     if (result.skipped && result.reason === 'vapid-not-configured') {
       return res.status(503).json({

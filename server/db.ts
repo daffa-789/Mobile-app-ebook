@@ -1,6 +1,7 @@
 import { DEFAULT_SUPABASE_URL } from './env.ts';
 import { createClient } from '@supabase/supabase-js';
 import { logger } from './logger.ts';
+import type { Database } from './types/database.ts';
 
 const resolveSupabaseCredentials = (env = process.env) => {
   const url = env.VITE_SUPABASE_URL || env.SUPABASE_URL || DEFAULT_SUPABASE_URL;
@@ -18,7 +19,14 @@ const resolveSupabaseCredentials = (env = process.env) => {
 
 const { url: supaUrl, key: supaKey, hasServiceRoleKey } = resolveSupabaseCredentials(process.env);
 
-export const supabaseServer = supaUrl && supaKey ? createClient(supaUrl, supaKey) : null;
+export const supabaseServer = supaUrl && supaKey ? createClient<Database>(supaUrl, supaKey) : null;
+
+export function requireSupabaseServer() {
+  if (!supabaseServer) {
+    throw new Error('Supabase server client is not configured.');
+  }
+  return supabaseServer;
+}
 
 export async function testConnection() {
   if (!supabaseServer) {
@@ -39,8 +47,10 @@ export async function testConnection() {
       );
     }
     return true;
-  } catch (e) {
-    logger.error('DB', 'Gagal terhubung ke Supabase', { reason: e.message });
+  } catch (error) {
+    logger.error('DB', 'Gagal terhubung ke Supabase', {
+      reason: error instanceof Error ? error.message : String(error),
+    });
     return false;
   }
 }
@@ -54,12 +64,16 @@ export async function isDatabaseHealthy() {
     if (error) throw error;
     return { ok: true, provider: 'supabase', message: 'Database Supabase Cloud terhubung aktif' };
   } catch (error) {
-    logger.error('DB', 'isDatabaseHealthy failed', { message: error.message, code: error.code });
+    const record =
+      typeof error === 'object' && error !== null ? (error as Record<string, unknown>) : null;
+    const message = error instanceof Error ? error.message : String(error);
+    const code = typeof record?.code === 'string' ? record.code : 'UNKNOWN';
+    logger.error('DB', 'isDatabaseHealthy failed', { message, code });
     return {
       ok: false,
-      code: error.code || 'UNKNOWN',
+      code,
       message: 'Koneksi Supabase tidak tersedia.',
-      detail: error.message,
+      detail: message,
     };
   }
 }

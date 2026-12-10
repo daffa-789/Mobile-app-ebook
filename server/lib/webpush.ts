@@ -23,10 +23,17 @@ const RECORD_SIZE = 4096;
 const KEY_LENGTH = 16;
 const CURVE = 'prime256v1';
 
-const b64url = (buffer) =>
+type VapidKeys = { publicKey: string; privateKey: string; subject: string };
+type PushSubscription = {
+  endpoint: string;
+  keys: { p256dh: string; auth: string };
+};
+type PushUrgency = 'very-low' | 'low' | 'normal' | 'high';
+
+const b64url = (buffer: string | Buffer | Uint8Array) =>
   Buffer.from(buffer).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
-const b64urlDecode = (value) =>
+const b64urlDecode = (value: string) =>
   Buffer.from(String(value).replace(/-/g, '+').replace(/_/g, '/'), 'base64');
 
 /* ── 1. VAPID ──────────────────────────────────────────────────────────────
@@ -43,11 +50,11 @@ const b64urlDecode = (value) =>
  * dari DER ke bentuk mentah R||S (64 byte). Inilah yang paling sering membuat
  * implementasi VAPID buatan sendiri ditolak push service dengan 401.
  */
-const derToRawSignature = (der) => {
+const derToRawSignature = (der: Buffer) => {
   let offset = 2; // lewati SEQUENCE 0x30 + panjang
   if (der[1] & 0x80) offset += der[1] & 0x7f; // panjang bentuk panjang
 
-  const readInt = (index) => {
+  const readInt = (index: number) => {
     if (der[index] !== 0x02) throw new Error('Tanda tangan DER tidak valid.');
     let length = der[index + 1];
     let start = index + 2;
@@ -72,6 +79,12 @@ const buildVapidJwt = ({
   publicKey,
   privateKey,
   expiresInSeconds = 12 * 60 * 60,
+}: {
+  audience: string;
+  subject: string;
+  publicKey: string | Buffer;
+  privateKey: string | Buffer;
+  expiresInSeconds?: number;
 }) => {
   const header = { typ: 'JWT', alg: 'ES256' };
   const now = Math.floor(Date.now() / 1000);
@@ -101,7 +114,17 @@ const buildVapidJwt = ({
   return `${signingInput}.${b64url(derToRawSignature(derSignature))}`;
 };
 
-const vapidHeaders = ({ endpoint, subject, publicKey, privateKey }) => {
+const vapidHeaders = ({
+  endpoint,
+  subject,
+  publicKey,
+  privateKey,
+}: {
+  endpoint: string;
+  subject: string;
+  publicKey: string;
+  privateKey: string;
+}) => {
   const audience = new URL(endpoint).origin;
   const jwt = buildVapidJwt({ audience, subject, publicKey, privateKey });
   return `vapid t=${jwt}, k=${b64url(publicKey)}`;
@@ -111,7 +134,7 @@ const vapidHeaders = ({ endpoint, subject, publicKey, privateKey }) => {
  * Node punya `crypto.hkdfSync`, tetapi tanda tangannya mudah salah dibaca.
  * Pembungkus tipis ini membuat alurnya eksplisit.
  */
-const hkdf = (salt, ikm, info, length) =>
+const hkdf = (salt: Buffer, ikm: Buffer, info: Buffer, length: number) =>
   Buffer.from(crypto.hkdfSync('sha256', ikm, salt, info, length));
 
 /* ── 3. Enkripsi payload aes128gcm ─────────────────────────────────────────
@@ -119,7 +142,15 @@ const hkdf = (salt, ikm, info, length) =>
  *   salt(16) | record size(4, big-endian) | key id length(1) | key id(65) | ciphertext
  * Ciphertext = konten || padding(0x02) , di-AES-128-GCM (termasuk tag 16 byte).
  */
-const encryptPayload = ({ payload, p256dh, auth }) => {
+const encryptPayload = ({
+  payload,
+  p256dh,
+  auth,
+}: {
+  payload: unknown;
+  p256dh: string | Buffer;
+  auth: string | Buffer;
+}) => {
   const clientPublicKey = Buffer.isBuffer(p256dh) ? p256dh : b64urlDecode(p256dh);
   const authSecret = Buffer.isBuffer(auth) ? auth : b64urlDecode(auth);
 
@@ -174,6 +205,12 @@ export const sendWebPush = async ({
   vapid,
   ttl = 12 * 60 * 60,
   urgency = 'normal',
+}: {
+  subscription: PushSubscription;
+  payload: unknown;
+  vapid: VapidKeys;
+  ttl?: number;
+  urgency?: PushUrgency;
 }) => {
   const { endpoint, keys } = subscription;
 
@@ -235,7 +272,7 @@ export const generateVapidKeys = () => {
   };
 };
 
-export const isValidVapidPublicKey = (value) => {
+export const isValidVapidPublicKey = (value: string) => {
   try {
     const bytes = b64urlDecode(value);
     return bytes.length === 65 && bytes[0] === 0x04;
@@ -244,7 +281,7 @@ export const isValidVapidPublicKey = (value) => {
   }
 };
 
-export const isValidVapidPrivateKey = (value) => {
+export const isValidVapidPrivateKey = (value: string) => {
   try {
     const ecdh = createECDH(CURVE);
     ecdh.setPrivateKey(b64urlDecode(value));

@@ -9,7 +9,8 @@
  * agar jalur polling, webhook, dan pembatalan memakai klaim bersyarat yang sama.
  */
 
-import { supabaseServer } from '../../db.ts';
+import { requireSupabaseServer } from '../../db.ts';
+import type { Database } from '../../types/database.ts';
 import { TRANSACTION_PENDING_STATUS } from '../../auth.ts';
 import { MIDTRANS_PAYMENT_METHOD_LABEL } from '../../config.ts';
 import {
@@ -23,8 +24,13 @@ import { logger } from '../../logger.ts';
 import { FAILED_MIDTRANS_STATUSES, TRANSACTION_COLUMNS } from './constants.ts';
 import { rejectTransaction, settleTransaction } from './settlement_service.ts';
 
-const isExpired = (transaction, now = Date.now()) =>
-  Boolean(transaction.expires_at) && new Date(transaction.expires_at).getTime() < now;
+type TransactionRow = Database['public']['Tables']['transactions']['Row'];
+
+const isExpired = (transaction: Pick<TransactionRow, 'expires_at'>, now = Date.now()) => {
+  const raw = transaction.expires_at;
+  if (!raw) return false;
+  return new Date(raw).getTime() < now;
+};
 
 /**
  * Status akhir sebuah order QRIS dari sudut pandang pembeli.
@@ -34,7 +40,11 @@ const isExpired = (transaction, now = Date.now()) =>
  * Midtrans dan terapkan transisi settle/reject secara idempoten.
  * Kegagalan polling tidak dianggap galat — status dikembalikan `pending`.
  */
-export async function resolveQrisStatus({ transaction }) {
+export async function resolveQrisStatus({
+  transaction,
+}: {
+  transaction: Pick<TransactionRow, 'id' | 'status' | 'expires_at' | 'user_id' | 'plan_name' | 'amount' | 'ref_no'>;
+}) {
   if (transaction.status === 'success') {
     return { status: 'settlement', isPaid: true };
   }
@@ -65,7 +75,9 @@ export async function resolveQrisStatus({ transaction }) {
 
     return { status: transactionStatus, isPaid: false };
   } catch (error) {
-    logger.warn('MIDTRANS', 'Gagal memeriksa status ke Midtrans', { pesan: error.message });
+    logger.warn('MIDTRANS', 'Gagal memeriksa status ke Midtrans', {
+      pesan: error instanceof Error ? error.message : String(error),
+    });
     return { status: 'pending', isPaid: false };
   }
 }
@@ -83,8 +95,14 @@ export async function resolveQrisStatus({ transaction }) {
  * Order yang ternyata sudah lewat masa berlaku ikut ditutup oleh jalur yang sama
  * (`rejectTransaction`), jadi daftar pending tidak menumpuk selamanya.
  */
-export async function reconcilePendingQris({ userId, limit = 5 }) {
-  const { data: rows, error } = await supabaseServer
+export async function reconcilePendingQris({
+  userId,
+  limit = 5,
+}: {
+  userId: string;
+  limit?: number;
+}) {
+  const { data: rows, error } = await requireSupabaseServer()
     .from('transactions')
     .select(TRANSACTION_COLUMNS)
     .eq('user_id', userId)
@@ -105,7 +123,7 @@ export async function reconcilePendingQris({ userId, limit = 5 }) {
     } catch (error) {
       logger.warn('MIDTRANS', 'Rekonsiliasi satu order pending gagal', {
         orderId: transaction.id,
-        pesan: error.message,
+        pesan: error instanceof Error ? error.message : String(error),
       });
     }
   }
@@ -134,7 +152,11 @@ export async function reconcilePendingQris({ userId, limit = 5 }) {
  *    (2xx, atau 404 karena order memang tidak pernah ada) — saat itu
  *    pembayaran sudah mustahil.
  */
-export async function cancelQrisForUser({ transaction }) {
+export async function cancelQrisForUser({
+  transaction,
+}: {
+  transaction: Pick<TransactionRow, 'id' | 'status' | 'expires_at'>;
+}) {
   let voidedByMidtrans = false;
   for (const upaya of [expireQrisTransaction, cancelQrisTransaction]) {
     try {
@@ -148,7 +170,7 @@ export async function cancelQrisForUser({ transaction }) {
   }
 
   const nowIso = new Date().toISOString();
-  const { error: cancelError } = await supabaseServer
+  const { error: cancelError } = await requireSupabaseServer()
     .from('transactions')
     .update(
       voidedByMidtrans

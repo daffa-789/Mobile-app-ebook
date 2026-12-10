@@ -1,6 +1,7 @@
 import './env.ts';
 
 import express from 'express';
+import type { Application, NextFunction, Request, Response } from 'express';
 import fs from 'fs';
 import path from 'path';
 
@@ -27,9 +28,9 @@ import { startMembershipSweeper } from './lib/membership.ts';
 import { logger, banner } from './logger.ts';
 import { testConnection } from './db.ts';
 
-const handleFatal = (label, error) => {
+const handleFatal = (label: string, error: unknown) => {
   logger.error('FATAL', `${label} — proses dihentikan`, {
-    pesan: error?.message || String(error),
+    pesan: error instanceof Error ? error.message : String(error),
   });
   process.exit(1);
 };
@@ -39,7 +40,7 @@ process.on('uncaughtException', (error) => handleFatal('Uncaught exception', err
 
 const app = createApiApp();
 
-function mountStatic(app) {
+function mountStatic(app: Application): void {
   if (!SERVE_STATIC) {
     logger.info(
       'STATIC',
@@ -55,7 +56,7 @@ function mountStatic(app) {
 
   app.use(
     express.static(STATIC_DIR, {
-      setHeaders(res, filePath) {
+      setHeaders(res: Response, filePath: string) {
         if (filePath.endsWith(`${path.sep}index.html`)) {
           res.setHeader('Cache-Control', 'no-cache');
         } else if (filePath.includes(`${path.sep}assets${path.sep}`)) {
@@ -67,7 +68,7 @@ function mountStatic(app) {
 
   /* Express 5 memakai path-to-regexp v8: wildcard wajib bernama.
    * '/{*splat}' setara dengan '*' di Express 4 untuk fallback SPA. */
-  app.get('/{*splat}', (req, res, next) => {
+  app.get('/{*splat}', (req: Request, res: Response, next: NextFunction) => {
     const requestPath = String(req.path || '');
     if (requestPath.startsWith('/api')) return next();
     if (NON_SPA_EXTENSIONS.has(path.extname(requestPath).toLowerCase())) return next();
@@ -106,7 +107,7 @@ if (process.env.NODE_ENV !== 'test') {
       });
     } catch (storeError) {
       logger.error('BOOT', 'Penyimpanan kode OTP gagal disiapkan — alur OTP tidak akan berfungsi', {
-        pesan: storeError.message,
+        pesan: storeError instanceof Error ? storeError.message : String(storeError),
       });
     }
 
@@ -165,7 +166,7 @@ if (process.env.NODE_ENV !== 'test') {
     } else {
       logger.ok(
         'BOOT',
-        'CSP DITEGAKKAN pada respons /api/* (halaman statis lewat next.config.mjs)',
+        'CSP DITEGAKKAN pada respons /api/* (halaman statis lewat next.config.ts)',
         {
           jalurMundur: 'set CSP_ENFORCE=0 di Vercel bila ada halaman yang melanggar',
         },

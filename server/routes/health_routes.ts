@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { supabaseServer, isDatabaseHealthy } from '../db.ts';
+import { requireSupabaseServer, isDatabaseHealthy } from '../db.ts';
 import { requireAdmin, requireAuth } from '../auth.ts';
 import { fail } from '../lib/http.ts';
 import { LISTEN_PORT, MIDTRANS_IS_PRODUCTION, MIDTRANS_SERVER_KEY } from '../config.ts';
@@ -71,6 +71,7 @@ healthRouter.get('/download/apk', (req, res) => {
 
 healthRouter.get('/stats', requireAuth, requireAdmin, async (req, res) => {
   try {
+    const supabase = requireSupabaseServer();
     const [
       { count: userCount },
       { count: subCount },
@@ -80,16 +81,16 @@ healthRouter.get('/stats', requireAuth, requireAdmin, async (req, res) => {
       { count: pendingCount },
       { data: recentTransactions },
     ] = await Promise.all([
-      supabaseServer.from('users').select('*', { count: 'exact', head: true }),
-      supabaseServer.from('users').select('*', { count: 'exact', head: true }).eq('is_pro', true),
-      supabaseServer.from('transactions').select('total_paid').eq('status', 'success'),
-      supabaseServer.from('books').select('*', { count: 'exact', head: true }),
-      supabaseServer.from('transactions').select('*', { count: 'exact', head: true }),
-      supabaseServer
+      supabase.from('users').select('*', { count: 'exact', head: true }),
+      supabase.from('users').select('*', { count: 'exact', head: true }).eq('is_pro', true),
+      supabase.from('transactions').select('total_paid').eq('status', 'success'),
+      supabase.from('books').select('*', { count: 'exact', head: true }),
+      supabase.from('transactions').select('*', { count: 'exact', head: true }),
+      supabase
         .from('transactions')
         .select('*', { count: 'exact', head: true })
         .eq('status', 'pending'),
-      supabaseServer
+      supabase
         .from('transactions')
         .select('*, users(name, email)')
         .order('created_at', { ascending: false })

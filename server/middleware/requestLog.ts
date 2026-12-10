@@ -1,14 +1,15 @@
 import crypto from 'crypto';
+import type { NextFunction, Request, Response } from 'express';
 import { logger } from '../logger.ts';
 
-const isNoise = (url) =>
+const isNoise = (url: string): boolean =>
   url.startsWith('/assets/') ||
   url.startsWith('/@vite') ||
   url.startsWith('/@fs') ||
   url.startsWith('/node_modules/') ||
   url.includes('/__vite_ping');
 
-export function requestContext(req, res, next) {
+export function requestContext(req: Request, res: Response, next: NextFunction): void {
   req.id = crypto.randomUUID();
   res.setHeader('X-Request-Id', req.id);
 

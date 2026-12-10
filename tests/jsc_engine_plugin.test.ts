@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import { pluginNames, pluginOptions } from './helpers/expoPlugins.ts';
 
 const require = createRequire(import.meta.url);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -25,7 +26,7 @@ const appJson = require(path.join(root, 'app.json'));
  */
 
 test('app.json tidak mendaftarkan plugin yang mematikan Hermes', () => {
-  const plugins = appJson.expo.plugins.map((entry) => (Array.isArray(entry) ? entry[0] : entry));
+  const plugins = pluginNames(appJson.expo.plugins);
   assert.ok(
     !plugins.includes('./mobile-app/plugins/withJscEngine.cjs'),
     'plugin withJscEngine tidak boleh terdaftar di expo.plugins',
@@ -56,12 +57,10 @@ test('tidak ada config plugin aktif yang menyuntik hermesEnabled=false', () => {
 });
 
 test('build tetap menyertakan armeabi-v7a + arm64-v8a untuk J7 Prime', () => {
-  const buildProperties = appJson.expo.plugins.find(
-    (entry) => Array.isArray(entry) && entry[0] === 'expo-build-properties',
-  );
+  const buildProperties = pluginOptions(appJson.expo.plugins, 'expo-build-properties');
   assert.ok(buildProperties, 'expo-build-properties harus tetap terdaftar');
 
-  const archs = buildProperties[1]?.android?.buildArchs ?? [];
+  const archs = buildProperties.android?.buildArchs ?? [];
   assert.ok(archs.includes('armeabi-v7a'), '32-bit armeabi-v7a wajib ada');
   assert.ok(archs.includes('arm64-v8a'), '64-bit arm64-v8a wajib ada');
 });
@@ -76,9 +75,9 @@ test('versionCode naik di atas build JSC v0.1.2 yang cacat (4)', () => {
 test('unduh terjadi langsung dari domain sendiri (same-origin), bukan ke GitHub', () => {
   const apkPath = '/unduh/wahidiyah-v0.1.9-hermes-32bit.apk';
   const jscArtifact = 'xA4OBPWr4r68oBF-zo0p9olad0QSUX0bR4vsbf7pX-s.apk';
-  const nextConfig = fs.readFileSync(path.join(root, 'next.config.mjs'), 'utf8');
+  const nextConfig = fs.readFileSync(path.join(root, 'next.config.ts'), 'utf8');
   const sources = {
-    'next.config.mjs': nextConfig,
+    'next.config.ts': nextConfig,
     server: fs.readFileSync(path.join(root, 'server', 'routes', 'health_routes.ts'), 'utf8'),
   };
 
@@ -111,7 +110,7 @@ test('unduh terjadi langsung dari domain sendiri (same-origin), bukan ke GitHub'
   for (const destination of redirects) {
     assert.equal(destination, apkPath, `${destination} harus same-origin`);
   }
-  assert.match(nextConfig, /source: '\/unduh\/:path\*'/, 'header unduhan ada di next.config.mjs');
+  assert.match(nextConfig, /source: '\/unduh\/:path\*'/, 'header unduhan ada di next.config.ts');
   assert.match(nextConfig, /Content-Disposition/);
   assert.match(nextConfig, /application\/vnd\.android\.package-archive/);
 });
@@ -121,14 +120,12 @@ test('rilis 0.1.9 mempertahankan Hermes V1, minSdk 24, dan plugin fitur', () => 
   assert.equal(appJson.expo.android.versionCode, 11, 'versionCode rilis final harus 11');
   assert.ok(appJson.expo.android.versionCode > 4);
 
-  const buildProperties = appJson.expo.plugins.find(
-    (entry) => Array.isArray(entry) && entry[0] === 'expo-build-properties',
-  );
-  const androidProps = buildProperties?.[1]?.android ?? {};
+  const buildProperties = pluginOptions(appJson.expo.plugins, 'expo-build-properties');
+  const androidProps = buildProperties?.android ?? {};
   assert.equal(androidProps.minSdkVersion, 24, 'J7 Prime (API 26/28) harus tetap didukung');
   assert.notEqual(androidProps.useHermesV1, false, 'Hermes V1 tidak boleh dimatikan');
 
-  const plugins = appJson.expo.plugins.map((entry) => (Array.isArray(entry) ? entry[0] : entry));
+  const plugins = pluginNames(appJson.expo.plugins);
   for (const plugin of [
     'expo-build-properties',
     'expo-font',
@@ -151,11 +148,10 @@ test('rilis 0.1.9 mempertahankan Hermes V1, minSdk 24, dan plugin fitur', () => 
  * lingkaran hitam/"setingan default". Konfigurasi splash resmi TANPA image
  * menghasilkan layar polos warna aplikasi, tanpa logo apa pun. */
 test('splash bawaan (grid + lingkaran) dan ikon monokrom "A" sudah dihapus', () => {
-  const plugins = appJson.expo.plugins;
-  const splash = plugins.find((entry) => Array.isArray(entry) && entry[0] === 'expo-splash-screen');
+  const splash = pluginOptions(appJson.expo.plugins, 'expo-splash-screen');
   assert.ok(splash, 'plugin expo-splash-screen wajib aktif agar splash bisa diatur');
-  assert.equal(splash[1].backgroundColor, '#FBF8F3', 'latar splash mengikuti warna aplikasi');
-  assert.equal(splash[1].image, undefined, 'tanpa image → tidak ada logo placeholder bawaan');
+  assert.equal(splash.backgroundColor, '#FBF8F3', 'latar splash mengikuti warna aplikasi');
+  assert.equal(splash.image, undefined, 'tanpa image → tidak ada logo placeholder bawaan');
   assert.equal(
     appJson.expo.android.adaptiveIcon.monochromeImage,
     undefined,

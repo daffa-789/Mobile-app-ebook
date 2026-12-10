@@ -9,7 +9,7 @@
  * dikenal → nominal cocok. Transisi status tetap lewat `settlement_service`.
  */
 
-import { supabaseServer } from '../../db.ts';
+import { requireSupabaseServer } from '../../db.ts';
 import { isTransactionSettled, verifySignatureKey } from '../../lib/midtrans.ts';
 import { FAILED_MIDTRANS_STATUSES, TRANSACTION_COLUMNS } from './constants.ts';
 import { rejectTransaction, settleTransaction } from './settlement_service.ts';
@@ -26,21 +26,26 @@ export async function handleMidtransNotification(payload: Record<string, unknown
     return { outcome: 'invalid-signature', reason: verification.reason, orderId: payload.order_id };
   }
 
-  const { data: transaction, error } = await supabaseServer
+  const orderId = payload.order_id;
+  if (typeof orderId !== 'string' || !orderId) {
+    return { outcome: 'invalid-signature', reason: 'missing-order-id', orderId: null };
+  }
+
+  const { data: transaction, error } = await requireSupabaseServer()
     .from('transactions')
     .select(TRANSACTION_COLUMNS)
-    .eq('id', payload.order_id)
+    .eq('id', orderId)
     .maybeSingle();
 
   if (error) throw error;
   if (!transaction) {
-    return { outcome: 'unknown-order', orderId: payload.order_id };
+    return { outcome: 'unknown-order', orderId };
   }
 
   const notifiedAmount = Math.round(Number(payload.gross_amount));
   const storedAmount = Math.round(Number(transaction.total_paid));
   if (!Number.isFinite(notifiedAmount) || notifiedAmount !== storedAmount) {
-    return { outcome: 'amount-mismatch', orderId: payload.order_id, notifiedAmount, storedAmount };
+    return { outcome: 'amount-mismatch', orderId, notifiedAmount, storedAmount };
   }
 
   const transactionStatus = String(payload.transaction_status || '').toLowerCase();

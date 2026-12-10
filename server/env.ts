@@ -83,7 +83,7 @@ const configureE2eEnvironment = () => {
     process.env[key] = '';
   }
 
-  process.env.NODE_ENV = 'test';
+  Object.assign(process.env, { NODE_ENV: 'test' });
   process.env.E2E_TEST_MODE = '1';
   process.env.JWT_SECRET = 'e2e-only-session-secret-never-use-in-production';
   process.env.JWT_EXPIRES_IN = '1h';

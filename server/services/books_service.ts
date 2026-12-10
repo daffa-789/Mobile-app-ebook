@@ -9,7 +9,7 @@
 
 import path from 'path';
 import mammoth from 'mammoth';
-import { supabaseServer } from '../db.ts';
+import { requireSupabaseServer } from '../db.ts';
 import { generateId, hasActivePro } from '../auth.ts';
 import { safeContentMime } from '../lib/http.ts';
 import { createServiceError } from '../lib/errors.ts';
@@ -23,6 +23,7 @@ import { sanitizeHtml } from '../lib/sanitizeHtml.ts';
 import { isExtractableBook } from '../lib/textExtract.ts';
 import { buildBookIndex, clearMemoryIndexCache, isPlainTextBook } from './indexing_service.ts';
 import { logger } from '../logger.ts';
+import type { Database } from '../types/database.ts';
 import {
   CONTENT_BUCKET,
   CONTENT_MAX_BYTES,
@@ -51,19 +52,17 @@ type StoredContentFields = {
   pages?: number;
 };
 
-type BookRow = {
-  id?: string;
-  title?: string;
-  pages?: number;
-  is_locked?: boolean;
-  cover_url?: string | null;
-  content_url?: string | null;
-  content_name?: string | null;
-  content_extension?: string | null;
-  content_size?: number | null;
-  created_at?: string;
-  updated_at?: string;
-};
+type BookRow = Database['public']['Tables']['books']['Row'];
+type BookSelect =
+  | typeof BOOK_FIELDS
+  | 'cover_url'
+  | 'content_url'
+  | 'content_extension'
+  | 'content_url, content_name, content_extension, is_locked';
+type Viewer = {
+  user?: (Parameters<typeof hasActivePro>[0] & { role?: string | null }) | null;
+  authUser?: Parameters<typeof hasActivePro>[0];
+} | null | undefined;
 
 type BookUpdate = {
   title: string;
@@ -102,7 +101,7 @@ const storedContentFields = async (
     throw createServiceError(`Ukuran konten maksimal ${MAX_CONTENT_MB} MB.`, { statusCode: 415 });
   }
   const head = await headBytes(contentPath);
-  if (!(await matchesContentExtension(head, extension))) {
+  if (!head || !(await matchesContentExtension(head, extension))) {
     throw createServiceError(
       `Isi berkas tidak cocok dengan ekstensi ${extension}. Periksa apakah berkasnya benar-benar jenis tersebut.`,
       { statusCode: 415 },
@@ -128,7 +127,10 @@ const storedContentFields = async (
 };
 
 /** Aturan akses naskah: buku terkunci hanya untuk Pro aktif atau admin. */
-const assertCanRead = (book, viewer) => {
+const assertCanRead = (
+  book: Partial<Pick<BookRow, 'is_locked'>>,
+  viewer: Viewer,
+): void => {
   const user = viewer?.user;
   const isAdmin = user?.role === 'admin';
   if (book.is_locked && !hasActivePro(viewer?.authUser || user) && !isAdmin) {
@@ -138,14 +140,17 @@ const assertCanRead = (book, viewer) => {
   }
 };
 
-const loadBookRow = async (id: string, columns: string): Promise<BookRow | null> => {
-  const { data, error } = await supabaseServer
+const loadBookRow = async (
+  id: string,
+  columns: BookSelect,
+): Promise<Partial<BookRow> | null> => {
+  const { data, error } = await requireSupabaseServer()
     .from('books')
     .select(columns)
     .eq('id', id)
     .maybeSingle();
   if (error) throw error;
-  return data as unknown as BookRow | null;
+  return data as Partial<BookRow> | null;
 };
 
 /**
@@ -160,7 +165,7 @@ export async function listBooks({
   search,
   sort,
 }: { search?: unknown; sort?: unknown } = {}) {
-  let query = supabaseServer.from('books').select(BOOK_FIELDS);
+  let query = requireSupabaseServer().from('books').select(BOOK_FIELDS);
 
   if (search && typeof search === 'string') {
     const trimmed = search.trim();
@@ -191,7 +196,7 @@ export async function listBooks({
  * @param {string} id - ID buku
  * @returns {Promise<object>} Data buku lengkap
  */
-export async function getBookById(id) {
+export async function getBookById(id: string) {
   const book = await loadBookRow(id, BOOK_FIELDS);
   if (!book) throw createServiceError('Buku tidak ditemukan', { statusCode: 404 });
   return toBookResponse(book);
@@ -207,9 +212,19 @@ export async function getBookById(id) {
  * @param {string|null} [params.coverUrl] - URL sampul buku
  * @returns {Promise<string>} ID buku yang berhasil dibuat
  */
-export async function createBook({ title, pages, isLocked, coverUrl }) {
+export async function createBook({
+  title,
+  pages,
+  isLocked,
+  coverUrl,
+}: {
+  title: string;
+  pages?: number | null;
+  isLocked?: boolean;
+  coverUrl?: string | null;
+}) {
   const id = generateId('buku');
-  const { error } = await supabaseServer.from('books').insert({
+  const { error } = await requireSupabaseServer().from('books').insert({
     id,
     title: String(title).trim(),
     pages: Number(pages) || 1,
@@ -221,7 +236,7 @@ export async function createBook({ title, pages, isLocked, coverUrl }) {
 }
 
 /** Validasi input buku polos (dipakai route agar pesan validasinya seragam). */
-export const parseBookInput = (body) => {
+export const parseBookInput = (body: unknown) => {
   const parsed = bookInputSchema.safeParse(body);
   if (!parsed.success) {
     throw createServiceError(parsed.error.issues[0]?.message || 'Input buku tidak valid', {
@@ -234,7 +249,7 @@ export const parseBookInput = (body) => {
 /* Tanda unggah sekali-pakai: peramban mengirim byte naskah langsung ke
  * Supabase Storage sehingga tidak menyentuh batas muatan function Vercel.
  */
-export async function createContentUploadIntent(filename) {
+export async function createContentUploadIntent(filename: string) {
   const extension = path.extname(String(filename || '')).toLowerCase();
   if (!CONTENT_EXTENSIONS.has(extension)) {
     throw createServiceError(CONTENT_FORMAT_MESSAGE, { statusCode: 415 });
@@ -264,6 +279,16 @@ export async function createBookWithContent({
   contentName,
   indexText,
   thumbnailBuffer,
+}: {
+  title: string;
+  pages?: number | null;
+  isLocked?: unknown;
+  contentPath: string;
+  contentName?: string;
+  indexText?: string;
+  /* Opsional di tingkat tipe karena multipart boleh tidak menyertakan berkas;
+   * kewajiban mengisinya ditegakkan di badan fungsi (`!thumbnailBuffer`). */
+  thumbnailBuffer?: Buffer;
 }) {
   if (!title || !thumbnailBuffer || !contentPath) {
     throw createServiceError('Judul, thumbnail, dan berkas konten wajib diisi', {
@@ -281,7 +306,7 @@ export async function createBookWithContent({
     fallbackMime: thumbnailMimeDetected,
   });
 
-  const { error } = await supabaseServer.from('books').insert({
+  const { error } = await requireSupabaseServer().from('books').insert({
     id,
     title: String(title).trim(),
     pages: Number(pages) || 1,
@@ -297,13 +322,13 @@ export async function createBookWithContent({
    * terindeks dan dapat menempel teksnya bila perlu. */
   const hasRawText = typeof indexText === 'string' && indexText.trim().length > 0;
   const ext = storedFields.content_extension;
-  let indexWarning = null;
+  let indexWarning: string | null = null;
 
   if (hasRawText || isPlainTextBook(ext) || isExtractableBook(ext)) {
     try {
       await buildBookIndex(id, hasRawText ? { rawText: indexText } : {});
     } catch (indexErr) {
-      indexWarning = String(indexErr?.message || indexErr).slice(0, 240);
+      indexWarning = (indexErr instanceof Error ? indexErr.message : String(indexErr)).slice(0, 240);
       logger.warn('INDEX', 'Pengindeksan awal buku gagal setelah unggah', {
         bookId: id,
         pesan: indexWarning.slice(0, 160),
@@ -314,7 +339,7 @@ export async function createBookWithContent({
   return { bookId: id, indexWarning };
 }
 
-export async function getThumbnailTarget(id) {
+export async function getThumbnailTarget(id: string) {
   const book = await loadBookRow(id, 'cover_url');
   if (!book?.cover_url) throw createServiceError('Thumbnail tidak ditemukan', { statusCode: 404 });
   return book.cover_url;
@@ -324,7 +349,7 @@ export async function getThumbnailTarget(id) {
  * disanitasi; format teks dibungkus `<pre>`; format lain ditolak karena
  * penampil hanya mengenal PDF dan dokumen teks.
  */
-export async function loadHtmlContent({ id, viewer }) {
+export async function loadHtmlContent({ id, viewer }: { id: string; viewer: Viewer }) {
   const book = await loadBookRow(id, 'content_url, content_name, content_extension, is_locked');
   if (!book?.content_url) {
     throw createServiceError('Konten buku tidak ditemukan', { statusCode: 404 });
@@ -365,7 +390,7 @@ export async function loadHtmlContent({ id, viewer }) {
 /* PDF boleh tampil langsung di penampil; jenis lain dipaksa unduh supaya
  * tidak pernah dirender sebagai HTML (VULN-13).
  */
-export async function loadContentTarget({ id, viewer }) {
+export async function loadContentTarget({ id, viewer }: { id: string; viewer: Viewer }) {
   const book = await loadBookRow(id, 'content_url, content_name, content_extension, is_locked');
   if (!book?.content_url) {
     throw createServiceError('Konten buku tidak ditemukan', { statusCode: 404 });
@@ -390,6 +415,15 @@ export async function updateBook({
   contentName,
   indexText,
   thumbnailBuffer,
+}: {
+  id: string;
+  title: string;
+  pages?: number | null;
+  isLocked?: unknown;
+  contentPath?: string;
+  contentName?: string;
+  indexText?: string;
+  thumbnailBuffer?: Buffer;
 }) {
   if (!title || !String(title).trim()) {
     throw createServiceError('Judul buku wajib diisi', { statusCode: 400 });
@@ -409,10 +443,11 @@ export async function updateBook({
       quality: 80,
       fallbackMime: thumbnailMimeDetected,
     });
-    updatePayload.cover_url = toDataUrl(result.buffer, result.mime);
+    const coverUrl = toDataUrl(result.buffer, result.mime);
+    if (coverUrl) updatePayload.cover_url = coverUrl;
   }
 
-  let previousContentUrl = null;
+  let previousContentUrl: string | null = null;
   if (contentPath) {
     const storedFields = await storedContentFields(contentPath, contentName);
     const current = await loadBookRow(id, 'content_url');
@@ -429,7 +464,10 @@ export async function updateBook({
     }
   }
 
-  const { error } = await supabaseServer.from('books').update(updatePayload).eq('id', id);
+  const { error } = await requireSupabaseServer()
+    .from('books')
+    .update(updatePayload)
+    .eq('id', id);
   if (error) throw error;
 
   /* Objek lama dibuang setelah barisnya pasti menunjuk yang baru, supaya
@@ -440,15 +478,15 @@ export async function updateBook({
   }
 
   const hasRawText = typeof indexText === 'string' && indexText.trim().length > 0;
-  const nextExt = updatePayload.content_extension;
-  let indexWarning = null;
+  const nextExt = updatePayload.content_extension || '';
+  let indexWarning: string | null = null;
 
   if (hasRawText || (contentPath && (isPlainTextBook(nextExt) || isExtractableBook(nextExt)))) {
     clearMemoryIndexCache(id);
     try {
       await buildBookIndex(id, hasRawText ? { rawText: indexText } : {});
     } catch (indexErr) {
-      indexWarning = String(indexErr?.message || indexErr).slice(0, 240);
+      indexWarning = (indexErr instanceof Error ? indexErr.message : String(indexErr)).slice(0, 240);
       logger.warn('INDEX', 'Pembaruan indeks buku gagal setelah sunting', {
         bookId: id,
         pesan: indexWarning.slice(0, 160),
@@ -459,10 +497,14 @@ export async function updateBook({
   return { indexWarning };
 }
 
-export async function deleteBook(id) {
+export async function deleteBook(id: string) {
   const current = await loadBookRow(id, 'content_url');
 
-  const { data, error } = await supabaseServer.from('books').delete().eq('id', id).select('id');
+  const { data, error } = await requireSupabaseServer()
+    .from('books')
+    .delete()
+    .eq('id', id)
+    .select('id');
   if (error) throw error;
   if (!data?.length) throw createServiceError('Buku tidak ditemukan', { statusCode: 404 });
 

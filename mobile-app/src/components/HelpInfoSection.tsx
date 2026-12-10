@@ -3,6 +3,12 @@ import { View, Text, StyleSheet, TouchableOpacity, Alert, ActivityIndicator } fr
 import { Feather } from '@expo/vector-icons';
 import { APP_CONFIG, APP_VERSION } from '../config/constants';
 
+type HelpInfoSectionProps = {
+  onCheckUpdate: () => void;
+  isCheckingUpdate: boolean;
+  guest?: boolean;
+};
+
 /**
  * Bagian "Bantuan & Info" yang dipakai bersama oleh tampilan tamu dan tampilan
  * pengguna. Sebelumnya blok ini ditulis dua kali di ProfileScreen sehingga
@@ -10,7 +16,11 @@ import { APP_CONFIG, APP_VERSION } from '../config/constants';
  *
  * @param {{ onCheckUpdate: () => void, isCheckingUpdate: boolean, guest?: boolean }} props
  */
-export const HelpInfoSection = ({ onCheckUpdate, isCheckingUpdate, guest = false }) => {
+export const HelpInfoSection = ({
+  onCheckUpdate,
+  isCheckingUpdate,
+  guest = false,
+}: HelpInfoSectionProps) => {
   const showHelp = () =>
     Alert.alert(
       'Pusat Bantuan',

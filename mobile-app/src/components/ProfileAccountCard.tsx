@@ -2,13 +2,20 @@ import { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, TextInput, TouchableOpacity, Alert } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { apiRequest } from '../api/client';
+import { getErrorMessage } from '../lib/errors';
+import type { UserProfile } from '../types';
+
+type ProfileAccountCardProps = {
+  user: UserProfile | null;
+  onUpdateUser: (updatedData: Partial<UserProfile>) => Promise<unknown>;
+};
 
 /**
  * Kartu formulir Data Akun pada layar Profil.
  * Menyinkronkan perubahan nama lengkap ke endpoint server `PUT /api/users/profile`
  * lalu memperbarui cache lokal AuthContext. Email dan nomor WhatsApp bersifat read-only.
  */
-export const ProfileAccountCard = ({ user, onUpdateUser }) => {
+export const ProfileAccountCard = ({ user, onUpdateUser }: ProfileAccountCardProps) => {
   const [fullName, setFullName] = useState(user?.name || user?.fullName || '');
   const [isSaving, setIsSaving] = useState(false);
 
@@ -37,7 +44,10 @@ export const ProfileAccountCard = ({ user, onUpdateUser }) => {
       await onUpdateUser(res?.user || { name: trimmedName });
       Alert.alert('Sukses', res?.message || 'Data profil Anda berhasil diperbarui!');
     } catch (err) {
-      Alert.alert('Gagal Menyimpan', err?.message || 'Gagal menyimpan perubahan profil ke server.');
+      Alert.alert(
+        'Gagal Menyimpan',
+        getErrorMessage(err, 'Gagal menyimpan perubahan profil ke server.'),
+      );
     } finally {
       setIsSaving(false);
     }

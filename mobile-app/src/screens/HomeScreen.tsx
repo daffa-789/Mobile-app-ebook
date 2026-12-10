@@ -16,15 +16,51 @@ import { useBooks } from '../context/BookContext';
 import { useAuth } from '../context/AuthContext';
 import { apiRequest } from '../api/client.ts';
 import { HighlightedText } from '../components/HighlightedText';
+import { getErrorMessage } from '../lib/errors';
+import type { Book } from '../types';
 
 const CARD_GAP = 16;
 
-export const HomeScreen = ({ onOpenBook, onOpenPro, onRequireAuth }) => {
+export type ReaderOptions = {
+  initialPage?: number;
+  initialSearchQuery?: string;
+};
+
+type ContentSearchOccurrence = {
+  snippet?: string;
+};
+
+type ContentSearchMatch = {
+  pageNumber?: number;
+  occurrences?: ContentSearchOccurrence[];
+};
+
+type ContentSearchItem = {
+  bookId: string;
+  title: string;
+  isLocked: boolean;
+  totalMatches: number;
+  matches?: ContentSearchMatch[];
+};
+
+type ContentSearchResult = {
+  totalBooksMatched: number;
+  query: string;
+  results: ContentSearchItem[];
+};
+
+type HomeScreenProps = {
+  onOpenBook?: (book: Book, options?: Partial<ReaderOptions>) => void;
+  onOpenPro?: () => void;
+  onRequireAuth?: (action?: () => void) => void;
+};
+
+export const HomeScreen = ({ onOpenBook, onOpenPro, onRequireAuth }: HomeScreenProps) => {
   const { books } = useBooks();
   const { isPro, user } = useAuth();
 
   const [searchInput, setSearchInput] = useState('');
-  const [contentResults, setContentResults] = useState(null);
+  const [contentResults, setContentResults] = useState<ContentSearchResult | null>(null);
   const [isSearchingContent, setIsSearchingContent] = useState(false);
   const [searchError, setSearchError] = useState('');
 
@@ -56,7 +92,7 @@ export const HomeScreen = ({ onOpenBook, onOpenPro, onRequireAuth }) => {
       const res = await apiRequest(`/api/books/search?q=${encodeURIComponent(q)}`);
       setContentResults(res);
     } catch (err) {
-      setSearchError(err?.message || 'Gagal mencari kata di isi buku.');
+      setSearchError(getErrorMessage(err, 'Gagal mencari kata di isi buku.'));
     } finally {
       setIsSearchingContent(false);
     }
@@ -131,8 +167,15 @@ export const HomeScreen = ({ onOpenBook, onOpenPro, onRequireAuth }) => {
             const targetBook = books.find((b) => b.id === item.bookId) || {
               id: item.bookId,
               title: item.title,
+              author: '',
+              category: '',
+              description: '',
+              pages_count: 0,
               is_locked: item.isLocked,
+              cover_url: null,
               file_type: 'pdf',
+              content_name: '',
+              sample_text: '',
             };
             const firstPage = item.matches?.[0]?.pageNumber || 1;
             const firstSnippet = item.matches?.[0]?.occurrences?.[0]?.snippet || '';

@@ -7,7 +7,7 @@
  * browser mengabaikan atribut HTML `download` (cross-origin) dan malah
  * menavigasi ke halaman github.com ("Mendownload...") alih-alih mengunduh.
  * APK disajikan native dari `public/unduh/` dengan header
- * Content-Disposition: attachment (next.config.mjs → headers). GitHub
+ * Content-Disposition: attachment (next.config.ts → headers). GitHub
  * Release v0.1.5 tetap menjadi arsip rilis kanonik, bukan tujuan unduh
  * pengguna. Rilis v0.1.9 memakai Hermes V1 + armeabi-v7a/arm64-v8a,
  * menyematkan SDK Google Sign-In, reader PDF native, dan proteksi

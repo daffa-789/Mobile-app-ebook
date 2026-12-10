@@ -1,5 +1,13 @@
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet, Text, type StyleProp, type TextStyle } from 'react-native';
 import { splitTextForHighlight } from '../../../shared/textSearch.ts';
+
+type HighlightedTextProps = {
+  text: string;
+  query: string;
+  style?: StyleProp<TextStyle>;
+  highlightStyle?: StyleProp<TextStyle>;
+  numberOfLines?: number;
+};
 
 /**
  * Merender teks dengan menandai seluruh huruf/kata/kalimat yang cocok
@@ -11,7 +19,7 @@ export const HighlightedText = ({
   style,
   highlightStyle = undefined,
   numberOfLines = undefined,
-}) => {
+}: HighlightedTextProps) => {
   const content = String(text ?? '');
   const trimmed = String(query ?? '').trim();
 

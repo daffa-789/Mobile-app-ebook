@@ -15,7 +15,7 @@ export const ALLOWED_ORIGINS = (
   'http://localhost:3000,http://127.0.0.1:3000,http://localhost:4173,http://127.0.0.1:4173,http://localhost:5000,http://127.0.0.1:5000'
 )
   .split(',')
-  .map((origin) => origin.trim())
+  .map((origin: string) => origin.trim())
   .filter(Boolean);
 
 /* Satu-satunya sumber tujuan redirect OAuth (VULN-04). Bila kosong, server

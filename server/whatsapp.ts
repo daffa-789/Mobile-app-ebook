@@ -15,7 +15,7 @@ import { isValidPhoneNumber } from 'libphonenumber-js';
  *  - '+60123456789'  -> '60123456789'
  *  - '8123456789'    -> '628123456789'
  */
-export const normalizePhone = (raw) => {
+export const normalizePhone = (raw: unknown) => {
   if (!raw) return '';
   let cleaned = String(raw)
     .trim()
@@ -39,7 +39,7 @@ export const normalizePhone = (raw) => {
  * Shape E.164 (tanpa plus, 8–15 digit, tidak diawali 0) dicek manual, lalu
  * kesesuaiannya dicek lewat libphonenumber-js (region ID).
  */
-export const isValidPhone = (raw) => {
+export const isValidPhone = (raw: unknown) => {
   const normalized = normalizePhone(raw);
   const e164 = normalized.replace(/^\+/, '');
   // Standar E.164 tanpa tanda plus: 8 sampai 15 digit angka, tidak diawali 0
@@ -72,7 +72,15 @@ export const getWhatsAppProviderInfo = () => {
  * Mengirim pesan WhatsApp berisi kode OTP menggunakan provider aktif.
  * Mendukung Fonnte serta mode demo.
  */
-export async function sendOtpWhatsApp({ phone, code, purpose = 'register' }) {
+export async function sendOtpWhatsApp({
+  phone,
+  code,
+  purpose = 'register',
+}: {
+  phone: string;
+  code: string;
+  purpose?: string;
+}) {
   const normalized = normalizePhone(phone);
   if (!normalized) {
     throw new Error('Nomor telepon tujuan tidak valid.');
@@ -86,19 +94,22 @@ export async function sendOtpWhatsApp({ phone, code, purpose = 'register' }) {
       const result = await provider.sendOtp({ phone: normalized, code, purpose });
       return result;
     } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
       logger.error(
         'WHATSAPP',
-        `Gagal kirim via gateway WA ${provider.name} (${err.message}). Menggunakan mode demo.`,
+        `Gagal kirim via gateway WA ${provider.name} (${message}). Menggunakan mode demo.`,
         {
           phone: normalized,
           provider: provider.name,
         },
       );
-      return { deliveredBy: 'demo', success: false, error: err.message };
+      return { deliveredBy: 'demo', success: false, provider: provider.name, error: message };
     }
   }
 
   // Fallback demo/development jika belum ada kredensial gateway yang aktif
-  const demoResult = await getProviderByName('demo').sendOtp({ phone: normalized, code, purpose });
+  const demoProvider = getProviderByName('demo');
+  if (!demoProvider) throw new Error('Demo WhatsApp provider is unavailable.');
+  const demoResult = await demoProvider.sendOtp({ phone: normalized, code, purpose });
   return demoResult;
 }

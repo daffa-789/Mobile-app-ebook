@@ -16,7 +16,21 @@ import {
 } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 
-export const OtaUpdatePrompt = ({ visible, isApplying = false, onUpdate, onDismiss }) => {
+type OtaUpdatePromptProps = {
+  visible: boolean;
+  isApplying?: boolean;
+  onUpdate?: () => Promise<
+    { success: boolean; cancelled?: boolean; error?: string } | null | undefined
+  >;
+  onDismiss: () => void;
+};
+
+export const OtaUpdatePrompt = ({
+  visible,
+  isApplying = false,
+  onUpdate,
+  onDismiss,
+}: OtaUpdatePromptProps) => {
   const handleUpdate = async () => {
     const result = await onUpdate?.();
     if (result && !result.success && !result.cancelled) {

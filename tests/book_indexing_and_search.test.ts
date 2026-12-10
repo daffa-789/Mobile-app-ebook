@@ -13,7 +13,7 @@ import {
 } from '../shared/textSearch.ts';
 
 const root = process.cwd();
-const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
+const read = (rel: string) => fs.readFileSync(path.join(root, rel), 'utf8');
 
 test('Sistem Pengindeksan Materi & Pencarian Teks Sorotan Kuning (Ringkas)', async (t) => {
   await t.test('1. splitTextForHighlight memecah kata dan kalimat untuk sorotan kuning', () => {
@@ -58,11 +58,14 @@ test('Sistem Pengindeksan Materi & Pencarian Teks Sorotan Kuning (Ringkas)', asy
       res.matches.map((m) => m.pageNumber),
       [42, 108],
     );
-    assert.ok(res.matches[0].occurrences[0].segments.some((s) => s.isMatch));
-    assert.ok(res.matches[0].pageText.includes('mujahadah syahriyah'));
+    const firstMatch = res.matches[0];
+    assert.ok(firstMatch, 'harus ada kecocokan pertama');
+    assert.ok(firstMatch.occurrences[0]?.segments.some((s) => s.isMatch));
+    assert.ok((firstMatch.pageText ?? '').includes('mujahadah syahriyah'));
     assert.ok(elapsedMs < 250, `Pencarian 120 halaman terlalu lambat: ${elapsedMs}ms`);
 
-    const allTokens = [];
+    type IndexToken = Parameters<typeof aggregateIndexTerms>[0][number];
+    const allTokens: IndexToken[] = [];
     for (const pg of pages.slice(0, 10)) {
       for (const tok of tokenizePageText(pg.text)) {
         allTokens.push({ ...tok, pageNumber: pg.pageNumber });
@@ -92,7 +95,7 @@ test('Sistem Pengindeksan Materi & Pencarian Teks Sorotan Kuning (Ringkas)', asy
     assert.ok(extractSrc.includes('loadPdfjs()'), 'PDF diekstrak dengan pdfjs');
     assert.ok(extractSrc.includes('export async function extractBookPages'));
 
-    const runtimeSrc = read('server/lib/pdfjsRuntime.js');
+    const runtimeSrc = read('server/lib/pdfjsRuntime.ts');
     assert.ok(runtimeSrc.includes("import('pdfjs-dist/legacy/build/pdf.mjs')"));
     assert.ok(
       runtimeSrc.includes("import('pdfjs-dist/legacy/build/pdf.worker.mjs')"),

@@ -3,7 +3,7 @@ export const MAPS_CONFIG = {
   dirBaseUrl: 'https://www.google.com/maps/dir/?api=1&destination=',
 };
 
-export function getMapUrl(location) {
+export function getMapUrl(location: string | null | undefined) {
   if (!location) return null;
   const trimmed = String(location).trim();
 
@@ -33,7 +33,7 @@ export function getMapUrl(location) {
   return `${MAPS_CONFIG.dirBaseUrl}${encodeURIComponent(trimmed)}`;
 }
 
-export function getDisplayLocation(location) {
+export function getDisplayLocation(location: string | null | undefined) {
   if (!location) return '';
   const trimmed = String(location).trim();
   if (trimmed.includes('|')) {

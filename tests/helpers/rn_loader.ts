@@ -10,17 +10,27 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const rnMockUrl = new URL('./rn_mock.ts', import.meta.url).href;
 const storageMockUrl = new URL('./async_storage_mock.ts', import.meta.url).href;
 
-export async function resolve(specifier, context, nextResolve) {
+type ResolveContext = { parentURL?: string; conditions?: string[]; [key: string]: unknown };
+type ResolveResult = { url: string; format?: string; shortCircuit?: boolean };
+type NextResolve = (specifier: string, context: ResolveContext) => Promise<ResolveResult>;
+
+export async function resolve(
+  specifier: string,
+  context: ResolveContext,
+  nextResolve: NextResolve,
+): Promise<ResolveResult> {
+  /* `format` sengaja TIDAK dipaksa 'module': Node menentukan format dari
+   * ekstensi `.ts` (module-typescript) sehingga anotasi tipe pada mock ikut
+   * di-strip. Memaksa 'module' membuat berkas .ts diperlakukan sebagai JS
+   * biasa dan gagal parse begitu ada anotasi. */
   if (specifier === 'react-native') {
     return {
-      format: 'module',
       shortCircuit: true,
       url: rnMockUrl,
     };
   }
   if (specifier === '@react-native-async-storage/async-storage') {
     return {
-      format: 'module',
       shortCircuit: true,
       url: storageMockUrl,
     };
@@ -31,7 +41,7 @@ export async function resolve(specifier, context, nextResolve) {
     try {
       return await nextResolve(specifier, context);
     } catch (err) {
-      if (err.code === 'ERR_MODULE_NOT_FOUND') {
+      if (err instanceof Error && 'code' in err && err.code === 'ERR_MODULE_NOT_FOUND') {
         const parentUrl = context.parentURL;
         if (parentUrl && parentUrl.startsWith('file:')) {
           const parentDir = fileURLToPath(new URL('.', parentUrl));

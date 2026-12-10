@@ -67,7 +67,7 @@ if (process.platform === 'win32') {
 }
 
 const server = http.createServer(async (req, res) => {
-  const url = new URL(req.url, `http://localhost:${PORT}`);
+  const url = new URL(req.url ?? '/', `http://localhost:${PORT}`);
   if (url.pathname !== '/oauth2callback') {
     res.writeHead(404).end('not found');
     return;
@@ -122,7 +122,14 @@ const server = http.createServer(async (req, res) => {
         });
         if (profileRes.ok) {
           const profile = await profileRes.json();
-          senderEmail = profile.emailAddress || '';
+          if (
+            profile &&
+            typeof profile === 'object' &&
+            'emailAddress' in profile &&
+            typeof profile.emailAddress === 'string'
+          ) {
+            senderEmail = profile.emailAddress;
+          }
         } else if (profileRes.status === 403) {
           console.warn(
             '(Catatan: scope gmail.send tidak mengizinkan baca profil — isi GMAIL_SENDER manual.)',
@@ -134,7 +141,8 @@ const server = http.createServer(async (req, res) => {
         }
       }
     } catch (profileError) {
-      console.warn('(Catatan: gagal membaca profil Gmail — ' + profileError.message + ')');
+      const message = profileError instanceof Error ? profileError.message : String(profileError);
+      console.warn('(Catatan: gagal membaca profil Gmail — ' + message + ')');
     }
 
     console.log('GMAIL_SENDER=' + (senderEmail || '<isi alamat gmail Anda>'));
@@ -152,7 +160,10 @@ const server = http.createServer(async (req, res) => {
   } catch (err) {
     res.writeHead(500).end('gagal menukar kode');
     console.error('');
-    console.error('Gagal menukar kode dengan token:', err.message);
+    console.error(
+      'Gagal menukar kode dengan token:',
+      err instanceof Error ? err.message : String(err),
+    );
     server.close();
     process.exit(1);
   }

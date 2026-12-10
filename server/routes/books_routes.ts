@@ -7,8 +7,10 @@
  */
 
 import { Router } from 'express';
+import type { Request } from 'express';
 import { requireAdmin, requireAuth } from '../auth.ts';
 import { notFound, sendDataUrl, wrap } from '../lib/http.ts';
+import { paramString, queryInt, queryString } from '../lib/query.ts';
 import { sniffDataUrlImage } from '../lib/sniff.ts';
 import { uploadBookFiles } from '../middleware/uploads.ts';
 import {
@@ -35,15 +37,19 @@ import {
 
 export const booksRouter = Router();
 
-const viewerOf = (req) => ({ user: req.user, authUser: req.authUser });
+const viewerOf = (req: Request) => ({ user: req.user, authUser: req.authUser });
 
 /**
  * Kolom buku dari form unggah multipart. Handler buat dan handler ubah dulu
  * memetakan nama field yang sama persis di dua tempat — satu fungsi supaya
  * penambahan kolom tidak mendarat di satu rute saja.
  */
-const bookUploadFields = (req) => {
+const bookUploadFields = (req: Request) => {
   const { title, pages, is_locked, content_path, content_name, index_text } = req.body;
+  /* Multer mengetik `req.files` sebagai map field ATAU array; `upload.fields()`
+   * menghasilkan map, tetapi tipe gabungan tetap harus disempitkan. */
+  const files = req.files;
+  const thumbnail = Array.isArray(files) ? files[0] : files?.thumbnail?.[0];
   return {
     title,
     pages,
@@ -51,7 +57,7 @@ const bookUploadFields = (req) => {
     contentPath: content_path,
     contentName: content_name,
     indexText: index_text,
-    thumbnailBuffer: req.files?.thumbnail?.[0]?.buffer,
+    thumbnailBuffer: thumbnail?.buffer,
   };
 };
 
@@ -69,7 +75,10 @@ booksRouter.get(
   '/books/search',
   requireAuth,
   wrap(async (req, res) => {
-    const result = await searchAllBooks({ query: req.query?.q, viewer: viewerOf(req) });
+    const result = await searchAllBooks({
+      query: queryString(req.query?.q),
+      viewer: viewerOf(req),
+    });
     res.json({ success: true, ...result });
   }),
 );
@@ -89,7 +98,7 @@ booksRouter.get(
 booksRouter.get(
   '/books/:id',
   wrap(async (req, res) => {
-    const book = await getBookById(req.params.id);
+    const book = await getBookById(paramString(req.params.id));
     res.json({ success: true, book });
   }),
 );
@@ -143,7 +152,7 @@ booksRouter.post(
 booksRouter.get(
   '/books/:id/thumbnail',
   wrap(async (req, res) => {
-    const url = await getThumbnailTarget(req.params.id);
+    const url = await getThumbnailTarget(paramString(req.params.id));
 
     /* Jenis gambar ditentukan dari byte-nya, bukan label di data URL (VULN-13).
      * Data URL yang isinya bukan gambar tidak disajikan sama sekali.
@@ -164,7 +173,7 @@ booksRouter.get(
   '/books/:id/html',
   requireAuth,
   wrap(async (req, res) => {
-    const { html, type } = await loadHtmlContent({ id: req.params.id, viewer: viewerOf(req) });
+    const { html, type } = await loadHtmlContent({ id: paramString(req.params.id), viewer: viewerOf(req) });
     res.json({ success: true, html, type });
   }),
 );
@@ -175,7 +184,7 @@ booksRouter.get(
   requireAuth,
   wrap(async (req, res) => {
     const { target, mime, name, disposition } = await loadContentTarget({
-      id: req.params.id,
+      id: paramString(req.params.id),
       viewer: viewerOf(req),
     });
 
@@ -202,7 +211,7 @@ booksRouter.get(
   requireAuth,
   wrap(async (req, res) => {
     const { target, mime } = await loadContentTarget({
-      id: req.params.id,
+      id: paramString(req.params.id),
       viewer: viewerOf(req),
     });
 
@@ -216,10 +225,10 @@ booksRouter.get(
   '/books/:id/search',
   requireAuth,
   wrap(async (req, res) => {
-    const includePageText = String(req.query?.includePageText || '1') !== '0';
+    const includePageText = queryString(req.query?.includePageText, '1') !== '0';
     const result = await searchBookContent({
-      bookId: req.params.id,
-      query: req.query?.q,
+      bookId: paramString(req.params.id),
+      query: queryString(req.query?.q),
       viewer: viewerOf(req),
       includePageText,
     });
@@ -233,9 +242,9 @@ booksRouter.get(
   '/books/:id/index',
   requireAuth,
   wrap(async (req, res) => {
-    const limit = Math.min(250, Math.max(10, Number(req.query?.limit) || 100));
+    const limit = Math.min(250, Math.max(10, queryInt(req.query?.limit, 100)));
     const result = await getBookIndex({
-      bookId: req.params.id,
+      bookId: paramString(req.params.id),
       viewer: viewerOf(req),
       limit,
     });
@@ -250,7 +259,7 @@ booksRouter.post(
   requireAuth,
   requireAdmin,
   wrap(async (req, res) => {
-    const summary = await buildBookIndex(req.params.id, {
+    const summary = await buildBookIndex(paramString(req.params.id), {
       rawText: req.body?.rawText ?? req.body?.text,
       pages: req.body?.pages,
     });
@@ -268,8 +277,8 @@ booksRouter.get(
   requireAuth,
   wrap(async (req, res) => {
     const page = await getBookPageText({
-      bookId: req.params.id,
-      pageNumber: req.params.pageNumber,
+      bookId: paramString(req.params.id),
+      pageNumber: paramString(req.params.pageNumber),
       viewer: viewerOf(req),
     });
     res.setHeader('Cache-Control', 'private, no-store');
@@ -284,7 +293,7 @@ booksRouter.put(
   requireAdmin,
   uploadBookFiles,
   wrap(async (req, res) => {
-    const { indexWarning } = await updateBook({ id: req.params.id, ...bookUploadFields(req) });
+    const { indexWarning } = await updateBook({ id: paramString(req.params.id), ...bookUploadFields(req) });
     res.json({
       success: true,
       message: 'Buku berhasil diperbarui',
@@ -299,7 +308,7 @@ booksRouter.delete(
   requireAuth,
   requireAdmin,
   wrap(async (req, res) => {
-    await deleteBook(req.params.id);
+    await deleteBook(paramString(req.params.id));
     res.json({ success: true, message: 'Buku berhasil dihapus' });
   }),
 );

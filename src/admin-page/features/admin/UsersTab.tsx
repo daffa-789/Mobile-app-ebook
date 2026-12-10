@@ -1,6 +1,12 @@
 import { useMemo, useState } from 'react';
 import { Search, UserCog, Users, X } from 'lucide-react';
 import { layout, typography } from '@lib/styles';
+import type { AdminUser } from '@lib/adminTypes';
+
+type Props = {
+  users?: AdminUser[];
+  onUpdateRole: (id: string | null, role: 'admin' | 'user') => void;
+};
 
 const FILTERS = [
   { id: 'semua', label: 'Semua' },
@@ -13,7 +19,7 @@ const FILTERS = [
  * UsersTab — Direktori pengguna dengan pencarian & filter peran/langganan.
  * Aksi perubahan role tetap didelegasikan ke onUpdateRole dari App.jsx.
  */
-export const UsersTab = ({ users = [], onUpdateRole }) => {
+export const UsersTab = ({ users = [], onUpdateRole }: Props) => {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState('semua');
 
@@ -39,12 +45,12 @@ export const UsersTab = ({ users = [], onUpdateRole }) => {
     });
   }, [users, query, filter]);
 
-  const roleBadge = (role) =>
+  const roleBadge = (role: string) =>
     role === 'admin'
       ? 'bg-brand-50 text-brand-800 border border-brand-200'
       : 'bg-cream-200 text-ink-600 border border-cream-300/60';
 
-  const methodBadge = (method) =>
+  const methodBadge = (method: string) =>
     method === 'google'
       ? 'bg-semantic-infoLight text-semantic-info border border-semantic-info/30'
       : 'bg-cream-200 text-ink-600 border border-cream-300/60';

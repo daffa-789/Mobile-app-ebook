@@ -1,7 +1,7 @@
 /**
  * @file server/app.js
  * @description Rakitan aplikasi API yang SAMA untuk dua titik masuk:
- * `api/index.js` (Vercel serverless) dan `server/server.js` (Express lokal).
+ * `api/index.ts` (Vercel serverless) dan `server/server.ts` (Express lokal).
  *
  * Sebelumnya urutan middleware ditulis ulang di kedua berkas itu, sehingga
  * satu perbaikan keamanan bisa mendarat di satu sisi saja — dev hijau,
@@ -13,6 +13,7 @@
  */
 
 import express from 'express';
+import type { Application } from 'express';
 import {
   corsPolicy,
   googleAuthRateLimiter,
@@ -26,7 +27,7 @@ import { requestContext } from './middleware/requestLog.ts';
 import { mountRoutes } from './routes/index.ts';
 
 /** Express app siap pakai: konteks request → keamanan → body → rute → 404 API. */
-export function createApiApp() {
+export function createApiApp(): Application {
   const app = express();
 
   app.use(requestContext);

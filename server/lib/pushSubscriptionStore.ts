@@ -5,13 +5,22 @@
    siaran pengumuman butuh keduanya. Skema yang belum lengkap ditangani lewat
    penjaga bersama di `pushGuards.js` agar tidak ada dua versi toleransi galat. */
 
-import { supabaseServer } from '../db.ts';
+import { requireSupabaseServer } from '../db.ts';
 import { generateId } from '../auth.ts';
 import { noteSchemaMissing } from './pushGuards.ts';
 
 /** Simpan atau segarkan satu perangkat berlangganan, kunci sebagai `is_active`. */
-export const saveSubscription = async ({ endpoint, keys, userAgent }) => {
-  const existing = await supabaseServer
+export const saveSubscription = async ({
+  endpoint,
+  keys,
+  userAgent,
+}: {
+  endpoint: string;
+  keys: { p256dh: string; auth: string };
+  userAgent?: string | null;
+}) => {
+  const supabase = requireSupabaseServer();
+  const existing = await supabase
     .from('push_subscriptions')
     .select('id')
     .eq('endpoint', endpoint)
@@ -19,9 +28,10 @@ export const saveSubscription = async ({ endpoint, keys, userAgent }) => {
 
   if (existing.error) {
     if (noteSchemaMissing(existing.error)) {
-      const error = new Error('Tabel push_subscriptions belum dibuat di basis data.');
-      error.schemaMissing = true;
-      throw error;
+      throw Object.assign(
+        new Error('Tabel push_subscriptions belum dibuat di basis data.'),
+        { schemaMissing: true },
+      );
     }
     throw existing.error;
   }
@@ -36,7 +46,7 @@ export const saveSubscription = async ({ endpoint, keys, userAgent }) => {
 
   if (existing.data) {
     // Perangkat yang sama berlangganan ulang: cukup segarkan kuncinya.
-    const { error } = await supabaseServer
+    const { error } = await supabase
       .from('push_subscriptions')
       .update(payload)
       .eq('id', existing.data.id);
@@ -45,7 +55,7 @@ export const saveSubscription = async ({ endpoint, keys, userAgent }) => {
   }
 
   const id = generateId('sub');
-  const { error } = await supabaseServer
+  const { error } = await supabase
     .from('push_subscriptions')
     .insert({ id, endpoint, ...payload });
   if (error) throw error;
@@ -53,8 +63,8 @@ export const saveSubscription = async ({ endpoint, keys, userAgent }) => {
 };
 
 /** Hapus permanen satu langganan berdasarkan endpoint. */
-export const removeSubscription = async (endpoint) => {
-  const { error } = await supabaseServer
+export const removeSubscription = async (endpoint: string) => {
+  const { error } = await requireSupabaseServer()
     .from('push_subscriptions')
     .delete()
     .eq('endpoint', endpoint);
@@ -62,16 +72,17 @@ export const removeSubscription = async (endpoint) => {
 };
 
 /** Matikan langganan tanpa menghapus barisnya — dipakai saat push service membalas 410. */
-export const deactivateSubscription = async (id) => {
-  await supabaseServer
+export const deactivateSubscription = async (id: string) => {
+  const { error } = await requireSupabaseServer()
     .from('push_subscriptions')
     .update({ is_active: false, updated_at: new Date().toISOString() })
     .eq('id', id);
+  if (error) throw error;
 };
 
 /** Jumlah perangkat aktif; 0 (bukan galat) bila tabelnya belum ada. */
 export const countActiveSubscriptions = async () => {
-  const { count, error } = await supabaseServer
+  const { count, error } = await requireSupabaseServer()
     .from('push_subscriptions')
     .select('id', { count: 'exact', head: true })
     .eq('is_active', true);

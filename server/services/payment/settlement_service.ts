@@ -11,14 +11,17 @@
  * (§6.2 panduan) tidak pernah digandakan di tiga tempat.
  */
 
-import { supabaseServer } from '../../db.ts';
+import { requireSupabaseServer } from '../../db.ts';
 import { TRANSACTION_PENDING_STATUS } from '../../auth.ts';
+import type { Database } from '../../types/database.ts';
 import {
   activatePaidMembership,
   restorePendingTransaction,
   toRefCode,
 } from '../../lib/membership.ts';
 import { logger } from '../../logger.ts';
+
+type TransactionRow = Database['public']['Tables']['transactions']['Row'];
 
 /**
  * Menuntaskan transaksi menjadi lunas + mengaktifkan langganan Pro.
@@ -32,12 +35,14 @@ import { logger } from '../../logger.ts';
  * @param {Object} transaction - Data baris transaksi
  * @returns {Promise<{ alreadyProcessed: boolean, activated: Object|null }>}
  */
-export async function settleTransaction(transaction) {
+export async function settleTransaction(
+  transaction: Pick<TransactionRow, 'id' | 'status' | 'user_id' | 'plan_name' | 'amount' | 'ref_no'>,
+) {
   if (!transaction || transaction.status === 'success') {
     return { alreadyProcessed: true, activated: null };
   }
 
-  const { data: claimed, error: claimError } = await supabaseServer
+  const { data: claimed, error: claimError } = await requireSupabaseServer()
     .from('transactions')
     .update({ status: 'success', verified_at: new Date().toISOString() })
     .eq('id', transaction.id)
@@ -59,11 +64,12 @@ export async function settleTransaction(transaction) {
     });
   } catch (activationError) {
     let statusRestored = true;
+    let rollbackError: unknown;
     try {
       await restorePendingTransaction(transaction.id);
-    } catch (rollbackError) {
+    } catch (error) {
       statusRestored = false;
-      activationError.rollbackError = rollbackError;
+      rollbackError = error;
     }
 
     logger.error(
@@ -73,7 +79,9 @@ export async function settleTransaction(transaction) {
         : 'Aktivasi gagal; pemulihan transaksi juga gagal',
       {
         orderId: transaction.id,
-        pesan: activationError.message,
+        pesan: activationError instanceof Error ? activationError.message : String(activationError),
+        rollbackError:
+          rollbackError instanceof Error ? rollbackError.message : rollbackError,
       },
     );
     throw activationError;
@@ -95,12 +103,18 @@ export async function settleTransaction(transaction) {
  * @param {string} reason - Alasan pembatalan/kegagalan
  * @returns {Promise<{ alreadyProcessed: boolean }>}
  */
-export async function rejectTransaction(transaction, reason) {
+export async function rejectTransaction(
+  /* `status` sengaja `string | null`, bukan union kolom: fungsi ini hanya
+   * membandingkannya dengan konstanta, dan pemanggil memegang baris hasil
+   * insert/select yang tipenya lebih lebar. */
+  transaction: { id: string; status: string | null },
+  reason: string,
+) {
   if (!transaction || transaction.status !== TRANSACTION_PENDING_STATUS) {
     return { alreadyProcessed: true };
   }
 
-  const { data: claimed, error } = await supabaseServer
+  const { data: claimed, error } = await requireSupabaseServer()
     .from('transactions')
     .update({ status: 'rejected', verified_at: new Date().toISOString() })
     .eq('id', transaction.id)

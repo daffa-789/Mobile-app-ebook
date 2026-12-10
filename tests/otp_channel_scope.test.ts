@@ -10,7 +10,7 @@ import { normalizeOtpPurpose, resolveOtpChannel } from '../server/lib/otpChannel
  * agenda lewat Web Push. Tes ini mengunci aturan itu di server dan mobile. */
 
 const ROOT_DIR = process.cwd();
-const read = (rel) => fs.readFileSync(path.join(ROOT_DIR, rel), 'utf8');
+const read = (rel: string) => fs.readFileSync(path.join(ROOT_DIR, rel), 'utf8');
 
 test('Cakupan saluran OTP: WhatsApp hanya untuk lupa kata sandi', async (t) => {
   await t.test('resolveOtpChannel: kode pendaftaran selalu lewat email', () => {

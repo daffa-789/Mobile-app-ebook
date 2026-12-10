@@ -100,6 +100,7 @@ test('Mobile Payment QRIS & Plumbing Suite', async (t) => {
   await t.test('9. getQrImageUrl constructs valid endpoint url', async () => {
     const { getQrImageUrl } = await import('../mobile-app/src/api/payments.ts');
     const url = getQrImageUrl('ORDER-12345');
+    assert.ok(url, 'URL QR harus terbentuk untuk order valid');
     assert.ok(url.includes('/payments/qris/ORDER-12345/qr.png'));
     assert.strictEqual(getQrImageUrl(null), null);
   });

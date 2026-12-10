@@ -1,5 +1,6 @@
 import { HashCleaner } from '@/components/HashCleaner';
 import Script from 'next/script';
+import type { ReactNode } from 'react';
 import './globals.css';
 
 export const metadata = {
@@ -31,7 +32,7 @@ export const viewport = {
   themeColor: '#14523A',
 };
 
-export default function RootLayout({ children }) {
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="id" className="scroll-smooth">
       <body className="bg-cream-50 text-ink-800 antialiased min-h-screen selection:bg-gold-300 selection:text-brand-900">

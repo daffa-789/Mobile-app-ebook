@@ -51,7 +51,7 @@ export function getProDurationSummary({
   if (!Number.isFinite(expiresAtMs)) {
     const rawCreatedAt = user?.subscription_created_at ?? user?.created_at ?? null;
     const createdAtMs = rawCreatedAt ? Date.parse(String(rawCreatedAt)) : null;
-    if (Number.isFinite(createdAtMs)) {
+    if (createdAtMs !== null && Number.isFinite(createdAtMs)) {
       expiresAtMs = createdAtMs + PRO_PLAN_DURATION_DAYS * MS_PER_DAY;
     }
   }
@@ -59,7 +59,7 @@ export function getProDurationSummary({
   let remainingDays = PRO_PLAN_DURATION_DAYS;
   let expiresAtIso = null;
 
-  if (Number.isFinite(expiresAtMs) && Number.isFinite(nowMs)) {
+  if (expiresAtMs !== null && Number.isFinite(expiresAtMs) && Number.isFinite(nowMs)) {
     expiresAtIso = new Date(expiresAtMs).toISOString();
     if (expiresAtMs > nowMs) {
       remainingDays = Math.max(1, Math.ceil((expiresAtMs - nowMs) / MS_PER_DAY));

@@ -1,6 +1,33 @@
 import { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet } from 'react-native';
+import type { ComponentProps, ReactNode } from 'react';
+import {
+  View,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  StyleSheet,
+  type TextInputProps,
+  type TextStyle,
+} from 'react-native';
 import { Feather } from '@expo/vector-icons';
+
+type AuthFieldProps = Omit<
+  TextInputProps,
+  'value' | 'onChangeText' | 'placeholder' | 'placeholderTextColor' | 'editable' | 'style' | 'secureTextEntry'
+> & {
+  label?: string;
+  rightAction?: ReactNode;
+  icon?: ComponentProps<typeof Feather>['name'];
+  iconSize?: number;
+  value: string;
+  onChangeText: (value: string) => void;
+  placeholder?: string;
+  placeholderTextColor?: string;
+  editable?: boolean;
+  secureToggle?: boolean;
+  compact?: boolean;
+  inputStyle?: TextStyle;
+};
 
 /**
  * Field formulir bersama (ikon kiri, opsional aksi kanan & toggle kata sandi)
@@ -20,7 +47,7 @@ export const AuthField = ({
   compact = true,
   inputStyle = undefined,
   ...inputProps
-}) => {
+}: AuthFieldProps) => {
   const [hidden, setHidden] = useState(secureToggle);
 
   return (

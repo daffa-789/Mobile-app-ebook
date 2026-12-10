@@ -10,13 +10,14 @@ const DEFAULT_CHARS_PER_PAGE = 1100;
 const MAX_MATCHES_PER_PAGE = 50;
 const MAX_TOTAL_MATCH_PAGES = 150;
 
-const countWords = (text) => (String(text || '').trim() ? String(text).trim().split(/\s+/).length : 0);
+const countWords = (text: string) =>
+  String(text || '').trim() ? String(text).trim().split(/\s+/).length : 0;
 
 /**
  * Memecah teks masukan (TXT atau tempelan Admin) menjadi daftar `{ pageNumber, text, wordCount }`.
  * Mendukung pemisah form-feed (\f), penanda `[HALAMAN N]`, atau paginasi otomatis `paginateText`.
  */
-export function splitInputPages(rawText, charsPerPage = DEFAULT_CHARS_PER_PAGE) {
+export function splitInputPages(rawText: string, charsPerPage = DEFAULT_CHARS_PER_PAGE) {
   const source = String(rawText || '').replace(/\r\n?/g, '\n').trim();
   if (!source) return [];
 
@@ -31,12 +32,15 @@ export function splitInputPages(rawText, charsPerPage = DEFAULT_CHARS_PER_PAGE) 
   const markerRegex = /(?:^|\n)(?:---|===)?\s*\[?\s*(?:HALAMAN|PAGE)\s+(\d+)\s*\]?\s*(?:---|===)?\s*(?:\n|$)/gi;
   const markers = [...source.matchAll(markerRegex)];
   if (markers.length > 0) {
-    const pages = [];
+    const pages: Array<{ pageNumber: number; text: string; wordCount: number }> = [];
     for (let i = 0; i < markers.length; i += 1) {
-      const start = markers[i].index + markers[i][0].length;
-      const end = i + 1 < markers.length ? markers[i + 1].index : source.length;
+      const marker = markers[i];
+      if (marker.index === undefined) continue;
+      const start = marker.index + marker[0].length;
+      const nextMarker = markers[i + 1];
+      const end = nextMarker?.index ?? source.length;
       const body = source.slice(start, end).trim();
-      const pageNumber = Number(markers[i][1]) || pages.length + 1;
+      const pageNumber = Number(marker[1]) || pages.length + 1;
       if (body) pages.push({ pageNumber, text: body, wordCount: countWords(body) });
     }
     if (pages.length > 0) return pages;
@@ -50,14 +54,14 @@ export function splitInputPages(rawText, charsPerPage = DEFAULT_CHARS_PER_PAGE) 
 }
 
 /** Escape karakter khusus untuk konstruksi RegExp. */
-export function escapeRegExp(value) {
+export function escapeRegExp(value: string) {
   return String(value || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
 /**
  * Konversi teks HTML naskah menjadi teks polos yang bersih.
  */
-export function htmlToPlainText(html) {
+export function htmlToPlainText(html: string | null | undefined) {
   if (!html) return '';
   let text = String(html);
   text = text.replace(/<\/(p|div|h[1-6]|li|tr)>/gi, '\n\n');
@@ -82,7 +86,7 @@ export function htmlToPlainText(html) {
 /**
  * Paginasi teks polos menjadi lembaran halaman bacaan.
  */
-export function paginateText(text, charsPerPage = DEFAULT_CHARS_PER_PAGE) {
+export function paginateText(text: string, charsPerPage = DEFAULT_CHARS_PER_PAGE): string[] {
   if (!text || typeof text !== 'string') return [''];
   const paragraphs = text.split('\n\n');
   const pages = [];
@@ -108,7 +112,7 @@ export function paginateText(text, charsPerPage = DEFAULT_CHARS_PER_PAGE) {
  * Bangun RegExp pencarian yang toleran terhadap spasi ganda atau jeda baris,
  * sehingga frasa/kalimat lintas baris di PDF atau DOCX tetap cocok.
  */
-export function buildSearchRegex(query) {
+export function buildSearchRegex(query: string): RegExp | null {
   const cleaned = String(query || '').trim();
   if (!cleaned) return null;
 
@@ -124,7 +128,7 @@ export function buildSearchRegex(query) {
  * Mendukung huruf Latin, angka, tanda petik/apostrof internal (mis. ma'rifat, usbu'iyah),
  * serta karakter Arab.
  */
-export function tokenizePageText(text) {
+export function tokenizePageText(text: string) {
   if (!text || typeof text !== 'string') return [];
 
   const tokenRegex = /[\p{L}\p{N}]+(?:['’\-][\p{L}\p{N}]+)*/gu;
@@ -152,7 +156,11 @@ export function tokenizePageText(text) {
 
 /* Satu-satunya iterator kecocokan: regex global bisa saja menghasilkan
  * kecocokan kosong, jadi lastIndex harus dimajukan manual agar tidak loop. */
-function* safeMatches(text, regex, maxMatches = Infinity) {
+function* safeMatches(
+  text: string,
+  regex: RegExp,
+  maxMatches = Infinity,
+): Generator<RegExpExecArray> {
   let count = 0;
   let match;
   while ((match = regex.exec(text)) !== null) {
@@ -169,7 +177,11 @@ function* safeMatches(text, regex, maxMatches = Infinity) {
 /**
  * Mencari seluruh kemunculan kata atau kalimat pada satu teks halaman.
  */
-export function findTextOccurrences(text, query, maxMatches = MAX_MATCHES_PER_PAGE) {
+export function findTextOccurrences(
+  text: string,
+  query: string,
+  maxMatches = MAX_MATCHES_PER_PAGE,
+) {
   const regex = text && typeof text === 'string' ? buildSearchRegex(query) : null;
   if (!regex) return [];
 
@@ -184,7 +196,7 @@ export function findTextOccurrences(text, query, maxMatches = MAX_MATCHES_PER_PA
  * Memecah teks menjadi segmen `{ text, isMatch }` agar UI dapat menyorot
  * kata/kalimat yang dicari dengan warna kuning secara presisi.
  */
-export function splitTextForHighlight(text, query) {
+export function splitTextForHighlight(text: string, query: string) {
   const source = String(text || '');
   if (!source) return [{ text: '', isMatch: false }];
 
@@ -212,7 +224,13 @@ export function splitTextForHighlight(text, query) {
 /**
  * Membentuk cuplikan (snippet) kontekstual di sekitar kecocokan kata/kalimat.
  */
-export function buildMatchSnippet(text, start, end, query, radius = 65) {
+export function buildMatchSnippet(
+  text: string,
+  start: number,
+  end: number,
+  query: string,
+  radius = 65,
+) {
   const source = String(text || '');
   const snippetStart = Math.max(0, start - radius);
   const snippetEnd = Math.min(source.length, end + radius);
@@ -232,7 +250,24 @@ export function buildMatchSnippet(text, start, end, query, radius = 65) {
  * Menjalankan pencarian kata atau kalimat pada array halaman `[{ pageNumber, text }]`.
  * Mampu menangani dokumen 100+ halaman secara cepat serta menyiapkan cuplikan dan segmen sorotan.
  */
-export function searchPages(pages, query, options: Record<string, any> = {}) {
+type SearchPage = {
+  pageNumber?: number | string | null;
+  page_number?: number | string | null;
+  text?: string | null;
+  content_text?: string | null;
+};
+
+type SearchOptions = {
+  maxPages?: number;
+  maxMatchesPerPage?: number;
+  includePageText?: boolean;
+};
+
+export function searchPages(
+  pages: readonly SearchPage[],
+  query: string,
+  options: SearchOptions = {},
+) {
   const trimmedQuery = String(query || '').trim();
   const maxPages = Number(options.maxPages || MAX_TOTAL_MATCH_PAGES);
   const maxPerPage = Number(options.maxMatchesPerPage || MAX_MATCHES_PER_PAGE);
@@ -276,7 +311,12 @@ export function searchPages(pages, query, options: Record<string, any> = {}) {
       };
     });
 
-    const entry: Record<string, any> = {
+    const entry: {
+      pageNumber: number;
+      matchCount: number;
+      occurrences: typeof occurrences;
+      pageText?: string;
+    } = {
       pageNumber,
       matchCount: hits.length,
       occurrences,
@@ -300,7 +340,15 @@ export function searchPages(pages, query, options: Record<string, any> = {}) {
 /**
  * Mengelompokkan baris `book_index` menjadi daftar istilah terindeks beserta daftar halamannya.
  */
-export function aggregateIndexTerms(indexRows, limit = 100) {
+type IndexRow = {
+  token?: string | null;
+  page_number?: number | string | null;
+  pageNumber?: number | string | null;
+  pageNo?: number | string | null;
+  frequency?: number | string | null;
+};
+
+export function aggregateIndexTerms(indexRows: readonly IndexRow[], limit = 100) {
   if (!Array.isArray(indexRows)) return [];
   const grouped = new Map<string, { token: string; totalFrequency: number; pages: Set<number> }>();
 

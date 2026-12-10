@@ -17,20 +17,40 @@
 import path from 'path';
 import { splitInputPages } from '../../shared/textSearch.ts';
 import { createServiceError } from './errors.ts';
-import { loadPdfjs } from './pdfjsRuntime.js';
+import { loadPdfjs } from './pdfjsRuntime.ts';
 import { logger } from '../logger.ts';
+import type { Database } from '../types/database.ts';
+
+type BookContentFields = Partial<
+  Pick<Database['public']['Tables']['books']['Row'], 'content_extension' | 'content_name'>
+>;
+type PdfTextItem = {
+  str?: unknown;
+  hasEOL?: unknown;
+  transform?: unknown;
+  width?: unknown;
+  height?: unknown;
+  dir?: unknown;
+};
+type PdfTextPosition = {
+  hasCoords: boolean;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+};
 
 export const EXTRACTABLE_EXTS = new Set(['pdf', 'docx', 'doc']);
 export const MAX_EXTRACT_BYTES = 25 * 1024 * 1024;
 export const MAX_PDF_PAGES = 300;
 
-export const extOfBook = (book) =>
+export const extOfBook = (book: BookContentFields | null | undefined) =>
   String(book?.content_extension || path.extname(book?.content_name || '') || '')
     .toLowerCase()
     .replace(/^\./, '');
 
 /** Format yang teksnya dapat diambil sendiri oleh server. */
-export const isExtractableBook = (bookOrExt) => {
+export const isExtractableBook = (bookOrExt: string | BookContentFields) => {
   const ext =
     typeof bookOrExt === 'string'
       ? bookOrExt.toLowerCase().replace(/^\./, '')
@@ -38,12 +58,14 @@ export const isExtractableBook = (bookOrExt) => {
   return EXTRACTABLE_EXTS.has(ext);
 };
 
-const countWords = (text) =>
+const countWords = (text: string) =>
   String(text || '').trim() ? String(text).trim().split(/\s+/).length : 0;
 
 /* pdfjs menolak Buffer Node dengan "Please provide binary data as Uint8Array";
  * Buffer sebenarnya subclass Uint8Array, jadi salin dulu ke ArrayBuffer sendiri. */
-const toPlainBytes = (input) => {
+const toPlainBytes = (
+  input: Buffer | Uint8Array | ArrayBuffer | null | undefined,
+): Uint8Array | null => {
   if (input instanceof Uint8Array) {
     return new Uint8Array(
       input.buffer.slice(input.byteOffset, input.byteOffset + input.byteLength),
@@ -65,17 +87,22 @@ const toPlainBytes = (input) => {
  * NFKC dipakai untuk mengubah bentuk presentasi Arab (ﺗ) kembali ke huruf
  * dasarnya (ت) agar kata yang diketik pengguna dapat ditemukan.
  */
-export function joinPdfTextItems(items) {
+const isPdfTextItem = (value: unknown): value is PdfTextItem =>
+  typeof value === 'object' && value !== null;
+
+export function joinPdfTextItems(items: unknown): string {
   if (!Array.isArray(items)) return '';
 
   let out = '';
-  let prev = null;
+  let prev: PdfTextPosition | null = null;
   let pendingSpace = false;
 
-  for (const item of items) {
-    const str = typeof item?.str === 'string' ? item.str : '';
+  for (const value of items) {
+    const item = isPdfTextItem(value) ? value : {};
+    const str = typeof item.str === 'string' ? item.str : '';
+    const hasEol = item.hasEOL === true;
     if (!str) {
-      if (item?.hasEOL) {
+      if (hasEol) {
         out = `${out.replace(/[ \t]+$/, '')}\n`;
         prev = null;
         pendingSpace = false;
@@ -83,11 +110,11 @@ export function joinPdfTextItems(items) {
       continue;
     }
 
-    const transform = item?.transform;
-    const x = Number(transform?.[4]);
-    const y = Number(transform?.[5]);
-    const width = Number(item?.width) || 0;
-    const height = Math.abs(Number(transform?.[3])) || Number(item?.height) || 10;
+    const transform = Array.isArray(item.transform) ? item.transform : [];
+    const x = Number(transform[4]);
+    const y = Number(transform[5]);
+    const width = Number(item.width) || 0;
+    const height = Math.abs(Number(transform[3])) || Number(item.height) || 10;
     const hasCoords = Number.isFinite(x) && Number.isFinite(y);
 
     let needsSpace = false;
@@ -119,7 +146,7 @@ export function joinPdfTextItems(items) {
     pendingSpace = !/\s$/.test(str);
     prev = { hasCoords, x, y, width, height };
 
-    if (item.hasEOL) {
+    if (hasEol) {
       out = `${out.replace(/[ \t]+$/, '')}\n`;
       prev = null;
       pendingSpace = false;
@@ -136,7 +163,10 @@ export function joinPdfTextItems(items) {
 }
 
 /** Ekstrak teks per halaman PDF. Halaman kosong tetap disertakan agar nomor halaman akurat. */
-export async function extractPdfPages(buffer, { maxPages = MAX_PDF_PAGES } = {}) {
+export async function extractPdfPages(
+  buffer: Buffer | Uint8Array | ArrayBuffer | null | undefined,
+  { maxPages = MAX_PDF_PAGES }: { maxPages?: number } = {},
+) {
   const bytes = toPlainBytes(buffer);
   if (!bytes || !bytes.byteLength) return [];
   if (bytes.byteLength > MAX_EXTRACT_BYTES) {
@@ -171,10 +201,12 @@ export async function extractPdfPages(buffer, { maxPages = MAX_PDF_PAGES } = {})
       page.cleanup();
     }
     return pages;
-  } catch (error: any) {
-    if (error?.statusCode) throw error;
+  } catch (error) {
+    const details =
+      typeof error === 'object' && error !== null ? (error as Record<string, unknown>) : {};
+    if (details.statusCode) throw error;
     logger.warn('INDEX', 'Ekstraksi teks PDF gagal', {
-      pesan: String(error?.message || error).slice(0, 160),
+      pesan: error instanceof Error ? error.message.slice(0, 160) : String(error).slice(0, 160),
     });
     throw createServiceError(
       'Isi PDF tidak dapat dibaca otomatis. Berkas mungkin rusak atau terkunci.',
@@ -193,16 +225,16 @@ export async function extractPdfPages(buffer, { maxPages = MAX_PDF_PAGES } = {})
 }
 
 /** Ekstrak teks DOCX memakai mammoth, lalu dipaginasi seperti naskah tempelan admin. */
-export async function extractDocxPages(buffer) {
+export async function extractDocxPages(buffer: Buffer) {
   let rawText = '';
   try {
     const mammothModule = await import('mammoth');
     const mammoth = mammothModule.default || mammothModule;
     const result = await mammoth.extractRawText({ buffer });
     rawText = result?.value || '';
-  } catch (error: any) {
+  } catch (error) {
     logger.warn('INDEX', 'Ekstraksi teks DOCX gagal', {
-      pesan: String(error?.message || error).slice(0, 160),
+      pesan: error instanceof Error ? error.message.slice(0, 160) : String(error).slice(0, 160),
     });
     throw createServiceError(
       'Dokumen Word tidak dapat dibaca otomatis. Simpan ulang sebagai .docx atau tempel teksnya manual.',
@@ -214,7 +246,7 @@ export async function extractDocxPages(buffer) {
 }
 
 /** Titik masuk tunggal: pilih ekstraktor sesuai jenis berkas. */
-export async function extractBookPages(book, buffer) {
+export async function extractBookPages(book: BookContentFields, buffer: Buffer) {
   const ext = extOfBook(book);
   if (ext === 'pdf') return extractPdfPages(buffer);
   if (ext === 'docx' || ext === 'doc') return extractDocxPages(buffer);

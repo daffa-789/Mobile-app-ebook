@@ -9,7 +9,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn, execSync } from 'node:child_process';
-import type { ChildProcessWithoutNullStreams } from 'node:child_process';
+import type { ChildProcessByStdio } from 'node:child_process';
+import type { Readable } from 'node:stream';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -19,15 +20,15 @@ const ROOT_DIR = path.resolve(__dirname, '..');
 
 type ZombieServer = {
   pid: number | undefined;
-  process: ChildProcessWithoutNullStreams;
+  process: ChildProcessByStdio<null, Readable, null>;
 };
 
-function stripAnsi(str) {
+function stripAnsi(str: string) {
   return str.replace(/\u001b\[[0-9;]*m/g, '');
 }
 
 // Spawns a background Node.js process that listens on a port until killed
-function spawnZombieNodeServer(port) {
+function spawnZombieNodeServer(port: number) {
   const code = `
     import http from 'node:http';
     const srv = http.createServer((q, r) => r.end('zombie'));
@@ -42,7 +43,7 @@ function spawnZombieNodeServer(port) {
     });
 
     let buffer = '';
-    const onData = (data) => {
+    const onData = (data: Buffer | string) => {
       buffer += data.toString();
       if (buffer.includes('READY')) {
         child.stdout.off('data', onData);

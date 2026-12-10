@@ -56,16 +56,19 @@ test('Mobile Catalog Synchronization & Helpers Suite', async (t) => {
     };
 
     const book = normalizeBook(raw);
+    if (!book) throw new Error('Expected the valid book record to normalize.');
     assert.strictEqual(book.id, 'buku-test-1');
     assert.strictEqual(book.title, 'Kitab Al-Hikam');
     assert.strictEqual(book.author, 'Ibnu Athaillah');
     assert.strictEqual(book.is_locked, true);
+    if (!book.cover_url) throw new Error('Expected the normalized book to have a thumbnail URL.');
     assert.ok(book.cover_url.includes('/books/buku-test-1/thumbnail'));
   });
 
   await t.test('6. normalizeBook provides fallbacks when fields are missing', () => {
     const emptyRaw = { id: 'buku-kosong' };
     const book = normalizeBook(emptyRaw);
+    if (!book) throw new Error('Expected the minimal book record to normalize.');
     assert.strictEqual(book.title, 'Tanpa Judul');
     assert.strictEqual(book.author, 'Penyiar Sholawat Wahidiyah');
     assert.strictEqual(book.category, 'Kitab & Amalan');
@@ -81,6 +84,7 @@ test('Mobile Catalog Synchronization & Helpers Suite', async (t) => {
     };
 
     const ev = normalizeEvent(rawEvent);
+    if (!ev) throw new Error('Expected the valid event record to normalize.');
     assert.strictEqual(ev.id, 'evt-1');
     assert.ok(ev.mapsUrl.includes('google.com/maps/search/'));
     assert.ok(ev.mapsUrl.includes('Kedunglo'));
@@ -97,17 +101,24 @@ test('Mobile Catalog Synchronization & Helpers Suite', async (t) => {
     };
 
     const sub = normalizeSubscription(rawSub);
+    if (!sub) throw new Error('Expected the valid subscription record to normalize.');
     assert.strictEqual(sub.formattedAmount, 'Rp 25.000');
     assert.ok(sub.formattedDate.includes('WIB'));
   });
 
   await t.test('9. buildReaderFallback creates informative fallback content', () => {
     const book = {
+      id: 'buku-fallback',
       title: 'Panduan Sholawat',
       author: 'Penyiar Wahidiyah',
       category: 'Doa',
       description: 'Panduan lengkap membaca Sholawat.',
+      pages_count: 1,
+      is_locked: false,
+      cover_url: null,
       file_type: 'pdf',
+      content_name: '',
+      sample_text: '',
     };
     const fallback = buildReaderFallback(book);
     assert.ok(fallback.includes('JUDUL: Panduan Sholawat'));

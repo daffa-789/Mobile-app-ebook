@@ -2,6 +2,30 @@ import { BellRing, Loader2, Pencil, Plus, X } from 'lucide-react';
 import { surfaces, controls } from '@lib/styles';
 import { Field } from '@ui/Field';
 import { EVENT_CATEGORIES } from './constants';
+import type { ChangeEvent, Dispatch, FormEventHandler, SetStateAction } from 'react';
+
+type EventForm = {
+  title: string;
+  event_date: string;
+  time_start: string;
+  time_end: string;
+  location: string;
+  location_name: string;
+  maps_url: string;
+  category: string;
+  description: string;
+  organizer: string;
+  broadcast_notification: boolean;
+};
+type Props = {
+  eventForm: EventForm;
+  setEventForm: Dispatch<SetStateAction<EventForm>>;
+  editingEventId: string | null;
+  isSavingEvent: boolean;
+  submitEvent: FormEventHandler<HTMLFormElement>;
+  cancelEditEvent: () => void;
+  handleEventDateChange: (value: string) => void;
+};
 
 export const EventFormPanel = ({
   eventForm,
@@ -11,7 +35,7 @@ export const EventFormPanel = ({
   submitEvent,
   cancelEditEvent,
   handleEventDateChange,
-}) => (
+}: Props) => (
   <form onSubmit={submitEvent} className={surfaces.panelSpaced}>
     <div className="border-b border-cream-200 pb-3">
       <div className="flex items-center justify-between gap-2">
@@ -44,7 +68,9 @@ export const EventFormPanel = ({
         label="Judul agenda *"
         required
         value={eventForm.title}
-        onChange={(e) => setEventForm((form) => ({ ...form, title: e.target.value }))}
+        onChange={(e: ChangeEvent<HTMLInputElement>) =>
+          setEventForm((form) => ({ ...form, title: e.target.value }))
+        }
         placeholder="Contoh: Mujahadah Kubro Rojabiyah"
       />
 
@@ -54,7 +80,7 @@ export const EventFormPanel = ({
         type="date"
         required
         value={eventForm.event_date}
-        onChange={(e) => handleEventDateChange(e.target.value)}
+        onChange={(e: ChangeEvent<HTMLInputElement>) => handleEventDateChange(e.target.value)}
       />
 
       <div className="grid grid-cols-2 gap-2">
@@ -63,14 +89,18 @@ export const EventFormPanel = ({
           label="Waktu mulai"
           type="time"
           value={eventForm.time_start}
-          onChange={(e) => setEventForm((form) => ({ ...form, time_start: e.target.value }))}
+          onChange={(e: ChangeEvent<HTMLInputElement>) =>
+            setEventForm((form) => ({ ...form, time_start: e.target.value }))
+          }
         />
         <Field
           id="evt-time_end"
           label="Waktu selesai"
           type="time"
           value={eventForm.time_end}
-          onChange={(e) => setEventForm((form) => ({ ...form, time_end: e.target.value }))}
+          onChange={(e: ChangeEvent<HTMLInputElement>) =>
+            setEventForm((form) => ({ ...form, time_end: e.target.value }))
+          }
         />
       </div>
 
@@ -80,7 +110,7 @@ export const EventFormPanel = ({
           label="Nama tempat / gedung *"
           required
           value={eventForm.location_name ?? eventForm.location ?? ''}
-          onChange={(e) =>
+          onChange={(e: ChangeEvent<HTMLInputElement>) =>
             setEventForm((form) => ({
               ...form,
               location_name: e.target.value,
@@ -96,7 +126,7 @@ export const EventFormPanel = ({
           id="evt-maps-url"
           label="Tautan Google Maps / Koordinat (opsional)"
           value={eventForm.maps_url ?? ''}
-          onChange={(e) =>
+          onChange={(e: ChangeEvent<HTMLInputElement>) =>
             setEventForm((form) => ({
               ...form,
               maps_url: e.target.value,
@@ -114,7 +144,9 @@ export const EventFormPanel = ({
         id="evt-category"
         label="Kategori kegiatan"
         value={eventForm.category}
-        onChange={(e) => setEventForm((form) => ({ ...form, category: e.target.value }))}
+        onChange={(e: ChangeEvent<HTMLSelectElement>) =>
+          setEventForm((form) => ({ ...form, category: e.target.value }))
+        }
       >
         {EVENT_CATEGORIES.map((option) => (
           <option key={option} value={option}>
@@ -127,7 +159,9 @@ export const EventFormPanel = ({
         id="evt-organizer"
         label="Penyelenggara"
         value={eventForm.organizer}
-        onChange={(e) => setEventForm((form) => ({ ...form, organizer: e.target.value }))}
+        onChange={(e: ChangeEvent<HTMLInputElement>) =>
+          setEventForm((form) => ({ ...form, organizer: e.target.value }))
+        }
         placeholder="Contoh: DPP PSW"
       />
 
@@ -136,7 +170,9 @@ export const EventFormPanel = ({
         id="evt-description"
         label="Keterangan (opsional)"
         value={eventForm.description}
-        onChange={(e) => setEventForm((form) => ({ ...form, description: e.target.value }))}
+        onChange={(e: ChangeEvent<HTMLTextAreaElement>) =>
+          setEventForm((form) => ({ ...form, description: e.target.value }))
+        }
         placeholder="Catatan tambahan agenda..."
         rows="2"
       />

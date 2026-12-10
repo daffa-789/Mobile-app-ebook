@@ -19,9 +19,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { pluginNames, pluginOptions } from './helpers/expoPlugins.ts';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const read = (relative) => fs.readFileSync(path.join(root, relative), 'utf8');
+const read = (relative: string) => fs.readFileSync(path.join(root, relative), 'utf8');
 
 const pkg = JSON.parse(read('package.json'));
 const lock = JSON.parse(read('package-lock.json'));
@@ -36,7 +37,7 @@ test('expo-screen-capture terpasang pada versi yang dikunci SDK 58', () => {
 });
 
 test('hanya memblokir: tanpa config plugin, tanpa izin galeri, tanpa deteksi', () => {
-  const plugins = appJson.expo.plugins.map((entry) => (Array.isArray(entry) ? entry[0] : entry));
+  const plugins = pluginNames(appJson.expo.plugins);
   assert.ok(
     !plugins.some((plugin) => String(plugin).includes('screen-capture')),
     'expo-screen-capture tidak membutuhkan config plugin',
@@ -112,10 +113,8 @@ test('pembaca PDF native dan Hermes V1 tidak boleh regresi', () => {
   assert.match(pdfBranch, /paddingTop: 24/, 'ruang atas bilah Kembali tidak boleh hilang');
 
   assert.equal(appJson.expo.jsEngine, undefined, 'JSC dilarang');
-  const buildProps = appJson.expo.plugins.find(
-    (entry) => Array.isArray(entry) && entry[0] === 'expo-build-properties',
-  );
-  assert.notEqual(buildProps?.[1]?.android?.useHermesV1, false);
+  const buildProps = pluginOptions(appJson.expo.plugins, 'expo-build-properties');
+  assert.notEqual(buildProps?.android?.useHermesV1, false);
 });
 
 test('modul native menaikkan versi & runtime 0.1.9', () => {

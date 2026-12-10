@@ -44,10 +44,10 @@ const YMD_FORMATTER = new Intl.DateTimeFormat('en-CA', {
   day: '2-digit',
 });
 
-const wibParts = (date) =>
+const wibParts = (date: Date): Record<string, string> =>
   Object.fromEntries(PARTS_FORMATTER.formatToParts(date).map(({ type, value }) => [type, value]));
 
-export function formatYMD(year, monthIndex, day) {
+export function formatYMD(year: number, monthIndex: number, day: number) {
   const y = String(year);
   const m = String(monthIndex + 1).padStart(2, '0');
   const d = String(day).padStart(2, '0');
@@ -90,14 +90,14 @@ export function formatWIB(
   return `${base}, ${hour}:${minute}${withSeconds ? `:${second}` : ''} WIB`;
 }
 
-export function dateLabel(ymd) {
+export function dateLabel(ymd: string | null | undefined) {
   if (!ymd) return '';
   const [y, m, d] = ymd.split('-').map(Number);
   if (!y || !m || !d) return ymd;
   return `${d} ${MONTH_NAMES[m - 1]} ${y}`;
 }
 
-export function fullDateLabel(ymd) {
+export function fullDateLabel(ymd: string | null | undefined) {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(ymd || ''));
   if (!match) return ymd || '';
   const [, y, m, d] = match;
@@ -112,7 +112,7 @@ export function fullDateLabel(ymd) {
  * panel memakai `item.ymd` untuk kunci/pemilihan dan `item.isToday` untuk
  * sorotan. Versi lama mengembalikan array datar berisi `dateStr`, yang membuat
  * tab Agenda & Kegiatan crash (reading 'map' of undefined). */
-export function getCalendarMonthGrid(year, monthIndex) {
+export function getCalendarMonthGrid(year: number, monthIndex: number) {
   const firstDay = new Date(year, monthIndex, 1).getDay();
   const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
   const prevMonthDays = new Date(year, monthIndex, 0).getDate();

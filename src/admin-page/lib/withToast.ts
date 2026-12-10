@@ -27,7 +27,13 @@ import { toast } from 'sonner';
  * yang butuh tahu hasilnya bisa memeriksa `ok`, sementara pemanggil yang hanya
  * ingin toast bisa mengabaikannya. Ini menghindari `try/catch` kedua di luar.
  */
-const resolveSuccess = (successMessage, value) =>
+type SuccessMessage<T> = string | ((value: T) => string);
+type ToastResult<T> = { ok: true; value: T; error: null } | { ok: false; value: undefined; error: unknown };
+
+const resolveSuccess = <T,>(
+  successMessage: SuccessMessage<T> | undefined,
+  value: T,
+): string | undefined =>
   typeof successMessage === 'function' ? successMessage(value) : successMessage;
 
 /* Dua penutup di bawah ini dulunya tersalin tiga kali di dalam modul ini
@@ -35,19 +41,30 @@ const resolveSuccess = (successMessage, value) =>
    wajib identik karena pemanggil memeriksa `ok`. */
 
 /** Tampilkan toast sukses (bila teksnya ada) dan kembalikan bentuk hasil. */
-const succeed = (value, successMessage) => {
+const succeed = <T,>(
+  value: T,
+  successMessage?: SuccessMessage<T>,
+): ToastResult<T> => {
   const text = resolveSuccess(successMessage, value);
   if (text) toast.success(text);
   return { ok: true, value, error: null };
 };
 
 /** Tampilkan toast galat dan kembalikan bentuk hasil yang sama. */
-const rejectWith = (error, fallbackMessage) => {
-  toast.error(error?.message || fallbackMessage);
+const rejectWith = (error: unknown, fallbackMessage: string): ToastResult<never> => {
+  const message =
+    error && typeof error === 'object' && 'message' in error && typeof error.message === 'string'
+      ? error.message
+      : fallbackMessage;
+  toast.error(message);
   return { ok: false, value: undefined, error };
 };
 
-export const withToast = async (action, fallbackMessage, successMessage?) => {
+export const withToast = async <T,>(
+  action: () => T | Promise<T>,
+  fallbackMessage: string,
+  successMessage?: SuccessMessage<T>,
+): Promise<ToastResult<T>> => {
   try {
     return succeed(await action(), successMessage);
   } catch (error) {
@@ -63,17 +80,31 @@ export const withToast = async (action, fallbackMessage, successMessage?) => {
  * memakai `() => import('...').then(...)` untuk memuat modul secara malas
  * tanpa perlu menandai handler sebagai `async`.
  */
-export const withToastSync = (action, fallbackMessage, successMessage?) => {
+export function withToastSync<T>(
+  action: () => Promise<T>,
+  fallbackMessage: string,
+  successMessage?: SuccessMessage<T>,
+): Promise<ToastResult<T>>;
+export function withToastSync<T>(
+  action: () => T,
+  fallbackMessage: string,
+  successMessage?: SuccessMessage<T>,
+): ToastResult<T>;
+export function withToastSync<T>(
+  action: () => T | Promise<T>,
+  fallbackMessage: string,
+  successMessage?: SuccessMessage<T>,
+): ToastResult<T> | Promise<ToastResult<T>> {
   try {
     const value = action();
-    if (value && typeof value.then === 'function') {
+    if (value instanceof Promise) {
       return value.then(
         (resolved) => succeed(resolved, successMessage),
-        (error) => rejectWith(error, fallbackMessage),
+        (error: unknown) => rejectWith(error, fallbackMessage),
       );
     }
     return succeed(value, successMessage);
   } catch (error) {
     return rejectWith(error, fallbackMessage);
   }
-};
+}

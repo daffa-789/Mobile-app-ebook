@@ -1,0 +1,12 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "None",
+    "lib": ["ESNext", "WebWorker"],
+    "strict": true,
+    "skipLibCheck": true,
+    "rootDir": "./service-workers",
+    "outDir": "./public"
+  },
+  "include": ["service-workers/**/*.ts"]
+}

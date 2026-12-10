@@ -19,7 +19,12 @@ export const colors = {
   magenta: '\x1b[35m',
 };
 
-export function createMinimalPdfBuffer() {
+type SuiteTest = {
+  name: string;
+  fn: () => void | Promise<void>;
+};
+
+export function createMinimalPdfBuffer(): Buffer {
   const content = `%PDF-1.4
 1 0 obj
 << /Type /Catalog /Pages 2 0 R >>
@@ -44,11 +49,11 @@ startxref
   return Buffer.from(content, 'utf-8');
 }
 
-export function createCorruptedPdfBuffer() {
+export function createCorruptedPdfBuffer(): Buffer {
   return Buffer.from('NOT_A_VALID_PDF_HEADER_DATA_CORRUPT', 'utf-8');
 }
 
-export function createLargeBuffer(sizeInBytes) {
+export function createLargeBuffer(sizeInBytes: number): Buffer {
   const buf = Buffer.alloc(sizeInBytes);
   buf.write('%PDF-1.4 header for large buffer testing', 0);
   return buf;
@@ -58,7 +63,7 @@ export function createLargeBuffer(sizeInBytes) {
  * Validates that no nested package.json or node_modules exist inside workspace dirs.
  * @param {string} rootDir
  */
-export function checkMonorepoIntegrity(rootDir) {
+export function checkMonorepoIntegrity(rootDir: string) {
   const violations = [];
   const workspaces = ['landing-page', 'admin-dashboard-web', 'mobile-app'];
 
@@ -92,10 +97,10 @@ export function checkMonorepoIntegrity(rootDir) {
  * Test Suite Runner abstraction.
  * @param {string} suiteName
  */
-export function createTestSuite(suiteName) {
-  const tests = [];
+export function createTestSuite(suiteName: string) {
+  const tests: SuiteTest[] = [];
 
-  function test(name, fn) {
+  function test(name: string, fn: SuiteTest['fn']): void {
     tests.push({ name, fn });
   }
 
@@ -103,7 +108,7 @@ export function createTestSuite(suiteName) {
     console.log(`\n${colors.bold}${colors.cyan}▶ RUNNING SUITE: ${suiteName}${colors.reset}`);
     let passed = 0;
     let failed = 0;
-    const failures = [];
+    const failures: { name: string; error: unknown }[] = [];
     const startTime = Date.now();
 
     for (const t of tests) {
@@ -116,16 +121,18 @@ export function createTestSuite(suiteName) {
           `  ${colors.green}✔${colors.reset} ${t.name} ${colors.dim}(${duration}ms)${colors.reset}`,
         );
       } catch (err) {
+        const errorMessage = err instanceof Error ? err.message : String(err);
+        const errorStack = err instanceof Error ? err.stack : undefined;
         const duration = Date.now() - tStart;
         failed++;
         failures.push({ name: t.name, error: err });
         console.log(
           `  ${colors.red}✖${colors.reset} ${colors.bold}${t.name}${colors.reset} ${colors.dim}(${duration}ms)${colors.reset}`,
         );
-        console.log(`    ${colors.red}${err.message}${colors.reset}`);
-        if (err.stack && !err.message.includes('AssertionError')) {
+        console.log(`    ${colors.red}${errorMessage}${colors.reset}`);
+        if (errorStack && !errorMessage.includes('AssertionError')) {
           console.log(
-            `    ${colors.dim}${err.stack.split('\n').slice(1, 4).join('\n    ')}${colors.reset}`,
+            `    ${colors.dim}${errorStack.split('\n').slice(1, 4).join('\n    ')}${colors.reset}`,
           );
         }
       }

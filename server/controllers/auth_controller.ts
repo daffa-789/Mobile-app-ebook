@@ -10,10 +10,11 @@
  */
 
 import crypto from 'node:crypto';
+import type { Request, Response } from 'express';
 import { DB_DOWN_MESSAGE, authFailureMessage, internalErrorDetail, isDbDown } from '../lib/http.ts';
 import { createOneTimeCode, redeemOneTimeCode } from '../lib/oneTimeCode.ts';
 import { logger } from '../logger.ts';
-import { createSessionToken, toPublicUser } from '../auth.ts';
+import { createSessionToken, requireAuthUser, toPublicUser } from '../auth.ts';
 import { resolveFrontendOrigin } from '../lib/origin.ts';
 import {
   MOBILE_STATE_PREFIX,
@@ -40,13 +41,26 @@ import {
   verifyGoogleIdToken,
   findOrCreateGoogleUser,
 } from '../services/auth/google_oauth_service.ts';
+import type { Json } from '../types/database.ts';
+
+const bodyString = (value: unknown): string => (typeof value === 'string' ? value : '');
+const bodyStringOrNull = (value: unknown): string | null =>
+  typeof value === 'string' ? value : null;
+const isJsonObject = (value: Json | null): value is { [key: string]: Json | undefined } =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
 
 /** Pemetaan seragam kegagalan tak terduga (database mati → 503, lainnya 500). */
-const replyAuthFailure = (res, error, { dbMessage = DB_DOWN_MESSAGE } = {}) => {
+const replyAuthFailure = (
+  res: Response,
+  error: unknown,
+  { dbMessage = DB_DOWN_MESSAGE }: { dbMessage?: string } = {},
+) => {
+  const record =
+    typeof error === 'object' && error !== null ? (error as Record<string, unknown>) : null;
   const isDbError = isDbDown(error);
   logger.error('AUTH', 'Terjadi kegagalan proses otentikasi', {
-    pesan: error?.message,
-    code: error?.code,
+    pesan: error instanceof Error ? error.message : String(record?.message ?? error),
+    code: record?.code,
   });
   return res.status(isDbError ? 503 : 500).json({
     success: false,
@@ -58,7 +72,7 @@ const replyAuthFailure = (res, error, { dbMessage = DB_DOWN_MESSAGE } = {}) => {
 
 /** Penolakan bisnis dari service → respons JSON dengan status semantiknya. */
 const rejectOutcome = (
-  res,
+  res: Response,
   result: { status?: number; message?: string; retryAfterSeconds?: number },
 ) => {
   if (typeof result.status !== 'number' || typeof result.message !== 'string') {
@@ -78,22 +92,30 @@ const rejectOutcome = (
  * user }` sendiri-sendiri; satu bentuk di sini menjaga klien (`AppContext`)
  * tetap membaca kunci yang sama di semua jalur masuk.
  */
-const replySession = (res, result, message, status = 200) =>
+const replySession = (
+  res: Response,
+  result: { token: string; user: unknown },
+  message: string,
+  status = 200,
+) =>
   res.status(status).json({ success: true, message, token: result.token, user: result.user });
 
 /** POST /api/auth/login */
-export async function login(req, res) {
+export async function login(req: Request, res: Response) {
   try {
     const result = await authenticateWithPassword({
-      email: req.body?.email,
-      identifier: req.body?.identifier,
-      password: req.body?.password,
+      email: bodyStringOrNull(req.body?.email),
+      identifier: bodyStringOrNull(req.body?.identifier),
+      password: bodyString(req.body?.password),
     });
 
     if (!result.ok) {
       return rejectOutcome(res, result);
     }
 
+    if (!isSessionResult(result)) {
+      return replyAuthFailure(res, new Error('Respons login tidak memiliki sesi.'));
+    }
     return replySession(res, result, 'Login berhasil');
   } catch (error) {
     return replyAuthFailure(res, error);
@@ -101,13 +123,13 @@ export async function login(req, res) {
 }
 
 /** POST /api/auth/register */
-export async function register(req, res) {
+export async function register(req: Request, res: Response) {
   try {
     const result = await beginRegistration({
-      name: req.body?.name,
-      email: req.body?.email,
-      phone: req.body?.phone,
-      password: req.body?.password,
+      name: bodyString(req.body?.name),
+      email: bodyString(req.body?.email),
+      phone: bodyString(req.body?.phone),
+      password: bodyString(req.body?.password),
       clientIp: req.ip,
     });
 
@@ -119,17 +141,20 @@ export async function register(req, res) {
 }
 
 /** POST /api/auth/verify-registration */
-export async function verifyRegistration(req, res) {
+export async function verifyRegistration(req: Request, res: Response) {
   try {
     const result = await completeRegistration({
-      identifier: req.body?.identifier,
-      email: req.body?.email,
-      phone: req.body?.phone,
-      code: req.body?.code,
+      identifier: bodyStringOrNull(req.body?.identifier),
+      email: bodyStringOrNull(req.body?.email),
+      phone: bodyStringOrNull(req.body?.phone),
+      code: bodyString(req.body?.code),
     });
 
     if (!result.ok) return rejectOutcome(res, result);
 
+    if (!isSessionResult(result)) {
+      return replyAuthFailure(res, new Error('Respons pendaftaran tidak memiliki sesi.'));
+    }
     return replySession(res, result, 'Akun berhasil dibuat.', 201);
   } catch (error) {
     return replyAuthFailure(res, error, { dbMessage: 'Gagal terhubung ke database.' });
@@ -137,12 +162,12 @@ export async function verifyRegistration(req, res) {
 }
 
 /** POST /api/auth/request-password-reset */
-export async function requestPasswordReset(req, res) {
+export async function requestPasswordReset(req: Request, res: Response) {
   try {
     const result = await requestPasswordResetService({
       method: req.body?.method === 'whatsapp' || req.body?.phone ? 'whatsapp' : 'email',
-      email: req.body?.email,
-      phone: req.body?.phone || req.body?.identifier,
+      email: bodyStringOrNull(req.body?.email),
+      phone: bodyStringOrNull(req.body?.phone) || bodyStringOrNull(req.body?.identifier),
       clientIp: req.ip,
     });
 
@@ -174,14 +199,14 @@ export async function requestPasswordReset(req, res) {
 }
 
 /** POST /api/auth/reset-password */
-export async function resetPassword(req, res) {
+export async function resetPassword(req: Request, res: Response) {
   try {
     const result = await resetPasswordService({
       method: req.body?.method === 'whatsapp' || req.body?.phone ? 'whatsapp' : 'email',
-      email: req.body?.email,
-      phone: req.body?.phone,
-      identifier: req.body?.identifier,
-      code: req.body?.code,
+      email: bodyStringOrNull(req.body?.email),
+      phone: bodyStringOrNull(req.body?.phone),
+      identifier: bodyStringOrNull(req.body?.identifier),
+      code: bodyString(req.body?.code),
       password: String(req.body?.password || ''),
     });
 
@@ -193,12 +218,15 @@ export async function resetPassword(req, res) {
 }
 
 /** POST /api/auth/resend-verification */
-export async function resendVerification(req, res) {
+export async function resendVerification(req: Request, res: Response) {
   try {
     const result = await resendVerificationOtp({
       method: req.body?.method === 'whatsapp' || req.body?.phone ? 'whatsapp' : 'email',
-      identifier: req.body?.identifier || req.body?.phone || req.body?.email,
-      purpose: req.body?.purpose,
+      identifier:
+        bodyStringOrNull(req.body?.identifier) ||
+        bodyStringOrNull(req.body?.phone) ||
+        bodyStringOrNull(req.body?.email),
+      purpose: bodyString(req.body?.purpose),
       clientIp: req.ip,
     });
 
@@ -214,16 +242,23 @@ export async function resendVerification(req, res) {
 }
 
 /** POST /api/auth/google-supabase */
-export async function googleSupabase(req, res) {
+export async function googleSupabase(req: Request, res: Response) {
   try {
+    const googleUser =
+      typeof req.body.user === 'object' && req.body.user !== null
+        ? (req.body.user as Record<string, unknown>)
+        : null;
     const result = await loginWithGoogleSupabase({
-      accessToken: req.body?.access_token,
-      googleName: req.body?.user?.name,
-      googleEmail: req.body?.user?.email,
+      accessToken: bodyStringOrNull(req.body?.access_token),
+      googleName: bodyStringOrNull(googleUser?.name),
+      googleEmail: bodyStringOrNull(googleUser?.email),
     });
 
     if (!result.ok) return rejectOutcome(res, result);
 
+    if (!isSessionResult(result)) {
+      return replyAuthFailure(res, new Error('Respons login Google tidak memiliki sesi.'));
+    }
     return replySession(res, result, 'Login Google berhasil.');
   } catch (error) {
     return replyAuthFailure(res, error);
@@ -236,7 +271,7 @@ export async function googleSupabase(req, res) {
  * tanda tangan + audience, lalu menerbitkan sesi JWT yang sama persis dengan
  * jalur OAuth browser. Tidak ada browser, tidak ada authorization code.
  */
-export async function googleNative(req, res) {
+export async function googleNative(req: Request, res: Response) {
   const idToken = typeof req.body?.idToken === 'string' ? req.body.idToken.trim() : '';
   if (!idToken) {
     return res.status(400).json({ success: false, message: 'Token Google wajib diisi.' });
@@ -273,9 +308,25 @@ export async function googleNative(req, res) {
 /* Nama paket dipakai Chrome pada URL `intent://` agar deep link diantar ke
  * activity aplikasi, bukan dibiarkan mengambang di Custom Tab. */
 const MOBILE_ANDROID_PACKAGE = process.env.MOBILE_ANDROID_PACKAGE || 'id.wahidiyah.book';
+type SessionResult = { token: string; user: unknown };
+
+const isSessionResult = (result: unknown): result is SessionResult =>
+  typeof result === 'object' &&
+  result !== null &&
+  'token' in result &&
+  typeof result.token === 'string' &&
+  'user' in result;
 
 /** Kirim halaman serah-terima HTTPS untuk menggantikan 302 ke skema custom. */
-const replyMobileHandoff = (res, { status, path, params, message = '' }) => {
+const replyMobileHandoff = (
+  res: Response,
+  {
+    status,
+    path,
+    params,
+    message = '',
+  }: { status: 'success' | 'failure'; path: string; params: Record<string, string>; message?: string },
+) => {
   const scheme = process.env.MOBILE_AUTH_SCHEME || 'mobileappebook';
   const { deepLinkUrl, intentUrl } = buildMobileAuthUrls({
     scheme,
@@ -291,7 +342,7 @@ const replyMobileHandoff = (res, { status, path, params, message = '' }) => {
 };
 
 /** POST /api/auth/google/mobile-start — inisialisasi OAuth untuk mobile native */
-export async function googleMobileStart(req, res) {
+export async function googleMobileStart(req: Request, res: Response) {
   try {
     const clientId = process.env.GOOGLE_CLIENT_ID || '';
     if (!clientId) {
@@ -344,7 +395,7 @@ const parseCookies = (header: string): Record<string, string> => {
 };
 
 /** GET /api/auth/google/callback — ujung OAuth direct (redirect web & handoff mobile). */
-export async function googleCallback(req, res) {
+export async function googleCallback(req: Request, res: Response) {
   /* Tujuan redirect hanya boleh berasal dari konfigurasi atau allowlist —
    * tidak pernah dari `Host`/`X-Forwarded-Proto` mentah (VULN-04).
    */
@@ -375,7 +426,7 @@ export async function googleCallback(req, res) {
   /* Nonce hanya ada pada state yang diterbitkan `googleMobileStart`. Alur web
    * lama memakai cookie state dan tidak punya nonce → tetap kompatibel. */
   let expectedNonce = null;
-  const failRedirect = (message, code = 'google_oauth') => {
+  const failRedirect = (message: string, code = 'google_oauth') => {
     logger.warn('GOOGLE_OAUTH', message);
     if (isMobile) {
       return replyMobileHandoff(res, {
@@ -392,7 +443,8 @@ export async function googleCallback(req, res) {
   };
 
   try {
-    const { code, state, error: oauthError } = req.query;
+    const { state, error: oauthError } = req.query;
+    const code = typeof req.query.code === 'string' ? req.query.code : '';
     const rawState = typeof state === 'string' ? state : '';
     /* Penanda platform dibaca SEBELUM state ditebus/ditolak supaya kegagalan
      * (state kedaluwarsa, kode hilang, konsol Google error) tetap kembali ke
@@ -401,11 +453,16 @@ export async function googleCallback(req, res) {
     const stateToRedeem = mobileState ? rawState.slice(MOBILE_STATE_PREFIX.length) : rawState;
     isMobile = mobileState;
 
-    if (oauthError) return failRedirect(`Google mengembalikan kesalahan: ${oauthError}.`);
+    if (oauthError) {
+      const errorText = Array.isArray(oauthError) ? oauthError.join(', ') : oauthError;
+      return failRedirect(`Google mengembalikan kesalahan: ${errorText}.`);
+    }
     if (!code) return failRedirect('Kode otorisasi tidak ditemukan.');
     if (!rawState) return failRedirect('State OAuth tidak ditemukan.');
 
-    const cookies = parseCookies(req.headers.cookie || '');
+    const cookies = parseCookies(
+      typeof req.headers.cookie === 'string' ? req.headers.cookie : '',
+    );
     const expectedState = cookies.google_oauth_state;
 
     let validState = false;
@@ -414,7 +471,11 @@ export async function googleCallback(req, res) {
       res.setHeader('Set-Cookie', 'google_oauth_state=; Path=/; Max-Age=0; SameSite=Lax');
     } else {
       const redeemed = await redeemOneTimeCode(stateToRedeem);
-      if (redeemed && redeemed.kind === 'oauth_state' && redeemed.platform === 'mobile') {
+      if (
+        isJsonObject(redeemed) &&
+        redeemed.kind === 'oauth_state' &&
+        redeemed.platform === 'mobile'
+      ) {
         validState = true;
         isMobile = true;
         expectedNonce = typeof redeemed.nonce === 'string' ? redeemed.nonce : null;
@@ -448,9 +509,9 @@ export async function googleCallback(req, res) {
       clientId: CLIENT_ID,
       clientSecret: CLIENT_SECRET,
       redirectUri: REDIRECT_URI,
-      expectedNonce,
+      expectedNonce: expectedNonce || undefined,
     });
-    if (!identity.ok) return failRedirect(identity.message);
+    if (!identity.ok) return failRedirect(identity.message || 'Login Google gagal.');
 
     const account = await findOrCreateGoogleUser({
       email: identity.email,
@@ -488,7 +549,7 @@ export async function googleCallback(req, res) {
 /* Menukar kode sekali-pakai dari redirect Google menjadi sesi (VULN-03).
  * Kode berumur 60 detik dan hangus pada percobaan pertama, berhasil atau tidak.
  */
-export async function exchange(req, res) {
+export async function exchange(req: Request, res: Response) {
   const code = typeof req.body?.code === 'string' ? req.body.code.trim() : '';
   try {
     const session = await exchangeSessionCode(code);
@@ -507,11 +568,12 @@ export async function exchange(req, res) {
 }
 
 /** GET /api/auth/me */
-export async function me(req, res) {
+export async function me(req: Request, res: Response) {
+  const sessionRow = requireAuthUser(req);
   try {
-    const user = await loadCurrentUser(req.user.id);
-    return res.json({ success: true, user: toPublicUser(user || req.authUser) });
+    const user = await loadCurrentUser(sessionRow.id);
+    return res.json({ success: true, user: toPublicUser(user || sessionRow) });
   } catch {
-    return res.json({ success: true, user: toPublicUser(req.authUser) });
+    return res.json({ success: true, user: toPublicUser(sessionRow) });
   }
 }

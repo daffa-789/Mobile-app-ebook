@@ -47,7 +47,8 @@ export const DAY_HEADERS = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Ahd'];
  * @param {number} monthIndex - Index bulan, 0 = Januari
  * @returns {number}
  */
-export const daysInMonth = (year, monthIndex) => new Date(year, monthIndex + 1, 0).getDate();
+export const daysInMonth = (year: number, monthIndex: number) =>
+  new Date(year, monthIndex + 1, 0).getDate();
 
 /**
  * Banyak sel kosong sebelum tanggal 1 agar grid selalu mulai dari kolom Senin.
@@ -56,7 +57,7 @@ export const daysInMonth = (year, monthIndex) => new Date(year, monthIndex + 1, 
  * @param {number} monthIndex
  * @returns {number} 0..6
  */
-export const leadingBlankCells = (year, monthIndex) =>
+export const leadingBlankCells = (year: number, monthIndex: number) =>
   (new Date(year, monthIndex, 1).getDay() + 6) % 7;
 
 /**
@@ -66,7 +67,8 @@ export const leadingBlankCells = (year, monthIndex) =>
  * @param {number} monthIndex
  * @returns {string}
  */
-export const monthLabel = (year, monthIndex) => `${MONTH_NAMES[monthIndex]} ${year}`;
+export const monthLabel = (year: number, monthIndex: number) =>
+  `${MONTH_NAMES[monthIndex]} ${year}`;
 
 /**
  * Susun tanggal ISO `YYYY-MM-DD` dari komponen lokal (bukan UTC) supaya
@@ -77,7 +79,7 @@ export const monthLabel = (year, monthIndex) => `${MONTH_NAMES[monthIndex]} ${ye
  * @param {number} day
  * @returns {string}
  */
-export const toIsoDate = (year, monthIndex, day) =>
+export const toIsoDate = (year: number, monthIndex: number, day: number) =>
   `${year}-${String(monthIndex + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 
 /**
@@ -86,7 +88,7 @@ export const toIsoDate = (year, monthIndex, day) =>
  * @param {string} [isoDate]
  * @returns {{year: number, monthIndex: number, day: number}|null} null bila tidak valid
  */
-export const parseIsoDate = (isoDate) => {
+export const parseIsoDate = (isoDate?: string | null) => {
   const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(isoDate || ''));
   if (!match) return null;
   const year = Number(match[1]);
@@ -105,7 +107,7 @@ export const parseIsoDate = (isoDate) => {
  * @param {number} delta - Jumlah bulan, negatif untuk mundur
  * @returns {{year: number, month: number}}
  */
-export const shiftMonth = (view, delta) => {
+export const shiftMonth = (view: { year: number; month: number }, delta: number) => {
   const shifted = new Date(view.year, view.month + delta, 1);
   return { year: shifted.getFullYear(), month: shifted.getMonth() };
 };
@@ -116,7 +118,7 @@ export const shiftMonth = (view, delta) => {
  * @param {string} [isoDate]
  * @returns {string} String kosong bila tanggal tidak valid
  */
-export const formatEventDate = (isoDate) => {
+export const formatEventDate = (isoDate?: string) => {
   const parsed = parseIsoDate(isoDate);
   if (!parsed) return '';
   return `${parsed.day} ${MONTH_ABBREVIATIONS[parsed.monthIndex]} ${parsed.year}`;
@@ -128,7 +130,7 @@ export const formatEventDate = (isoDate) => {
  * @param {string} [isoDate]
  * @returns {string}
  */
-export const formatFullDate = (isoDate) => {
+export const formatFullDate = (isoDate?: string | null) => {
   const parsed = parseIsoDate(isoDate);
   if (!parsed) return '';
   const dayName = DAY_NAMES[new Date(parsed.year, parsed.monthIndex, parsed.day).getDay()];
@@ -143,7 +145,11 @@ export const formatFullDate = (isoDate) => {
  * @param {number} monthIndex
  * @returns {Set<number>}
  */
-export const eventDaysInMonth = (events, year, monthIndex) => {
+export const eventDaysInMonth = (
+  events: Array<{ event_date?: string | null }> | null | undefined,
+  year: number,
+  monthIndex: number,
+) => {
   const days = new Set<number>();
   for (const event of events || []) {
     const parsed = parseIsoDate(event?.event_date);

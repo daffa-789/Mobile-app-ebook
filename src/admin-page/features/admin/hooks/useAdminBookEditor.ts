@@ -1,10 +1,27 @@
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { apiJson, apiJsonSend } from '@lib/api';
+import type { FormEvent } from 'react';
 import { supabase } from '@lib/supabase';
 import { withToast } from '@lib/withToast';
+import type { AdminBook } from '@lib/adminTypes';
 
-const EMPTY_BOOK_FORM = {
+type BookForm = {
+  title: string;
+  pages: string;
+  is_locked: boolean;
+  thumbnail: File | string | null;
+  content: File | null;
+  cover_url?: string;
+  content_name?: string;
+  index_text: string;
+};
+type HookParams = { headers: Record<string, string>; loadDashboard: () => Promise<void> };
+type IndexResponse = { source?: string; indexedPages?: number; uniqueTerms?: number };
+type UploadTicket = { bucket: string; path: string; token: string };
+type BookSaveResponse = { indexWarning?: string };
+
+const EMPTY_BOOK_FORM: BookForm = {
   title: '',
   pages: '',
   is_locked: false,
@@ -13,22 +30,22 @@ const EMPTY_BOOK_FORM = {
   index_text: '',
 };
 
-export const useAdminBookEditor = ({ headers, loadDashboard }) => {
+export const useAdminBookEditor = ({ headers, loadDashboard }: HookParams) => {
   const [isBookModalOpen, setIsBookModalOpen] = useState(false);
-  const [bookForm, setBookForm] = useState<any>(EMPTY_BOOK_FORM);
+  const [bookForm, setBookForm] = useState<BookForm>(EMPTY_BOOK_FORM);
   const [isSavingBook, setIsSavingBook] = useState(false);
   const [indexingBookId, setIndexingBookId] = useState<string | null>(null);
   const [editingBookId, setEditingBookId] = useState<string | null>(null);
 
-  const rebuildBookIndex = async (book) => {
+  const rebuildBookIndex = async (book: AdminBook) => {
     if (!book?.id) return undefined;
     setIndexingBookId(book.id);
     try {
-      const res = await apiJson(`/api/books/${encodeURIComponent(book.id)}/index`, {
+      const res = (await apiJson(`/api/books/${encodeURIComponent(book.id)}/index`, {
         method: 'POST',
         headers,
         timeoutMs: 60000,
-      });
+      })) as IndexResponse;
       await loadDashboard();
       const cara =
         res?.source === 'pdf' || res?.source === 'docx'
@@ -39,11 +56,18 @@ export const useAdminBookEditor = ({ headers, loadDashboard }) => {
       );
       return res;
     } catch (err) {
-      if (err?.status === 400 || err?.status === 422) {
-        toast.info(err?.message || 'Tempel teks atau muat .txt pada kolom indeks lalu simpan.');
+      const errorDetails =
+        err && typeof err === 'object'
+          ? {
+              status: 'status' in err ? err.status : undefined,
+              message: 'message' in err && typeof err.message === 'string' ? err.message : '',
+            }
+          : { status: undefined, message: '' };
+      if (errorDetails.status === 400 || errorDetails.status === 422) {
+        toast.info(errorDetails.message || 'Tempel teks atau muat .txt pada kolom indeks lalu simpan.');
         startEditBook(book);
       } else {
-        toast.error(err?.message || 'Indeks buku belum dapat dibangun.');
+        toast.error(errorDetails.message || 'Indeks buku belum dapat dibangun.');
       }
       return undefined;
     } finally {
@@ -51,7 +75,7 @@ export const useAdminBookEditor = ({ headers, loadDashboard }) => {
     }
   };
 
-  const deleteBook = (book) => {
+  const deleteBook = (book: AdminBook) => {
     if (
       !window.confirm(`Hapus buku “${book.title}”? Lampiran dan halaman terkait juga akan dihapus.`)
     )
@@ -66,7 +90,7 @@ export const useAdminBookEditor = ({ headers, loadDashboard }) => {
     );
   };
 
-  const submitBook = async (event) => {
+  const submitBook = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!editingBookId && !bookForm.thumbnail) {
       toast.error('Pilih berkas thumbnail terlebih dahulu.');
@@ -93,11 +117,11 @@ export const useAdminBookEditor = ({ headers, loadDashboard }) => {
           const berkas = bookForm.content;
           if (!supabase) throw new Error('Supabase Storage belum terkonfigurasi.');
           const uploadOptions = { method: 'POST', headers };
-          const tiket = await apiJsonSend(
+          const tiket = (await apiJsonSend(
             '/api/books/upload-intent',
             { filename: berkas.name },
             uploadOptions,
-          );
+          )) as UploadTicket;
           /* Byte naskah dikirim peramban langsung ke Supabase Storage. Melalui
            * /api/books/upload ia akan ditolak Vercel di atas 4,5 MB.
            */
@@ -110,23 +134,23 @@ export const useAdminBookEditor = ({ headers, loadDashboard }) => {
         }
 
         if (editingBookId) {
-          const res = await apiJson(`/api/books/${encodeURIComponent(editingBookId)}`, {
+          const res = (await apiJson(`/api/books/${encodeURIComponent(editingBookId)}`, {
             method: 'PUT',
             headers,
             body: data,
             timeoutMs: 120000,
-          });
+          })) as BookSaveResponse;
           toast.success('Buku berhasil diperbarui.');
           if (res?.indexWarning) {
             toast.info(`Indeks otomatis belum lengkap: ${res.indexWarning}`);
           }
         } else {
-          const res = await apiJson('/api/books/upload', {
+          const res = (await apiJson('/api/books/upload', {
             method: 'POST',
             headers,
             body: data,
             timeoutMs: 120000,
-          });
+          })) as BookSaveResponse;
           toast.success('Buku berhasil ditambahkan.');
           if (res?.indexWarning) {
             toast.info(`Indeks otomatis belum lengkap: ${res.indexWarning}`);
@@ -141,7 +165,7 @@ export const useAdminBookEditor = ({ headers, loadDashboard }) => {
     ).finally(() => setIsSavingBook(false));
   };
 
-  const startEditBook = (book) => {
+  const startEditBook = (book: AdminBook) => {
     setEditingBookId(book.id);
     setBookForm({
       title: book.title || '',

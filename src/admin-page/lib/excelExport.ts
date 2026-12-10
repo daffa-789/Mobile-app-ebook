@@ -10,10 +10,30 @@
  * @module src/lib/excelExport
  */
 
-import writeXlsxFile from 'write-excel-file/browser';
+import writeXlsxFile, { type Cell, type Sheet as ExportSheet } from 'write-excel-file/browser';
 import { formatWIB } from '@lib/date';
 import { formatRupiah } from '@lib/formatUtils';
 import { DEFAULT_PLAN } from '@lib/plans';
+import type {
+  AdminBook,
+  AdminEvent,
+  AdminTransaction,
+  AdminUser,
+} from '@lib/adminTypes';
+
+type FormulaCell = { type: 'Formula'; value: string };
+type CellValue = string | number | boolean | Date | null | undefined;
+type SheetRow = (CellValue | FormulaCell)[];
+type Sheet = ExportSheet<Blob>;
+type ReportData = {
+  users?: AdminUser[];
+  transactions?: AdminTransaction[];
+  books?: AdminBook[];
+  events?: AdminEvent[];
+};
+
+const isFormulaCell = (cell: CellValue | FormulaCell): cell is FormulaCell =>
+  typeof cell === 'object' && cell !== null && 'type' in cell && cell.type === 'Formula';
 
 const BRAND_GREEN = '#14523A';
 const CREAM_LIGHT = '#FBF8F3';
@@ -28,7 +48,7 @@ const getFileDateSuffix = () => {
   return `${y}-${m}-${d}`;
 };
 
-const headerCell = (text) => ({
+const headerCell = (text: string): Cell => ({
   value: text,
   fontFamily: 'Calibri',
   fontSize: 11,
@@ -42,7 +62,11 @@ const headerCell = (text) => ({
   borderStyle: 'thin',
 });
 
-const bodyCell = (value, isEvenRow, extra = {}) => ({
+const bodyCell = (
+  value: CellValue,
+  isEvenRow: boolean,
+  extra: Record<string, unknown> = {},
+): Cell => ({
   value: value ?? '',
   fontFamily: 'Calibri',
   fontSize: 10,
@@ -53,7 +77,10 @@ const bodyCell = (value, isEvenRow, extra = {}) => ({
   ...extra,
 });
 
-const formulaCell = (value, isEvenRow) => ({
+const formulaCell = (
+  value: string,
+  isEvenRow: boolean,
+): Cell => ({
   type: 'Formula',
   value,
   fontFamily: 'Calibri',
@@ -66,12 +93,12 @@ const formulaCell = (value, isEvenRow) => ({
 });
 
 /** Susun satu sheet: header + baris data + lebar kolom otomatis. */
-const buildSheet = (sheet, headers, rows) => {
+const buildSheet = (sheet: string, headers: string[], rows: SheetRow[]): Sheet => {
   const columns = headers.map((header, columnIndex) => {
     let maxLen = String(header).length;
     for (const row of rows) {
       const cell = row[columnIndex];
-      const raw = cell && typeof cell === 'object' ? cell.value : cell;
+      const raw = isFormulaCell(cell) ? cell.value : cell;
       if (raw !== null && raw !== undefined) maxLen = Math.max(maxLen, String(raw).length);
     }
     return { width: Math.min(Math.max(maxLen + 4, 12), 48) };
@@ -83,7 +110,7 @@ const buildSheet = (sheet, headers, rows) => {
       row.map((cell) => {
         /* Baris 1 = header, jadi baris data pertama bernomor 2 (genap). */
         const isEvenRow = (rowIndex + 2) % 2 === 0;
-        if (cell && typeof cell === 'object' && cell.type === 'Formula') {
+        if (isFormulaCell(cell)) {
           return formulaCell(cell.value, isEvenRow);
         }
         return bodyCell(cell, isEvenRow);
@@ -94,7 +121,7 @@ const buildSheet = (sheet, headers, rows) => {
   return { sheet, columns, data };
 };
 
-const saveBlob = (blob, fileName) => {
+const saveBlob = (blob: Blob, fileName: string) => {
   const url = window.URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
@@ -110,12 +137,12 @@ export const exportFullReportToExcel = async ({
   transactions = [],
   books = [],
   events = [],
-}) => {
+}: ReportData) => {
   const successTx = transactions.filter((t) => t.status === 'success');
   const totalRevenue = successTx.reduce((acc, curr) => acc + Number(curr.totalPaid || 0), 0);
   const proCount = users.filter((u) => Boolean(u.isPro)).length;
 
-  const sheets = [];
+  const sheets: Sheet[] = [];
 
   // 1. Ringkasan Eksekutif
   sheets.push(
@@ -139,7 +166,7 @@ export const exportFullReportToExcel = async ({
 
   // 2. Transaksi
   if (transactions.length > 0) {
-    const rows = transactions.map((t, idx) => [
+    const rows: SheetRow[] = transactions.map((t, idx) => [
       idx + 1,
       t.refNo || '-',
       t.userName || '-',
@@ -150,7 +177,7 @@ export const exportFullReportToExcel = async ({
       Number(t.totalPaid || 0),
       t.paymentMethod || 'QRIS',
       t.status === 'success' ? 'Berhasil' : t.status === 'pending' ? 'Menunggu' : 'Ditolak',
-      formatWIB(t.createdAt),
+      formatWIB(t.createdAt ?? '-'),
       t.verifiedAt ? formatWIB(t.verifiedAt) : '-',
     ]);
 
@@ -215,7 +242,7 @@ export const exportFullReportToExcel = async ({
           u.loginMethod === 'google' ? 'Google' : 'Email',
           u.isPro ? 'Pro' : 'Reguler',
           u.subscriptionExpiresAt ? formatWIB(u.subscriptionExpiresAt) : '-',
-          formatWIB(u.createdAt),
+          formatWIB(u.createdAt ?? '-'),
         ]),
       ),
     );

@@ -7,7 +7,23 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { apiJson, authHeaders } from '@lib/api';
-import { normalizeEvent, normalizeTransaction, normalizeUser } from '@lib/normalizers';
+import {
+  normalizeAdminEvent,
+  normalizeAdminTransaction,
+  normalizeAdminUser,
+} from '@lib/adminTypes';
+import type { AdminEvent, AdminTransaction, AdminUser } from '@lib/adminTypes';
+
+type DashboardParams = {
+  sessionToken: string | null;
+  refreshBooks: () => Promise<unknown>;
+  refreshEvents: () => Promise<unknown>;
+};
+type DashboardUser = AdminUser;
+type DashboardTransaction = AdminTransaction;
+type DashboardEvent = AdminEvent;
+type DashboardStats = Record<string, number | string | null>;
+type IndexStatus = { indexed?: boolean; indexedPages?: number };
 
 /**
  * Hook pengelola data dashboard admin.
@@ -28,13 +44,13 @@ import { normalizeEvent, normalizeTransaction, normalizeUser } from '@lib/normal
  *   loadDashboard: () => Promise<void>
  * }} Objek state dan fungsi reload dashboard
  */
-export const useAdminDashboardData = ({ sessionToken, refreshBooks, refreshEvents }) => {
-  const [stats, setStats] = useState(null);
+export const useAdminDashboardData = ({ sessionToken, refreshBooks, refreshEvents }: DashboardParams) => {
+  const [stats, setStats] = useState<DashboardStats | null>(null);
   const [loadingDashboard, setLoadingDashboard] = useState(true);
-  const [users, setUsers] = useState([]);
-  const [transactions, setTransactions] = useState([]);
-  const [events, setEvents] = useState([]);
-  const [indexStatusMap, setIndexStatusMap] = useState({});
+  const [users, setUsers] = useState<DashboardUser[]>([]);
+  const [transactions, setTransactions] = useState<DashboardTransaction[]>([]);
+  const [events, setEvents] = useState<DashboardEvent[]>([]);
+  const [indexStatusMap, setIndexStatusMap] = useState<Record<string, IndexStatus>>({});
   const [error, setError] = useState('');
 
   const headers = useMemo(() => authHeaders(sessionToken), [sessionToken]);
@@ -46,20 +62,24 @@ export const useAdminDashboardData = ({ sessionToken, refreshBooks, refreshEvent
     try {
       const [statsPayload, userPayload, transactionPayload, eventPayload, indexPayload] =
         await Promise.all([
-          apiJson('/api/stats', { headers }),
-          apiJson('/api/users', { headers }),
-          apiJson('/api/transactions', { headers }),
-          apiJson('/api/events'),
-          apiJson('/api/books/index-status', { headers }).catch(() => ({ statusMap: {} })),
+          apiJson('/api/stats', { headers }) as Promise<{ stats: DashboardStats }>,
+          apiJson('/api/users', { headers }) as Promise<{ users: Record<string, unknown>[] }>,
+          apiJson('/api/transactions', { headers }) as Promise<{
+            transactions: Record<string, unknown>[];
+          }>,
+          apiJson('/api/events') as Promise<{ events: Record<string, unknown>[] }>,
+          (apiJson('/api/books/index-status', { headers }) as Promise<{
+            statusMap: Record<string, IndexStatus>;
+          }>).catch(() => ({ statusMap: {} })),
         ]);
       setStats(statsPayload.stats);
-      setUsers((userPayload.users || []).map(normalizeUser));
-      setTransactions((transactionPayload.transactions || []).map(normalizeTransaction));
-      setEvents((eventPayload.events || []).map(normalizeEvent));
+      setUsers((userPayload.users || []).map(normalizeAdminUser));
+      setTransactions((transactionPayload.transactions || []).map(normalizeAdminTransaction));
+      setEvents((eventPayload.events || []).map(normalizeAdminEvent));
       setIndexStatusMap(indexPayload?.statusMap || {});
       await Promise.all([refreshBooks(), refreshEvents()]);
     } catch (loadError) {
-      setError(loadError.message || 'Dashboard tidak dapat dimuat.');
+      setError(loadError instanceof Error ? loadError.message : 'Dashboard tidak dapat dimuat.');
     } finally {
       setLoadingDashboard(false);
     }

@@ -12,16 +12,40 @@
 
 import crypto from 'node:crypto';
 import { OAuth2Client } from 'google-auth-library';
-import { supabaseServer } from '../../db.ts';
+import { requireSupabaseServer } from '../../db.ts';
 import { createSessionToken, generateId, normalizeEmail, toPublicUser } from '../../auth.ts';
 import { logger } from '../../logger.ts';
+import type { Database } from '../../types/database.ts';
+
+type GoogleLoginInput = {
+  accessToken?: string | null;
+  googleName?: string | null;
+  googleEmail?: string | null;
+};
+type OAuthCodeInput = {
+  code: string;
+  clientId: string;
+  clientSecret: string;
+  redirectUri: string;
+  expectedNonce?: string;
+};
+type GoogleIdentityResult =
+  | { ok: false; message: string }
+  | { ok: true; email: string; name?: string };
+type GoogleUserResult =
+  | { ok: false }
+  | { ok: true; user: Database['public']['Tables']['users']['Row'] };
 
 /**
  * Menukar access_token Supabase (hasil login Google di klien) menjadi sesi
  * server. Klien Supabase anon dibuat dinamis supaya modul ini tidak memuat
  * SDK saat jalur ini tidak dipakai.
  */
-export async function loginWithGoogleSupabase({ accessToken, googleName, googleEmail }) {
+export async function loginWithGoogleSupabase({
+  accessToken,
+  googleName,
+  googleEmail,
+}: GoogleLoginInput) {
   if (!accessToken || !googleEmail) {
     return { ok: false, status: 400, message: 'Token dan informasi akun Google wajib diisi.' };
   }
@@ -40,7 +64,7 @@ export async function loginWithGoogleSupabase({ accessToken, googleName, googleE
 
   const email = normalizeEmail(supaUser.email);
   const result = await findOrCreateGoogleUser({ email, name: googleName, source: 'Supabase Auth' });
-  if (!result.ok) {
+  if (!result.ok || !result.user) {
     throw new Error('Gagal membuat atau mengambil akun Google.');
   }
 
@@ -48,7 +72,7 @@ export async function loginWithGoogleSupabase({ accessToken, googleName, googleE
 }
 
 /** Bandingkan nonce tanpa membocorkan posisi karakter yang beda lewat waktu. */
-const nonceMatches = (received, expected) => {
+const nonceMatches = (received: unknown, expected: string) => {
   const left = Buffer.from(String(received || ''), 'utf8');
   const right = Buffer.from(String(expected || ''), 'utf8');
   return left.length === right.length && crypto.timingSafeEqual(left, right);
@@ -71,7 +95,7 @@ export async function verifyGoogleOAuthCode({
   clientSecret,
   redirectUri,
   expectedNonce = '',
-}) {
+}: OAuthCodeInput): Promise<GoogleIdentityResult> {
   const oauthClient = new OAuth2Client(clientId, clientSecret, redirectUri);
 
   let tokens;
@@ -80,7 +104,7 @@ export async function verifyGoogleOAuthCode({
     tokens = response.tokens;
   } catch (exchangeError) {
     logger.error('GOOGLE_OAUTH', 'Penukaran code dengan token gagal', {
-      pesan: exchangeError.message,
+      pesan: exchangeError instanceof Error ? exchangeError.message : String(exchangeError),
     });
     return { ok: false, message: 'Penukaran kode OAuth dengan Google gagal.' };
   }
@@ -96,7 +120,9 @@ export async function verifyGoogleOAuthCode({
     });
     payload = ticket.getPayload();
   } catch (verifyError) {
-    logger.error('GOOGLE_OAUTH', 'Verifikasi id_token gagal', { pesan: verifyError.message });
+    logger.error('GOOGLE_OAUTH', 'Verifikasi id_token gagal', {
+      pesan: verifyError instanceof Error ? verifyError.message : String(verifyError),
+    });
     return { ok: false, message: 'id_token tidak valid atau tidak cocok dengan client ID kita.' };
   }
   if (!payload?.email_verified) {
@@ -128,7 +154,13 @@ const CLOCK_SKEW_SECONDS = 60;
  * penukaran authorization code. Audience wajib client ID Web milik kita
  * supaya token dari aplikasi lain tidak bisa dipakai masuk ke sini.
  */
-export async function verifyGoogleIdToken({ idToken, clientId }) {
+export async function verifyGoogleIdToken({
+  idToken,
+  clientId,
+}: {
+  idToken?: string | null;
+  clientId?: string | null;
+}): Promise<GoogleIdentityResult> {
   if (!idToken || !clientId) {
     return { ok: false, message: 'Token Google atau konfigurasi klien belum lengkap.' };
   }
@@ -140,7 +172,7 @@ export async function verifyGoogleIdToken({ idToken, clientId }) {
     payload = ticket.getPayload();
   } catch (verifyError) {
     logger.error('GOOGLE_OAUTH', 'Verifikasi id_token native gagal', {
-      pesan: verifyError.message,
+      pesan: verifyError instanceof Error ? verifyError.message : String(verifyError),
     });
     return { ok: false, message: 'idToken Google tidak valid atau tidak cocok dengan client ID.' };
   }
@@ -171,8 +203,17 @@ export async function verifyGoogleIdToken({ idToken, clientId }) {
  * menganggap pendaftarannya berhasil.
  * `source` hanya untuk label log ('Supabase Auth' / 'direct OAuth').
  */
-export async function findOrCreateGoogleUser({ email, name, source }) {
-  let { data: existingUser } = await supabaseServer
+export async function findOrCreateGoogleUser({
+  email,
+  name,
+  source,
+}: {
+  email: string;
+  name?: string | null;
+  source: string;
+}): Promise<GoogleUserResult> {
+  const supabase = requireSupabaseServer();
+  let { data: existingUser } = await supabase
     .from('users')
     .select('*')
     .eq('email', email)
@@ -180,7 +221,7 @@ export async function findOrCreateGoogleUser({ email, name, source }) {
 
   if (!existingUser) {
     const newId = generateId('usr');
-    const newUser = {
+    const newUser: Database['public']['Tables']['users']['Row'] = {
       id: newId,
       name: name || email.split('@')[0],
       email,
@@ -188,11 +229,14 @@ export async function findOrCreateGoogleUser({ email, name, source }) {
       role: 'user',
       login_method: 'google',
       is_pro: false,
+      subscription_expires_at: null,
+      phone: null,
+      created_at: new Date().toISOString(),
     };
-    const { error: insertError } = await supabaseServer.from('users').insert([newUser]);
+    const { error: insertError } = await supabase.from('users').insert([newUser]);
     if (insertError) {
       if (insertError.code === '23505') {
-        const { data: raceUser } = await supabaseServer
+        const { data: raceUser } = await supabase
           .from('users')
           .select('*')
           .eq('email', email)

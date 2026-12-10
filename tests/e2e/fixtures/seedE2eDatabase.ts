@@ -9,7 +9,7 @@ type E2eUser = {
   isPro: boolean;
 };
 
-const assertNoError = (label, error) => {
+const assertNoError = (label: string, error: { message?: string } | null | undefined) => {
   if (error) {
     throw new Error(`[E2E] Gagal menyiapkan fixture ${label}: ${error.message}`);
   }

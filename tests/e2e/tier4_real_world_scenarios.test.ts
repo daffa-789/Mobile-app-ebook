@@ -18,8 +18,8 @@ const rootDir = path.resolve(__dirname, '../..');
 
 export const suite = createTestSuite('Tier 4: Real-World Application Scenarios');
 
-let testEnv = null;
-let tokens = null;
+let testEnv: Awaited<ReturnType<typeof startTestServer>>;
+let tokens: ReturnType<typeof getTestTokens>;
 
 suite.test(
   'Scenario 1: The Complete Reader Journey (Discovery -> Catalog -> Preview -> Registration -> Pro -> Reader Progress)',
@@ -75,7 +75,7 @@ suite.test(
 
     // 8. Progress memory persistence
     const progressKey = `last_read_page_${selectedBook.id}`;
-    const mockLocalStorage = {};
+    const mockLocalStorage: Record<string, string> = {};
     mockLocalStorage[progressKey] = '7'; // Reader reached page 7
 
     // Next session: reader resumes at exact stored page
@@ -101,7 +101,7 @@ suite.test(
     assert.equal(resBooks.status, 200);
 
     const totalUsers = resUsers.data.users.length;
-    const proUsers = resUsers.data.users.filter((u) => u.is_pro).length;
+    const proUsers = resUsers.data.users.filter((u: { is_pro?: boolean }) => u.is_pro).length;
     const regularUsers = totalUsers - proUsers;
     assert.equal(proUsers + regularUsers, totalUsers, 'KPI metrics must balance');
 
@@ -196,7 +196,10 @@ suite.test(
 
     // 4. Client downloads manuscript to private app storage
     const bookToCache = books[0];
-    const simulatedStorage = {
+    const simulatedStorage: {
+      manifest: { id: string; title: string; localUri: string; downloadedAt: string }[];
+      fs: Record<string, Buffer>;
+    } = {
       manifest: [],
       fs: {},
     };

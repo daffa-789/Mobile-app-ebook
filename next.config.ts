@@ -1,8 +1,7 @@
 import { createRequire } from 'node:module';
-import { fileURLToPath } from 'node:url';
+import type { NextConfig } from 'next';
 
-/* @next/env dikirim sebagai CJS; impor lewat createRequire karena next.config.mjs
- * adalah ESM. Muat .env sebelum nextConfig dievaluasi agar blok `env`
+/* @next/env dikirim sebagai CJS; muat .env sebelum nextConfig dievaluasi agar blok `env`
  * di bawah pasti membaca VITE_SUPABASE_* di semua konteks (build lokal, Vercel). */
 const { loadEnvConfig } = createRequire(import.meta.url)('@next/env');
 loadEnvConfig(process.cwd());
@@ -11,7 +10,7 @@ loadEnvConfig(process.cwd());
  * Satu aplikasi Next.js untuk landing (/) + admin (/admin), Express tetap
  * menjadi API terpisah. Rute /api:
  *  - Dev  → proxy ke Express lokal (PORT, default 5000) via scripts/dev.ts.
- *  - Prod → rewrite same-origin ke serverless function root `api/index.js`
+ *  - Prod → rewrite same-origin ke serverless function root `api/index.ts`
  *    (folder `api/` root tetap ter-deploy Vercel meski framework-nya Next).
  *
  * Header CSP/X-Content-Type-Options dan penanganan /unduh dipindahkan
@@ -34,7 +33,7 @@ const backendPort = Number(process.env.PORT || 5000);
 const CSP =
   "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co; worker-src 'self' blob:; manifest-src 'self'";
 
-const nextConfig = {
+const nextConfig: NextConfig = {
   /* Next hanya meng-inline env berprefiks NEXT_PUBLIC_* ke bundel klien, sementara
    * shared/supabaseConfig.ts membaca VITE_SUPABASE_* (warisan era Vite). Tanpa
    * blok ini, klien admin (landing & /admin) kehilangan kunci anonim Supabase →
@@ -47,17 +46,17 @@ const nextConfig = {
   },
 
   async rewrites() {
-    const rules = [];
+    const rules: { source: string; destination: string }[] = [];
     if (isDev) {
       rules.push({
         source: '/api/:path*',
         destination: `http://localhost:${backendPort}/api/:path*`,
       });
     } else {
-      // Produksi: Express serverless (api/index.js) di deployment yang sama.
+      // Produksi: Express serverless (api/index.ts) di deployment yang sama.
       rules.push({
         source: '/api/:path*',
-        destination: '/api/index.js',
+        destination: '/api/index',
       });
     }
     return rules;

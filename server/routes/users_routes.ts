@@ -8,6 +8,7 @@
 import { Router } from 'express';
 import { requireAdmin, requireAuth } from '../auth.ts';
 import { badRequest, internalErrorDetail, wrap } from '../lib/http.ts';
+import { paramString } from '../lib/query.ts';
 import { parseBooleanFlag } from '../lib/validate.ts';
 import { logger } from '../logger.ts';
 import {
@@ -24,17 +25,26 @@ export const usersRouter = Router();
 // PUT /api/users/profile — Pembaruan profil pengguna mandiri (nama)
 usersRouter.put('/users/profile', requireAuth, async (req, res) => {
   try {
+    const sessionUser = req.user;
+    const authUser = req.authUser;
+    if (!sessionUser || !authUser || typeof authUser.id !== 'string') {
+      return res.status(401).json({ success: false, message: 'Sesi tidak valid.' });
+    }
     const { user, name } = await updateProfile({
-      userId: req.user.id,
-      name: req.body.name,
-      authUser: req.authUser,
+      userId: sessionUser.id,
+      name: typeof req.body.name === 'string' ? req.body.name : '',
+      authUser: { ...authUser, id: authUser.id },
     });
 
-    logger.data('PROFILE', 'Profil diperbarui', { id: req.user.id, name });
+    logger.data('PROFILE', 'Profil diperbarui', { id: sessionUser.id, name });
 
     res.json({ success: true, message: 'Profil berhasil diperbarui.', user });
   } catch (error) {
-    if (error.statusCode === 400) return badRequest(res, error.message);
+    const details =
+      typeof error === 'object' && error !== null ? (error as Record<string, unknown>) : {};
+    if (details.statusCode === 400 && typeof details.message === 'string') {
+      return badRequest(res, details.message);
+    }
     res.status(500).json({
       success: false,
       message: 'Gagal memperbarui profil.',
@@ -59,8 +69,11 @@ usersRouter.put(
   requireAuth,
   requireAdmin,
   wrap(async (req, res) => {
-    const { role } = req.body;
-    await updateUserRole({ actorId: req.user.id, id: req.params.id, role });
+    const actorId = req.user?.id;
+    if (!actorId) return res.status(401).json({ success: false, message: 'Sesi tidak valid.' });
+    const role = req.body.role === 'admin' || req.body.role === 'user' ? req.body.role : null;
+    if (!role) return badRequest(res, 'Role harus user atau admin');
+    await updateUserRole({ actorId, id: paramString(req.params.id), role });
     res.json({ success: true, message: `Role pengguna berhasil diubah ke ${role}` });
   }),
 );
@@ -72,7 +85,7 @@ usersRouter.put(
   requireAdmin,
   wrap(async (req, res) => {
     const isPro = parseBooleanFlag(req.body.is_pro);
-    await setUserPro({ id: req.params.id, isPro });
+    await setUserPro({ id: paramString(req.params.id), isPro });
     res.json({
       success: true,
       message: `Status Pro pengguna berhasil ${isPro ? 'diaktifkan' : 'dinonaktifkan'}`,
@@ -86,12 +99,16 @@ usersRouter.post(
   requireAuth,
   requireAdmin,
   wrap(async (req, res) => {
-    const { name, email, role, is_pro, password } = req.body;
+    const name = typeof req.body.name === 'string' ? req.body.name : '';
+    const email = typeof req.body.email === 'string' ? req.body.email : '';
+    const role = req.body.role === 'admin' || req.body.role === 'user' ? req.body.role : undefined;
+    const isPro = parseBooleanFlag(req.body.is_pro);
+    const password = typeof req.body.password === 'string' ? req.body.password : undefined;
     const { userId, temporaryPassword } = await createUser({
       name,
       email,
       role,
-      isPro: is_pro,
+      isPro,
       password,
     });
 
@@ -112,7 +129,9 @@ usersRouter.delete(
   requireAuth,
   requireAdmin,
   wrap(async (req, res) => {
-    await deleteUser({ actorId: req.user.id, id: req.params.id });
+    const actorId = req.user?.id;
+    if (!actorId) return res.status(401).json({ success: false, message: 'Sesi tidak valid.' });
+    await deleteUser({ actorId, id: paramString(req.params.id) });
     res.json({ success: true, message: 'Pengguna berhasil dihapus' });
   }),
 );

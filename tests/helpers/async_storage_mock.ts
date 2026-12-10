@@ -3,12 +3,12 @@
  * @description In-memory mock of @react-native-async-storage/async-storage.
  */
 
-const store = new Map();
+const store = new Map<string, string>();
 
 export const AsyncStorage = {
-  getItem: async (key) => store.get(key) ?? null,
-  setItem: async (key, val) => store.set(key, String(val)),
-  removeItem: async (key) => store.delete(key),
+  getItem: async (key: string) => store.get(key) ?? null,
+  setItem: async (key: string, val: unknown) => store.set(key, String(val)),
+  removeItem: async (key: string) => store.delete(key),
   clear: async () => store.clear(),
 };
 

@@ -18,6 +18,19 @@ type FigcraftDocument = {
   nodes: Record<string, FigcraftNode>;
 };
 
+/** Kotak pembatas frame untuk uji jarak/overlap. */
+type FrameBox = {
+  id: string;
+  name: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  x2: number;
+  y2: number;
+  childrenCount: number;
+};
+
 // Helper to convert fresh AST from .figcraft
 function loadDocumentAst(): FigcraftDocument {
   assert.ok(fs.existsSync(TARGET_FIGCRAFT), `Design APP.figcraft must exist at ${TARGET_FIGCRAFT}`);
@@ -221,7 +234,7 @@ test('Challenger M1.1: Empirical Stress-Test & Boundary Verification of Design A
     assert.ok(appPageId, 'Page "Mobile - Aplikasi" must exist');
 
     const appPage = doc.nodes[appPageId];
-    const appChildNames = appPage.children.map((cid) => doc.nodes[cid]?.name);
+    const appChildNames = appPage.children.map((cid: string) => doc.nodes[cid]?.name);
 
     const expectedAuthFrames = [
       'Login',
@@ -250,13 +263,13 @@ test('Challenger M1.1: Empirical Stress-Test & Boundary Verification of Design A
     }
 
     // 4. Proximity / Connectivity check to Profile / Guest Mode
-    const profileId = appPage.children.find((cid) => doc.nodes[cid]?.name === 'Profil');
+    const profileId = appPage.children.find((cid: string) => doc.nodes[cid]?.name === 'Profil');
     assert.ok(profileId, 'Profil frame must exist on "Mobile - Aplikasi"');
     const profileNode = doc.nodes[profileId];
     const profX = profileNode.transform ? profileNode.transform[4] : 0;
     const profY = profileNode.transform ? profileNode.transform[5] : 0;
 
-    const authEntryId = appPage.children.find((cid) => doc.nodes[cid]?.name === 'Login');
+    const authEntryId = appPage.children.find((cid: string) => doc.nodes[cid]?.name === 'Login');
     assert.ok(authEntryId, 'Login frame must exist on "Mobile - Aplikasi"');
     const authEntryNode = doc.nodes[authEntryId];
     const authX = authEntryNode.transform ? authEntryNode.transform[4] : 0;
@@ -283,7 +296,7 @@ test('Challenger M1.1: Empirical Stress-Test & Boundary Verification of Design A
         `Expected exactly 24 frames on Mobile - Aplikasi, found ${page.children.length}`,
       );
 
-      const frames = [];
+      const frames: FrameBox[] = [];
       for (const childId of page.children) {
         const node = doc.nodes[childId];
         assert.ok(node, `Frame node ${childId} must exist`);
@@ -424,8 +437,13 @@ test('Challenger M1.1: Empirical Stress-Test & Boundary Verification of Design A
   });
 
   await t.test('6. Deep Hierarchy & Minimum Distance Boundary Verification', () => {
-    const p1 = doc.nodes[doc.pages.find((id) => doc.nodes[id]?.name === 'Mobile - Komponen')];
-    const boxes = p1.children.map((id) => {
+    const komponenPageId = doc.pages.find(
+      (id: string) => doc.nodes[id]?.name === 'Mobile - Komponen',
+    );
+    assert.ok(komponenPageId, 'Page "Mobile - Komponen" harus ada');
+    const p1 = doc.nodes[komponenPageId];
+    assert.ok(p1, 'Node halaman "Mobile - Komponen" harus ada');
+    const boxes = p1.children.map((id: string) => {
       const n = doc.nodes[id];
       const x = n.transform[4];
       const y = n.transform[5];

@@ -23,8 +23,8 @@ const rootDir = path.resolve(__dirname, '../..');
 
 export const suite = createTestSuite('Tier 1: Feature Coverage (F1 - F36)');
 
-let testEnv = null;
-let tokens = null;
+let testEnv: Awaited<ReturnType<typeof startTestServer>>;
+let tokens: ReturnType<typeof getTestTokens>;
 
 // ==========================================
 // CATEGORY A: LANDING PAGE & WEB READER (F1 - F11)
@@ -61,7 +61,7 @@ suite.test('F3: Landing Paywall Modal Trigger on Locked Book Access', async () =
   // Accessing a locked book without active Pro status must trigger 403 ProLockedState
   // Query books to find or verify locked book access semantics
   const resBooks = await testEnv.request('/api/books');
-  const lockedBook = resBooks.data.books.find((b) => b.is_locked);
+  const lockedBook = resBooks.data.books.find((b: { is_locked?: unknown }) => b.is_locked);
 
   if (lockedBook) {
     // Unauthenticated request to content
@@ -89,7 +89,7 @@ suite.test('F3: Landing Paywall Modal Trigger on Locked Book Access', async () =
 
 suite.test('F4: Landing PDF Continuous Reader Content Delivery Contract', async () => {
   const resBooks = await testEnv.request('/api/books');
-  const freeBook = resBooks.data.books.find((b) => !b.is_locked);
+  const freeBook = resBooks.data.books.find((b: { is_locked?: unknown }) => !b.is_locked);
   assert.ok(freeBook, 'Katalog harus memiliki minimal 1 buku gratis');
 
   const res = await testEnv.request(`/api/books/${freeBook.id}/content`, {
@@ -233,7 +233,7 @@ suite.test('F12: Admin KPI Overview Cards Metrics Calculation', async () => {
 
   const totalUsers = resUsers.data.users.length;
   const activeBooks = resBooks.data.books.length;
-  const proUsers = resUsers.data.users.filter((u) => u.is_pro).length;
+  const proUsers = resUsers.data.users.filter((u: { is_pro?: unknown }) => u.is_pro).length;
 
   assert.ok(totalUsers >= 1, 'Total users metric must be >= 1');
   assert.ok(activeBooks >= 1, 'Active books metric must be >= 1');
@@ -244,7 +244,7 @@ suite.test('F13: Admin Subscription Donut Chart Distribution Data', async () => 
   const resUsers = await testEnv.request('/api/users', { token: tokens.adminToken });
   const users = resUsers.data.users;
 
-  const proCount = users.filter((u) => u.is_pro).length;
+  const proCount = users.filter((u: { is_pro?: unknown }) => u.is_pro).length;
   const regularCount = users.length - proCount;
 
   const donutData = [
@@ -571,12 +571,12 @@ suite.test('F34: Root Script Orchestration in package.json', async () => {
 
 suite.test('F35: Bundler & Tooling Alignment (Next.js, Tailwind, TypeScript)', async () => {
   assert.ok(
-    fs.existsSync(path.resolve(rootDir, 'tailwind.config.js')),
-    'tailwind.config.js must exist',
+    fs.existsSync(path.resolve(rootDir, 'tailwind.config.ts')),
+    'tailwind.config.ts must exist',
   );
   assert.ok(
-    fs.existsSync(path.resolve(rootDir, 'next.config.mjs')),
-    'next.config.mjs must exist',
+    fs.existsSync(path.resolve(rootDir, 'next.config.ts')),
+    'next.config.ts must exist',
   );
   assert.ok(fs.existsSync(path.resolve(rootDir, 'tsconfig.json')), 'tsconfig.json must exist');
 });

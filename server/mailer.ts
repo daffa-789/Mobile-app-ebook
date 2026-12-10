@@ -36,14 +36,25 @@ const oauthClient = isMailerConfigured()
   : null;
 if (oauthClient) oauthClient.setCredentials({ refresh_token: REFRESH_TOKEN });
 
-const encodeHeader = (value) =>
+type MailMessage = { to: string; subject: string; text: string; html: string };
+type InlineImage = { cid: string; contentType: string; filename: string; base64: string };
+type EmailCopy = {
+  subject: string;
+  heading: string;
+  eyebrow: string;
+  action: string;
+  note: string;
+  closing: string;
+};
+
+const encodeHeader = (value: string) =>
   `=?UTF-8?B?${Buffer.from(String(value), 'utf8').toString('base64')}?=`;
-const encodeBody = (value) => Buffer.from(String(value), 'utf8').toString('base64');
+const encodeBody = (value: string) => Buffer.from(String(value), 'utf8').toString('base64');
 
-const wrap76 = (base64) => (base64.match(/.{1,76}/g) || []).join('\r\n');
+const wrap76 = (base64: string) => (base64.match(/.{1,76}/g) || []).join('\r\n');
 
-const rfc2822Date = (d = new Date()) => {
-  const pad = (n) => String(n).padStart(2, '0');
+const rfc2822Date = (d: Date = new Date()) => {
+  const pad = (n: number) => String(n).padStart(2, '0');
   const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   const MONTHS = [
     'Jan',
@@ -73,7 +84,13 @@ const rfc2822Date = (d = new Date()) => {
  * Susun pesan MIME. Bila `inlineImages` diisi, struktur menjadi
  * multipart/related agar logo bisa dirujuk lewat `cid:` di HTML.
  */
-const buildMimeMessage = ({ to, subject, text, html, inlineImages = [] }) => {
+const buildMimeMessage = ({
+  to,
+  subject,
+  text,
+  html,
+  inlineImages = [],
+}: MailMessage & { inlineImages?: InlineImage[] }): string => {
   const altBoundary = `bw_alt_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
   const relBoundary = `bw_rel_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
   const from = SENDER_NAME ? `${SENDER_NAME} <${SENDER}>` : SENDER;
@@ -139,7 +156,7 @@ const buildMimeMessage = ({ to, subject, text, html, inlineImages = [] }) => {
   return [...headers, related.join('\r\n')].join('\r\n');
 };
 
-const sendViaGmailApi = async ({ to, subject, text, html }) => {
+const sendViaGmailApi = async ({ to, subject, text, html }: MailMessage): Promise<boolean> => {
   if (!oauthClient) return false;
 
   const { token } = await oauthClient.getAccessToken();
@@ -194,14 +211,22 @@ const COPY = {
     closing:
       'Jika Anda tidak meminta pengaturan ulang password, abaikan email ini — password Anda tidak berubah.',
   },
-};
+} satisfies Record<string, EmailCopy>;
 
 const EMAIL_FONT = "'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
 
 /* Tabel, bukan flex/grid: klien email (Gmail, Outlook) membuang CSS modern.
  * Semua gaya ditulis inline karena <style> sering dilucuti.
  */
-const renderEmail = ({ heading, eyebrow, action, target, note, closing, code }) => {
+const renderEmail = ({
+  heading,
+  eyebrow,
+  action,
+  target,
+  note,
+  closing,
+  code,
+}: Omit<EmailCopy, 'subject'> & { target: string; code: string }): string => {
   const preheader = code
     ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">Kode ${code} — berlaku 10 menit.</div>`
     : '<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">Informasi cara masuk akun Buku Wahidiyah.</div>';
@@ -261,7 +286,11 @@ ${preheader}
 </html>`;
 };
 
-export const sendOtpEmail = async (email, code, purpose = 'register') => {
+export const sendOtpEmail = async (
+  email: string,
+  code: string,
+  purpose: keyof typeof COPY = 'register',
+): Promise<boolean> => {
   if (!oauthClient) return false;
   const copy = COPY[purpose] || COPY.register;
 
@@ -286,7 +315,7 @@ export const sendOtpEmail = async (email, code, purpose = 'register') => {
   });
 };
 
-export const sendGoogleAccountEmail = async (email) => {
+export const sendGoogleAccountEmail = async (email: string): Promise<boolean> => {
   if (!oauthClient) return false;
 
   const action =

@@ -5,7 +5,7 @@ const B64_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz012345678
 /**
  * Konversi Uint8Array / Buffer / array byte ke base64 string tanpa modul native.
  */
-export function bytesToBase64(bytes) {
+export function bytesToBase64(bytes: Uint8Array) {
   let result = '';
   const len = bytes.length;
   for (let i = 0; i < len; i += 3) {
@@ -24,7 +24,7 @@ export function bytesToBase64(bytes) {
 /**
  * Hitung CRC32 standar untuk blok PNG.
  */
-export function crc32(bytes) {
+export function crc32(bytes: Uint8Array) {
   let table = [];
   for (let i = 0; i < 256; i++) {
     let c = i;
@@ -43,7 +43,7 @@ export function crc32(bytes) {
 /**
  * Hitung Adler32 checksum untuk zlib container.
  */
-export function adler32(bytes) {
+export function adler32(bytes: Uint8Array) {
   let a = 1;
   let b = 0;
   const MOD = 65521;
@@ -57,7 +57,7 @@ export function adler32(bytes) {
 /**
  * Buat chunk PNG: [4-byte length][4-byte type][data][4-byte crc].
  */
-function createChunk(typeStr, dataBytes) {
+function createChunk(typeStr: string, dataBytes: Uint8Array) {
   const len = dataBytes.length;
   const chunk = new Uint8Array(4 + 4 + len + 4);
 

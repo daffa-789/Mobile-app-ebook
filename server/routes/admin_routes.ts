@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { supabaseServer } from '../db.ts';
+import { requireSupabaseServer } from '../db.ts';
 import { requireAdmin, requireAuth } from '../auth.ts';
 import { wrap } from '../lib/http.ts';
 import { ACTIVE_SUBSCRIPTION_STATUS } from '../lib/membership.ts';
@@ -15,7 +15,7 @@ const idrFormatter = new Intl.NumberFormat('id-ID', {
   maximumFractionDigits: 0,
 });
 
-const formatRupiah = (value) => idrFormatter.format(Number(value || 0));
+const formatRupiah = (value: number | null) => idrFormatter.format(Number(value || 0));
 
 adminRouter.get(
   '/admin/logs',
@@ -28,10 +28,11 @@ adminRouter.get(
       action: string;
       detail: string;
       userId: string;
-      timestamp: string;
+      timestamp: string | null;
     }> = [];
 
-    const { data: subscriptions, error: subError } = await supabaseServer
+    const supabase = requireSupabaseServer();
+    const { data: subscriptions, error: subError } = await supabase
       .from('subscriptions')
       .select('id, user_id, plan_name, status, price, created_at')
       .order('created_at', { ascending: false })
@@ -52,7 +53,7 @@ adminRouter.get(
       });
     });
 
-    const { data: users, error: userError } = await supabaseServer
+    const { data: users, error: userError } = await supabase
       .from('users')
       .select('id, name, email, login_method, created_at')
       .order('created_at', { ascending: false })
@@ -70,7 +71,12 @@ adminRouter.get(
       });
     });
 
-    logs.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
+    /* Baris tanpa `created_at` diletakkan di urutan paling akhir; `?? 0`
+     * mempertahankan perilaku lama (`new Date(null)` = epoch) tanpa NaN. */
+    logs.sort(
+      (a, b) =>
+        new Date(b.timestamp ?? 0).getTime() - new Date(a.timestamp ?? 0).getTime(),
+    );
     res.json({ success: true, logs: logs.slice(0, limit) });
   }),
 );

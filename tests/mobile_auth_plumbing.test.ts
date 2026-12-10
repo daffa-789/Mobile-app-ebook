@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { register } from 'node:module';
 import vm from 'node:vm';
+import ts from 'typescript';
 
 // Register ESM loader for react-native mocks
 register('./helpers/rn_loader.ts', import.meta.url);
@@ -11,7 +12,7 @@ register('./helpers/rn_loader.ts', import.meta.url);
 const ROOT_DIR = process.cwd();
 
 test('Mobile Auth Plumbing & Invariants Suite', async (t) => {
-  const clientPath = path.join(ROOT_DIR, 'mobile-app', 'src', 'api', 'client.js');
+  const clientPath = path.join(ROOT_DIR, 'mobile-app', 'src', 'api', 'client.ts');
   const authContextPath = path.join(ROOT_DIR, 'mobile-app', 'src', 'context', 'AuthContext.tsx');
   const verificationScreenPath = path.join(
     ROOT_DIR,
@@ -140,11 +141,11 @@ test('Mobile Auth Plumbing & Invariants Suite', async (t) => {
     ];
 
     for (const scenario of scenarios) {
-      const calls = [];
-      const exchangedCodes = [];
+      const calls: unknown[][] = [];
+      const exchangedCodes: string[] = [];
       const context = {
         Linking: {},
-        setTimeout: (fn, ms) => {
+        setTimeout: (fn: () => void, ms: number) => {
           if (scenario.fakeTimeout) {
             assert.ok(ms > 0, 'timeout sesi Google harus berbatas waktu');
             fn();
@@ -152,16 +153,16 @@ test('Mobile Auth Plumbing & Invariants Suite', async (t) => {
           }
           return setTimeout(fn, ms);
         },
-        clearTimeout: (id) => {
+        clearTimeout: (id: ReturnType<typeof setTimeout>) => {
           if (!scenario.fakeTimeout) clearTimeout(id);
         },
-        apiRequest: async (url, options) => {
+        apiRequest: async (url: string, options: { method: string }) => {
           assert.equal(url, '/api/auth/google/mobile-start');
           assert.equal(options.method, 'POST');
           return { url: googleUrl };
         },
         WebBrowser: {
-          openAuthSessionAsync: async (...args) => {
+          openAuthSessionAsync: async (...args: string[]) => {
             calls.push(args);
             return scenario.browserResult;
           },
@@ -170,20 +171,24 @@ test('Mobile Auth Plumbing & Invariants Suite', async (t) => {
          * Konteks VM sengaja tetap eksplisit supaya tes mengunci dependensi
          * fungsi ini terhadap modul lain. */
         browserSessionRef: { current: null },
-        safeDecodeUriComponent: (value, fallback = '') => {
+        safeDecodeUriComponent: (value: string, fallback = '') => {
           try {
             return decodeURIComponent(String(value));
           } catch {
             return String(value) || fallback;
           }
         },
-        exchangeGoogleCode: async (code) => {
+        exchangeGoogleCode: async (code: string) => {
           exchangedCodes.push(code);
           return scenario.exchange;
         },
       };
+      const executable = ts.transpile(source.slice(start, end), {
+        target: ts.ScriptTarget.ES2022,
+        module: ts.ModuleKind.CommonJS,
+      });
       const result = await vm.runInNewContext(
-        `${source.slice(start, end)} startGoogleMobile()`,
+        `${executable} startGoogleMobile()`,
         context,
       );
       assert.deepEqual(calls, [[googleUrl, redirectUrl]]);

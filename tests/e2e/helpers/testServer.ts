@@ -21,7 +21,9 @@ type TestResponse = {
 };
 
 process.env.E2E_TEST_MODE = '1';
-process.env.NODE_ENV = 'test';
+/* `NODE_ENV` bertipe readonly di @types/node; server hanya membaca nilainya,
+ * jadi ditulis lewat cast sempit alih-alih mematikan pemeriksaan tipe. */
+(process.env as Record<string, string | undefined>).NODE_ENV = 'test';
 
 await import('../../../server/env.ts');
 const [{ createApiApp }, { createSessionToken }, { supabaseServer }] = await Promise.all([
@@ -69,7 +71,7 @@ export async function startTestServer() {
   });
 
   const address = server.address();
-  const port = typeof address === 'object' ? address.port : 0;
+  const port = address && typeof address === 'object' ? address.port : 0;
   const baseUrl = `http://127.0.0.1:${port}`;
 
   /**
@@ -111,7 +113,7 @@ export async function startTestServer() {
       body: reqBody,
     });
 
-    let data = null;
+    let data: any = null;
     const contentType = res.headers.get('content-type') || '';
     if (contentType.includes('application/json')) {
       try {

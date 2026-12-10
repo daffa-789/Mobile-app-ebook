@@ -3,7 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 const SECURE_TOKEN_KEY = 'auth_token';
 const LEGACY_TOKEN_KEYS = ['@session_token', 'auth_token'];
 
-let memoryToken = null;
+let memoryToken: string | null = null;
 
 async function getSecureStore() {
   try {
@@ -20,7 +20,7 @@ async function removeLegacyTokens() {
 }
 
 /** Persist tokens securely on native platforms and in memory on web. */
-export async function storeSessionToken(token) {
+export async function storeSessionToken(token: string | null | undefined) {
   const value = String(token || '');
   if (!value) return clearSessionToken();
 

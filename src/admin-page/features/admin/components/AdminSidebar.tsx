@@ -1,4 +1,16 @@
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
+
+type NavItem = { id: string; label: string; icon: LucideIcon };
+type Props = {
+  items?: NavItem[];
+  activeTab: string;
+  onSelect?: (id: string) => void;
+  collapsed?: boolean;
+  onToggleCollapse?: () => void;
+  mobileOpen?: boolean;
+  onCloseMobile?: () => void;
+};
 
 /**
  * AdminSidebar — Navigasi datar tanpa logo, badge, kartu info, atau tombol ekspor.
@@ -12,13 +24,13 @@ export function AdminSidebar({
   onToggleCollapse,
   mobileOpen = false,
   onCloseMobile,
-}) {
-  const handleSelect = (id) => {
+}: Props) {
+  const handleSelect = (id: string) => {
     onSelect?.(id);
     onCloseMobile?.();
   };
 
-  const brandRow = (isMobile) => (
+  const brandRow = (isMobile: boolean) => (
     <div
       className={`flex items-center border-b border-brand-800 ${
         isMobile || !collapsed ? 'justify-between px-5 py-4' : 'justify-center px-0 py-4'
@@ -49,7 +61,7 @@ export function AdminSidebar({
     </div>
   );
 
-  const navList = (isMobile) => (
+  const navList = (isMobile: boolean) => (
     <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4" aria-label="Navigasi admin">
       {items.map((item) => {
         const Icon = item.icon;

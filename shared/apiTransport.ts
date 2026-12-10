@@ -3,6 +3,14 @@
  * Kebijakan fallback tetap ditentukan tiap aplikasi lewat callback.
  */
 type RequestOptions = RequestInit & { timeoutMs?: number };
+type TransportError = Error & {
+  network?: boolean;
+  timeout?: boolean;
+  status?: number;
+};
+
+const isTransportError = (error: unknown): error is TransportError =>
+  error instanceof Error;
 
 export const createApiTransport = ({
   fallbackOrigin,
@@ -14,13 +22,13 @@ export const createApiTransport = ({
   canUseFallback: (path: string) => boolean;
 }) => {
   const offlineError = () => {
-    const error = new Error('Server tidak dapat dihubungi.');
+    const error = new Error('Server tidak dapat dihubungi.') as TransportError;
     error.network = true;
     return error;
   };
 
   const timeoutError = () => {
-    const error = new Error('Server tidak membalas dalam batas waktu.');
+    const error = new Error('Server tidak membalas dalam batas waktu.') as TransportError;
     error.network = true;
     error.timeout = true;
     return error;
@@ -35,7 +43,7 @@ export const createApiTransport = ({
     try {
       return await fetch(url, { ...rest, signal: controller.signal });
     } catch (error) {
-      if (error?.name === 'AbortError') throw timeoutError();
+      if (error instanceof Error && error.name === 'AbortError') throw timeoutError();
       throw error;
     } finally {
       clearTimeout(timer);
@@ -46,13 +54,13 @@ export const createApiTransport = ({
     try {
       return await fetchWithTimeout(path, options);
     } catch (error) {
-      if (error?.timeout) throw error;
+      if (isTransportError(error) && error.timeout) throw error;
       if (!canUseFallback(path)) throw offlineError();
 
       try {
         return await fetchWithTimeout(`${fallbackOrigin}${path}`, options);
       } catch (fallbackError) {
-        if (fallbackError?.timeout) throw fallbackError;
+        if (isTransportError(fallbackError) && fallbackError.timeout) throw fallbackError;
         throw offlineError();
       }
     }
@@ -60,9 +68,16 @@ export const createApiTransport = ({
 
   const apiJson = async (path: string, options: RequestOptions = {}) => {
     const response = await apiRequest(path, options);
-    const payload = await response.json().catch(() => ({}));
+    const payload: unknown = await response.json().catch(() => ({}));
     if (!response.ok) {
-      const error = new Error(payload.message || 'Permintaan ke server gagal.');
+      const message =
+        typeof payload === 'object' &&
+        payload !== null &&
+        'message' in payload &&
+        typeof payload.message === 'string'
+          ? payload.message
+          : 'Permintaan ke server gagal.';
+      const error = new Error(message) as TransportError;
       error.status = response.status;
       throw error;
     }
@@ -84,10 +99,11 @@ export const createApiTransport = ({
   return { apiRequest, apiJson, apiJsonSend };
 };
 
-export const readableError = (error) => {
-  if (error?.timeout) return 'Server tidak membalas tepat waktu. Coba lagi.';
-  if (error?.network) return 'Server tidak dapat dihubungi.';
-  if (error?.status === 503 || error?.status === 500)
+export const readableError = (error: unknown) => {
+  const transportError = isTransportError(error) ? error : null;
+  if (transportError?.timeout) return 'Server tidak membalas tepat waktu. Coba lagi.';
+  if (transportError?.network) return 'Server tidak dapat dihubungi.';
+  if (transportError?.status === 503 || transportError?.status === 500)
     return 'Server menolak permintaan (basis data mungkin mati).';
-  return error?.message || 'Data gagal dimuat.';
+  return transportError?.message || 'Data gagal dimuat.';
 };

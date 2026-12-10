@@ -16,8 +16,12 @@ import { withToast, withToastSync } from '@lib/withToast';
 import { Toaster } from 'sonner';
 import { AdminLogin } from './features/admin/AdminLogin';
 import { LayoutDashboard, BookOpen, Users, CalendarDays, Activity } from 'lucide-react';
+import type { AdminUser } from '@lib/adminTypes';
 
-const ADMIN_NAV_ITEMS = [
+type AdminNavId = 'overview' | 'books' | 'users' | 'events' | 'logs';
+type UserUpdate = { role?: 'admin' | 'user'; is_pro?: boolean };
+
+const ADMIN_NAV_ITEMS: { id: AdminNavId; label: string; icon: typeof LayoutDashboard }[] = [
   { id: 'overview', label: 'Dashboard', icon: LayoutDashboard },
   { id: 'books', label: 'Manajemen Buku', icon: BookOpen },
   { id: 'users', label: 'Manajemen Pengguna', icon: Users },
@@ -26,7 +30,7 @@ const ADMIN_NAV_ITEMS = [
 ];
 
 function AdminDashboardContent() {
-  const [activeTab, setActiveTab] = useState('overview');
+  const [activeTab, setActiveTab] = useState<string>('overview');
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const { user, sessionToken, books, refreshBooks, refreshEvents, updateUserRole, logout } =
@@ -38,7 +42,7 @@ function AdminDashboardContent() {
   const eventEditor = useAdminEventEditor({ headers, loadDashboard });
   const bookEditor = useAdminBookEditor({ headers, loadDashboard });
 
-  const updateUser = (id, body, successMessage) =>
+  const updateUser = (id: string, body: UserUpdate, successMessage: string) =>
     withToast(
       async () => {
         const requestOptions = { method: 'PUT', headers };
@@ -133,9 +137,9 @@ function AdminDashboardContent() {
             {activeTab === 'users' && (
               <UsersTab
                 users={users}
-                onUpdateRole={(id, nextRole) =>
-                  updateUser(id, { role: nextRole }, 'Role pengguna berhasil diperbarui.')
-                }
+                onUpdateRole={(id, nextRole) => {
+                  if (id) updateUser(id, { role: nextRole }, 'Role pengguna berhasil diperbarui.');
+                }}
               />
             )}
 

@@ -1,12 +1,16 @@
 import crypto from 'node:crypto';
 import { Router } from 'express';
+import type { Request, Response } from 'express';
 import { settleExpiredMembership } from '../auth.ts';
 import { sweepDueReminders } from '../lib/eventReminder.ts';
 import { logger } from '../logger.ts';
 
 export const cronRouter = Router();
 
-const isAuthorizedCronRequest = (authorization, secret = process.env.CRON_SECRET) => {
+const isAuthorizedCronRequest = (
+  authorization: string | undefined,
+  secret = process.env.CRON_SECRET,
+) => {
   if (typeof secret !== 'string' || secret.length < 16) return false;
   if (typeof authorization !== 'string' || !authorization.startsWith('Bearer ')) return false;
 
@@ -15,7 +19,7 @@ const isAuthorizedCronRequest = (authorization, secret = process.env.CRON_SECRET
   return supplied.length === expected.length && crypto.timingSafeEqual(supplied, expected);
 };
 
-const handleDailyMaintenance = async (req, res) => {
+const handleDailyMaintenance = async (req: Request, res: Response) => {
   res.setHeader('Cache-Control', 'no-store');
 
   if (!process.env.CRON_SECRET || process.env.CRON_SECRET.length < 16) {

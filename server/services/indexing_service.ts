@@ -7,12 +7,14 @@
  * secara dinamis.
  */
 
-import { supabaseServer } from '../db.ts';
+import { requireSupabaseServer } from '../db.ts';
 import { hasActivePro } from '../auth.ts';
 import { createServiceError } from '../lib/errors.ts';
 import { readContentBuffer } from '../lib/storage.ts';
 import { extOfBook, extractBookPages, isExtractableBook } from '../lib/textExtract.ts';
 import { logger } from '../logger.ts';
+import type { Database } from '../types/database.ts';
+import type { PublicUser, UserRow } from '../types/identity.ts';
 import {
   aggregateIndexTerms,
   searchPages,
@@ -22,9 +24,43 @@ import {
 
 const PLAIN_TEXT_EXTS = new Set(['txt', 'md', 'csv', 'rtf']);
 const MAX_CACHE_BOOKS = 15;
-const memoryCache = new Map();
+type BookRow = Database['public']['Tables']['books']['Row'];
+type IndexedBook = Pick<
+  BookRow,
+  'id' | 'title' | 'pages' | 'is_locked' | 'content_url' | 'content_name' | 'content_extension'
+>;
+type PageText = { pageNumber: number; text: string; wordCount: number };
+type IndexRow = { token: string; pageNumber: number; frequency: number; positions: number[] };
+type IndexOptions = { rawText?: string; pages?: { pageNumber?: unknown; text?: unknown }[] };
+type Viewer = {
+  user?: PublicUser | null;
+  authUser?: UserRow | null;
+} | null | undefined;
+type CachedIndex = {
+  bookId: string;
+  pages: PageText[];
+  indexRows?: IndexRow[];
+  terms: ReturnType<typeof aggregateIndexTerms> | null;
+  updatedAt: string;
+};
+type LoadedPages = {
+  pages: PageText[];
+  terms: ReturnType<typeof aggregateIndexTerms> | null;
+  source: string;
+};
+type IndexBuildResult = {
+  bookId: string;
+  title: string;
+  indexedPages: number;
+  totalTokens: number;
+  uniqueTerms: number;
+  storage: 'database' | 'memory-fallback';
+  source: string;
+};
 
-function setMemoryCache(bookId, entry) {
+const memoryCache = new Map<string, CachedIndex>();
+
+function setMemoryCache(bookId: string, entry: CachedIndex) {
   if (memoryCache.has(bookId)) memoryCache.delete(bookId);
   else if (memoryCache.size >= MAX_CACHE_BOOKS) {
     const oldest = memoryCache.keys().next().value;
@@ -33,27 +69,29 @@ function setMemoryCache(bookId, entry) {
   memoryCache.set(bookId, entry);
 }
 
-export function clearMemoryIndexCache(bookId) {
+export function clearMemoryIndexCache(bookId?: string) {
   if (bookId) memoryCache.delete(bookId);
   else memoryCache.clear();
 }
 
-const isMissingTableError = (err) => {
-  const code = String(err?.code || '');
-  const msg = String(err?.message || '').toLowerCase();
+const isMissingTableError = (error: unknown): boolean => {
+  const record =
+    typeof error === 'object' && error !== null ? (error as Record<string, unknown>) : {};
+  const code = String(record.code || '');
+  const msg = String(record.message || '').toLowerCase();
   return code === 'PGRST205' || code === '42P01' || msg.includes('does not exist') || msg.includes('could not find the table');
 };
 
 /* DB yang belum punya tabel indeks bukan galat aplikasi: kembalikan false
  * supaya pemanggil memakai fallback cache memori. */
-async function checkDbResult(query) {
+async function checkDbResult(query: PromiseLike<{ error: unknown }>): Promise<boolean> {
   const { error } = await query;
   if (!error) return true;
   if (isMissingTableError(error)) return false;
   throw error;
 }
 
-function assertViewerCanRead(book, viewer) {
+function assertViewerCanRead(book: Pick<IndexedBook, 'is_locked'>, viewer: Viewer): void {
   const user = viewer?.user;
   if (book.is_locked && !hasActivePro(viewer?.authUser || user) && user?.role !== 'admin') {
     throw createServiceError('Buku ini khusus pembaca Pro. Aktifkan paket Pro untuk membukanya.', {
@@ -62,8 +100,8 @@ function assertViewerCanRead(book, viewer) {
   }
 }
 
-async function loadBookForIndex(bookId) {
-  const { data, error } = await supabaseServer
+async function loadBookForIndex(bookId: string): Promise<IndexedBook> {
+  const { data, error } = await requireSupabaseServer()
     .from('books')
     .select('id, title, pages, is_locked, content_url, content_name, content_extension')
     .eq('id', bookId)
@@ -73,16 +111,24 @@ async function loadBookForIndex(bookId) {
   return data;
 }
 
-const extOf = (book) => extOfBook(book);
+const extOf = (book: Pick<IndexedBook, 'content_name' | 'content_extension'>): string =>
+  extOfBook(book);
 
-export const isPlainTextBook = (bookOrExt) => {
+export const isPlainTextBook = (
+  bookOrExt: string | Pick<IndexedBook, 'content_name' | 'content_extension'>,
+): boolean => {
   const ext = typeof bookOrExt === 'string' ? bookOrExt.toLowerCase().replace(/^\./, '') : extOf(bookOrExt);
   return PLAIN_TEXT_EXTS.has(ext);
 };
 
-async function persistIndexToDb(bookId, pages, indexRows) {
-  if (!(await checkDbResult(supabaseServer.from('book_index').delete().eq('book_id', bookId)))) return false;
-  if (!(await checkDbResult(supabaseServer.from('book_pages').delete().eq('book_id', bookId)))) return false;
+async function persistIndexToDb(
+  bookId: string,
+  pages: PageText[],
+  indexRows: IndexRow[],
+): Promise<boolean> {
+  const supabase = requireSupabaseServer();
+  if (!(await checkDbResult(supabase.from('book_index').delete().eq('book_id', bookId)))) return false;
+  if (!(await checkDbResult(supabase.from('book_pages').delete().eq('book_id', bookId)))) return false;
 
   /* Hapus lalu insert: membangun ulang indeks harus membuang token lama.
    * Pemanggilan ganda dalam satu instance sudah digabung oleh buildInFlight;
@@ -94,7 +140,7 @@ async function persistIndexToDb(bookId, pages, indexRows) {
       content_text: p.text,
       word_count: p.wordCount,
     }));
-    if (!(await checkDbResult(supabaseServer.from('book_pages').insert(batch)))) return false;
+    if (!(await checkDbResult(supabase.from('book_pages').insert(batch)))) return false;
   }
 
   for (let i = 0; i < indexRows.length; i += 400) {
@@ -105,12 +151,12 @@ async function persistIndexToDb(bookId, pages, indexRows) {
       frequency: r.frequency,
       positions: r.positions,
     }));
-    if (!(await checkDbResult(supabaseServer.from('book_index').insert(batch)))) return false;
+    if (!(await checkDbResult(supabase.from('book_index').insert(batch)))) return false;
   }
   return true;
 }
 
-const buildInFlight = new Map();
+const buildInFlight = new Map<string, Promise<IndexBuildResult>>();
 
 /**
  * Membangun indeks materi buku. Sumber teks, berurutan:
@@ -121,7 +167,7 @@ const buildInFlight = new Map();
  * Pemanggilan ganda untuk buku yang sama dalam satu instance digabung agar
  * ekstraksi berat tidak berjalan dua kali.
  */
-export function buildBookIndex(bookId, options: any = {}) {
+export function buildBookIndex(bookId: string, options: IndexOptions = {}): Promise<IndexBuildResult> {
   const key = `${bookId}:${options.rawText ? 'text' : Array.isArray(options.pages) ? 'pages' : 'auto'}`;
   const running = buildInFlight.get(key);
   if (running) return running;
@@ -131,10 +177,13 @@ export function buildBookIndex(bookId, options: any = {}) {
   return task;
 }
 
-async function buildBookIndexOnce(bookId, { rawText, pages: customPages }: any = {}) {
+async function buildBookIndexOnce(
+  bookId: string,
+  { rawText, pages: customPages }: IndexOptions = {},
+): Promise<IndexBuildResult> {
   const book = await loadBookForIndex(bookId);
 
-  let pages = [];
+  let pages: PageText[] = [];
   let source = 'admin-pages';
 
   if (Array.isArray(customPages) && customPages.length > 0) {
@@ -180,7 +229,7 @@ async function buildBookIndexOnce(bookId, { rawText, pages: customPages }: any =
     throw createServiceError('Teks untuk indeks pencarian masih kosong', { statusCode: 400 });
   }
 
-  const indexRows = [];
+  const indexRows: IndexRow[] = [];
   for (const page of pages) {
     for (const item of tokenizePageText(page.text)) {
       indexRows.push({
@@ -192,13 +241,13 @@ async function buildBookIndexOnce(bookId, { rawText, pages: customPages }: any =
     }
   }
 
-  let storageMode = 'database';
+  let storageMode: IndexBuildResult['storage'] = 'database';
   try {
     if (!(await persistIndexToDb(bookId, pages, indexRows))) storageMode = 'memory-fallback';
-  } catch (err) {
+  } catch (error) {
     logger.warn('INDEX', 'Gagal menyimpan indeks ke DB, memakai cache memori', {
       bookId,
-      pesan: String(err?.message || err).slice(0, 140),
+      pesan: error instanceof Error ? error.message.slice(0, 140) : String(error).slice(0, 140),
     });
     storageMode = 'memory-fallback';
   }
@@ -217,11 +266,11 @@ async function buildBookIndexOnce(bookId, { rawText, pages: customPages }: any =
   };
 }
 
-async function ensureBookPages(book) {
+async function ensureBookPages(book: IndexedBook): Promise<LoadedPages> {
   const cached = memoryCache.get(book.id);
   if (cached?.pages?.length) return { pages: cached.pages, terms: cached.terms, source: 'cache' };
 
-  const { data: rows, error } = await supabaseServer
+  const { data: rows, error } = await requireSupabaseServer()
     .from('book_pages')
     .select('page_number, content_text, word_count')
     .eq('book_id', book.id)
@@ -243,23 +292,31 @@ async function ensureBookPages(book) {
       const built = await buildBookIndex(book.id);
       const after = memoryCache.get(book.id);
       return { pages: after?.pages || [], terms: after?.terms || [], source: built.storage };
-    } catch (err) {
+    } catch (error) {
       /* PDF pindai atau berkas rusak: pencarian tetap boleh berjalan dengan
        * hasil kosong, bukan menggagalkan seluruh permintaan. */
       logger.warn('INDEX', 'Indeks otomatis gagal saat pencarian', {
         bookId: book.id,
-        pesan: String(err?.message || err).slice(0, 140),
+        pesan: error instanceof Error ? error.message.slice(0, 140) : String(error).slice(0, 140),
       });
     }
   }
   return { pages: [], terms: [], source: 'empty' };
 }
 
-export async function getBookIndex({ bookId, viewer, limit = 100 }) {
+export async function getBookIndex({
+  bookId,
+  viewer,
+  limit = 100,
+}: {
+  bookId: string;
+  viewer: Viewer;
+  limit?: number;
+}) {
   const book = await loadBookForIndex(bookId);
   assertViewerCanRead(book, viewer);
 
-  const { data: rows, error } = await supabaseServer
+  const { data: rows, error } = await requireSupabaseServer()
     .from('book_index')
     .select('token, page_number, frequency')
     .eq('book_id', bookId)
@@ -288,11 +345,19 @@ export async function getBookIndex({ bookId, viewer, limit = 100 }) {
   };
 }
 
-export async function getBookPageText({ bookId, pageNumber, viewer }) {
+export async function getBookPageText({
+  bookId,
+  pageNumber,
+  viewer,
+}: {
+  bookId: string;
+  pageNumber: number | string;
+  viewer: Viewer;
+}) {
   const book = await loadBookForIndex(bookId);
   assertViewerCanRead(book, viewer);
 
-  const targetPage = Math.max(1, Number.parseInt(pageNumber, 10) || 1);
+  const targetPage = Math.max(1, Number.parseInt(String(pageNumber), 10) || 1);
   const loaded = await ensureBookPages(book);
   const found = loaded.pages.find((p) => p.pageNumber === targetPage);
   if (!found) {
@@ -301,7 +366,17 @@ export async function getBookPageText({ bookId, pageNumber, viewer }) {
   return { bookId, pageNumber: found.pageNumber, totalPages: loaded.pages.length, text: found.text, source: loaded.source };
 }
 
-export async function searchBookContent({ bookId, query, viewer, includePageText = true }) {
+export async function searchBookContent({
+  bookId,
+  query,
+  viewer,
+  includePageText = true,
+}: {
+  bookId: string;
+  query: string;
+  viewer: Viewer;
+  includePageText?: boolean;
+}) {
   const trimmed = String(query || '').trim();
   if (!trimmed) throw createServiceError('Kata kunci pencarian wajib diisi', { statusCode: 400 });
 
@@ -319,11 +394,11 @@ export async function searchBookContent({ bookId, query, viewer, includePageText
   };
 }
 
-export async function searchAllBooks({ query, viewer }) {
+export async function searchAllBooks({ query, viewer }: { query: string; viewer: Viewer }) {
   const trimmed = String(query || '').trim();
   if (!trimmed) throw createServiceError('Kata kunci pencarian wajib diisi', { statusCode: 400 });
 
-  const { data: allBooks, error } = await supabaseServer
+  const { data: allBooks, error } = await requireSupabaseServer()
     .from('books')
     .select('id, title, pages, is_locked, cover_url, content_url, content_name, content_extension')
     .order('created_at', { ascending: false });
@@ -348,18 +423,23 @@ export async function searchAllBooks({ query, viewer }) {
           matches: found.matches.slice(0, 5),
         });
       }
-    } catch (err) {
-      logger.warn('INDEX', 'Lewati buku saat pencarian global', { bookId: book.id, pesan: String(err?.message || err).slice(0, 120) });
+    } catch (error) {
+      logger.warn('INDEX', 'Lewati buku saat pencarian global', {
+        bookId: book.id,
+        pesan: error instanceof Error ? error.message.slice(0, 120) : String(error).slice(0, 120),
+      });
     }
   }
   return { query: trimmed, totalBooksMatched: results.length, results };
 }
 
 export async function getBooksIndexStatus() {
-  const { data, error } = await supabaseServer.from('book_pages').select('book_id, page_number');
+  const { data, error } = await requireSupabaseServer()
+    .from('book_pages')
+    .select('book_id, page_number');
   if (error) {
     if (isMissingTableError(error)) {
-      const statusMap = {};
+      const statusMap: Record<string, { indexed: boolean; indexedPages: number; source: string }> = {};
       for (const [bookId, entry] of memoryCache.entries()) {
         statusMap[bookId] = { indexed: true, indexedPages: entry.pages?.length || 0, source: 'memory-fallback' };
       }
@@ -367,9 +447,9 @@ export async function getBooksIndexStatus() {
     }
     throw error;
   }
-  const counts = {};
+  const counts: Record<string, number> = {};
   for (const row of data || []) counts[row.book_id] = (counts[row.book_id] || 0) + 1;
-  const statusMap = {};
+  const statusMap: Record<string, { indexed: boolean; indexedPages: number; source: string }> = {};
   for (const [bookId, indexedPages] of Object.entries(counts)) {
     statusMap[bookId] = { indexed: true, indexedPages, source: 'database' };
   }

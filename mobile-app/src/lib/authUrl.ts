@@ -34,7 +34,7 @@ export const createSecureOauthState = () => {
 };
 
 /** Decode komponen URI tanpa pernah melempar pada input rusak. */
-export const safeDecodeUriComponent = (value, fallback = '') => {
+export const safeDecodeUriComponent = (value: string | null | undefined, fallback = '') => {
   if (value === undefined || value === null) return fallback;
   try {
     return decodeURIComponent(String(value));

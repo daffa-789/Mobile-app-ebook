@@ -22,18 +22,32 @@ import { generateQrPng } from '../lib/qr.ts';
 import { formatRupiah } from '../lib/catalog.ts';
 import { getProDurationSummary } from '../lib/proMembership.ts';
 import { copyTextWithToast } from '../lib/clipboard.ts';
+import { getErrorMessage } from '../lib/errors';
 
-export const ProScreen = ({ onOpenAuth }) => {
+type PaymentOrder = {
+  orderId: string;
+  qrString?: string;
+  expiredAt?: string;
+  qrMidtransUrl?: string;
+  qrImageUrl?: string;
+  grossAmount?: number;
+};
+
+type ProScreenProps = {
+  onOpenAuth?: (action?: () => void) => void;
+};
+
+export const ProScreen = ({ onOpenAuth }: ProScreenProps) => {
   const { user, isPro, entitlementNow, refreshSession } = useAuth();
   const { refreshSubscriptions } = useBooks();
 
-  const [activeOrder, setActiveOrder] = useState(null);
-  const [localQrUri, setLocalQrUri] = useState(null);
+  const [activeOrder, setActiveOrder] = useState<PaymentOrder | null>(null);
+  const [localQrUri, setLocalQrUri] = useState<string | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(0);
   const [errorMessage, setErrorMessage] = useState('');
 
-  const pollIntervalRef = useRef(null);
+  const pollIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   /* Satu permintaan status dalam satu waktu: kalau jaringan lambat, tick
    * 5 detik berikutnya tidak boleh menumpuk request yang sama. */
   const pollBusyRef = useRef(false);
@@ -47,7 +61,7 @@ export const ProScreen = ({ onOpenAuth }) => {
 
   // Hitung mundur masa berlaku QRIS (15 menit standar Midtrans)
   useEffect(() => {
-    let timer;
+    let timer: ReturnType<typeof setTimeout> | undefined;
     if (secondsLeft > 0) {
       timer = setTimeout(() => setSecondsLeft((s) => s - 1), 1000);
     } else if (secondsLeft === 0 && activeOrder) {
@@ -57,7 +71,7 @@ export const ProScreen = ({ onOpenAuth }) => {
   }, [secondsLeft, activeOrder]);
 
   // Polling status transaksi setiap 5 detik
-  const startPollingStatus = (orderId) => {
+  const startPollingStatus = (orderId: string) => {
     if (pollIntervalRef.current) clearInterval(pollIntervalRef.current);
 
     pollBusyRef.current = false;
@@ -78,7 +92,10 @@ export const ProScreen = ({ onOpenAuth }) => {
           );
         }
       } catch (err) {
-        console.warn('[ProScreen] Gagal memeriksa status berkala:', err.message);
+        console.warn(
+          '[ProScreen] Gagal memeriksa status berkala:',
+          getErrorMessage(err, 'Kesalahan tidak diketahui'),
+        );
       } finally {
         pollBusyRef.current = false;
       }
@@ -87,8 +104,8 @@ export const ProScreen = ({ onOpenAuth }) => {
 
   /* Handler terbaru disimpan di ref: aksi yang dijalankan ulang setelah login
    * harus memakai `user`/`isPro` dari render terkini, bukan closure lama. */
-  const chargeRef = useRef(null);
-  chargeRef.current = async () => {
+  const chargeRef = useRef<(() => Promise<void>) | null>(null);
+  chargeRef.current = async (): Promise<void> => {
     if (isPro) {
       Alert.alert(
         'Paket Aktif',
@@ -101,7 +118,7 @@ export const ProScreen = ({ onOpenAuth }) => {
     setIsGenerating(true);
 
     try {
-      const res = await createPaymentCharge({
+      const res: PaymentOrder & { message?: string } = await createPaymentCharge({
         planId: 'monthly',
         phone: user?.phone,
       });
@@ -132,7 +149,9 @@ export const ProScreen = ({ onOpenAuth }) => {
         setErrorMessage(res.message || 'Gagal membuat tagihan QRIS.');
       }
     } catch (err) {
-      setErrorMessage(err.message || 'Tidak dapat terhubung ke gateway pembayaran Midtrans.');
+      setErrorMessage(
+        getErrorMessage(err, 'Tidak dapat terhubung ke gateway pembayaran Midtrans.'),
+      );
     } finally {
       setIsGenerating(false);
     }
@@ -163,12 +182,12 @@ export const ProScreen = ({ onOpenAuth }) => {
       setSecondsLeft(0);
       setErrorMessage('');
     } catch (err) {
-      setErrorMessage(err?.message || 'Gagal membatalkan tagihan. Coba lagi.');
+      setErrorMessage(getErrorMessage(err, 'Gagal membatalkan tagihan. Coba lagi.'));
       startPollingStatus(activeOrder.orderId);
     }
   };
 
-  const formatCountdown = (totalSec) => {
+  const formatCountdown = (totalSec: number) => {
     const mins = Math.floor(totalSec / 60);
     const secs = totalSec % 60;
     return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;

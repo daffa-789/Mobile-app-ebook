@@ -13,6 +13,8 @@ dist-*/
 .next/
 *.local
 *.tsbuildinfo
+/public/sw.js
+/public/sw-cleanup.js
 
 # Local environment files and secrets (never committed)
 .env

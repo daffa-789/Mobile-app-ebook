@@ -7,6 +7,7 @@ const providers = {
   fonnte: new FonnteProvider(),
   demo: new DemoProvider(),
 };
+type ProviderName = keyof typeof providers;
 
 /**
  * Mendapatkan provider WhatsApp yang aktif berdasarkan pengaturan di .env.
@@ -19,9 +20,11 @@ const providers = {
  * @returns {import('./base.ts').BaseWhatsAppProvider}
  */
 export function getActiveWhatsAppProvider() {
-  const chosenName = (process.env.WHATSAPP_PROVIDER || '').trim().toLowerCase();
+  const configuredName = (process.env.WHATSAPP_PROVIDER || '').trim().toLowerCase();
+  const chosenName: ProviderName | null =
+    configuredName in providers ? (configuredName as ProviderName) : null;
 
-  if (chosenName && providers[chosenName]) {
+  if (chosenName) {
     const provider = providers[chosenName];
     if (provider.isConfigured()) {
       return provider;
@@ -44,11 +47,11 @@ export function getActiveWhatsAppProvider() {
  * Mendapatkan provider spesifik berdasarkan nama.
  * @param {string} name
  */
-export function getProviderByName(name) {
+export function getProviderByName(name: string) {
   const key = String(name || '')
     .trim()
     .toLowerCase();
-  return providers[key] || null;
+  return key in providers ? providers[key as ProviderName] : null;
 }
 
 /**

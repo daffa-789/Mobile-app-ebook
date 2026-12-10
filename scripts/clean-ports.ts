@@ -3,14 +3,14 @@ import { probePort } from './lib/portProbe.ts';
 import pc from 'picocolors';
 
 const DEBUG = process.env.CLEAN_PORTS_DEBUG === '1';
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 /**
  * Ambil daftar PID yang sedang LISTEN pada `port` via `netstat -ano`.
  * Menghindari Get-NetTCPConnection (sering diblokir kebijakan PowerShell atau
  * membutuhkan elevasi) sehingga perilaku sama di Windows biasa maupun CI.
  */
-function findListeningPids(port) {
+function findListeningPids(port: number): Promise<number[]> {
   return new Promise<number[]>((resolve) => {
     // `-p TCP` justru menyaring soket pada sebagian build Windows; `-ano` polos
     // selalu lengkap. State tidak dijadikan filter karena beberapa lingkungan
@@ -38,8 +38,8 @@ function findListeningPids(port) {
 }
 
 /** Pastikan PID tersebut benar-benar proses Node.js sebelum dihentikan. */
-function isNodeProcess(pid) {
-  return new Promise((resolve) => {
+function isNodeProcess(pid: number): Promise<boolean> {
+  return new Promise<boolean>((resolve) => {
     const child = spawn('tasklist', ['/FI', `PID eq ${pid}`, '/FO', 'CSV', '/NH'], {
       stdio: ['ignore', 'pipe', 'ignore'],
     });
@@ -52,7 +52,7 @@ function isNodeProcess(pid) {
   });
 }
 
-function terminate(pid) {
+function terminate(pid: number): boolean {
   try {
     process.kill(pid, 'SIGTERM');
     return true;
@@ -61,7 +61,7 @@ function terminate(pid) {
   }
 }
 
-async function cleanPort(port) {
+async function cleanPort(port: number): Promise<void> {
   const isBusy = await probePort(port);
   if (!isBusy) {
     console.log(`  ${pc.green('✔')} Port ${port} sudah bersih (tidak ada proses aktif).`);
@@ -106,7 +106,8 @@ async function cleanPort(port) {
     await new Promise((resolve) => child.on('close', resolve));
     console.log(`  ${pc.green('✔')} Selesai memeriksa Port ${port} (POSIX).`);
   } catch (error) {
-    console.log(`  ${pc.red('✖')} Gagal membebaskan Port ${port}: ${error.message}`);
+    const message = error instanceof Error ? error.message : String(error);
+    console.log(`  ${pc.red('✖')} Gagal membebaskan Port ${port}: ${message}`);
   }
 }
 

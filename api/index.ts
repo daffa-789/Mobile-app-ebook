@@ -1,5 +1,5 @@
 /**
- * @file api/index.js
+ * @file api/index.ts
  * @description Titik masuk serverless Vercel — seluruh /api mengalir ke sini
  * lewat rewrite di `vercel.json`. Urutan middleware tidak ditulis ulang di
  * berkas ini; ia memakai `createApiApp()` yang sama dengan server lokal supaya

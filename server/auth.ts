@@ -1,11 +1,14 @@
 import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
+import type { NextFunction, Request, Response } from 'express';
 import { supabaseServer } from './db.ts';
+import { createServiceError } from './lib/errors.ts';
+import type { PublicUser, UserRow } from './types/identity.ts';
 
 const JWT_SECRET = process.env.JWT_SECRET || '';
 
-const resolveJwtSecret = (env = process.env) => {
+const resolveJwtSecret = (env: NodeJS.ProcessEnv = process.env) => {
   const configured = String(env.JWT_SECRET ?? '').trim();
   if (configured) return configured;
   if (env.NODE_ENV === 'production') {
@@ -26,14 +29,14 @@ if (!JWT_SECRET) {
 const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '12h';
 const BCRYPT_ROUNDS = 12;
 
-export const normalizeEmail = (value) =>
+export const normalizeEmail = (value: unknown) =>
   String(value || '')
     .trim()
     .toLowerCase();
 
 const MAX_ID_LENGTH = 50;
 
-export const generateId = (prefix) => {
+export const generateId = (prefix: string) => {
   const id = `${prefix}-${crypto.randomUUID().replace(/-/g, '')}`;
   if (id.length > MAX_ID_LENGTH) {
     throw new RangeError(`ID "${id}" melebihi batas VARCHAR(${MAX_ID_LENGTH})`);
@@ -41,15 +44,15 @@ export const generateId = (prefix) => {
   return id;
 };
 
-const toIsoOrNull = (value) => {
+const toIsoOrNull = (value: unknown) => {
   if (value === null || value === undefined || value === '') return null;
-  const parsed = value instanceof Date ? value : new Date(value);
+  const parsed = value instanceof Date ? value : new Date(String(value));
   return Number.isNaN(parsed.getTime()) ? null : parsed.toISOString();
 };
 
-export const hashPassword = (password) => bcrypt.hash(String(password), BCRYPT_ROUNDS);
+export const hashPassword = (password: unknown) => bcrypt.hash(String(password), BCRYPT_ROUNDS);
 
-export const verifyPassword = async (plainPassword, storedHash) => {
+export const verifyPassword = async (plainPassword: unknown, storedHash: unknown) => {
   const plain = String(plainPassword ?? '');
   const stored = String(storedHash ?? '');
 
@@ -63,12 +66,25 @@ export const verifyPassword = async (plainPassword, storedHash) => {
   }
 };
 
-const effectiveIsPro = (user) => {
+/**
+ * Kolom yang benar-benar dibaca pemeriksaan Pro. Sengaja sempit: fungsi ini
+ * dipakai untuk baris database, pengguna publik, dan bentuk warisan camelCase,
+ * sehingga menuntut `Partial<UserRow>` penuh justru memaksa cast di pemanggil.
+ */
+type ProRelevantFields = {
+  is_pro?: unknown;
+  isPro?: unknown;
+  subscription_expires_at?: unknown;
+  subscriptionExpiresAt?: unknown;
+};
+
+const effectiveIsPro = (user: ProRelevantFields | null | undefined) => {
+  const isPro: unknown = user?.is_pro;
   return Boolean(
-    user?.is_pro === true ||
-    user?.is_pro === 1 ||
-    user?.is_pro === '1' ||
-    user?.is_pro === 'true' ||
+    isPro === true ||
+    isPro === 1 ||
+    isPro === '1' ||
+    isPro === 'true' ||
     user?.isPro === true,
   );
 };
@@ -82,24 +98,27 @@ const effectiveIsPro = (user) => {
  * /api/users/:id/pro menyetel is_pro tanpa tanggal), jadi tetap aktif;
  * jalur itu yang menjaga admin tidak terkunci dari kontennya sendiri.
  */
-export const hasActivePro = (user, now = new Date()) => {
-  if (!effectiveIsPro(user)) return false;
+export const hasActivePro = (
+  user: ProRelevantFields | null | undefined,
+  now: Date | number = new Date(),
+) => {
+  if (!user || !effectiveIsPro(user)) return false;
   const raw = user.subscription_expires_at ?? user.subscriptionExpiresAt ?? null;
   if (raw === null || raw === undefined || raw === '') return true;
-  const expiresAt = new Date(raw);
+  const expiresAt = raw instanceof Date ? raw : new Date(String(raw));
   if (Number.isNaN(expiresAt.getTime())) return false;
   const nowMs = now instanceof Date ? now.getTime() : typeof now === 'number' ? now : Date.now();
   return expiresAt.getTime() > nowMs;
 };
 
-export const toPublicUser = (user, now = new Date()) => {
+export const toPublicUser = (user: UserRow, now: Date | number = new Date()): PublicUser => {
   const isPro = hasActivePro(user, now);
   return {
     id: user.id,
-    name: user.name,
-    email: user.email,
-    role: user.role || 'user',
-    login_method: user.login_method || 'email',
+    name: user.name || '',
+    email: user.email || '',
+    role: typeof user.role === 'string' ? user.role : 'user',
+    login_method: typeof user.login_method === 'string' ? user.login_method : 'email',
     is_pro: isPro,
 
     subscription_expires_at: toIsoOrNull(user.subscription_expires_at),
@@ -108,22 +127,55 @@ export const toPublicUser = (user, now = new Date()) => {
   };
 };
 
-export const loadMembershipUser = async (userId) => {
+/**
+ * Mengambil pengguna terautentikasi dari request.
+ *
+ * Hanya boleh dipanggil dari handler yang sudah melewati `requireAuth`. Bila
+ * dipanggil tanpa middleware itu, hasilnya galat 401 yang jelas — bukan
+ * `TypeError` karena membaca properti dari `undefined`.
+ */
+export const requireUser = (req: Request): PublicUser => {
+  if (!req.user) {
+    throw createServiceError('Sesi masuk tidak ditemukan. Silakan masuk kembali.', {
+      statusCode: 401,
+      code: 'UNAUTHENTICATED',
+    });
+  }
+  return req.user;
+};
+
+/**
+ * Pasangan `requireUser` untuk jalur yang butuh baris database mentah
+ * (mis. `GET /api/auth/me` yang membaca ulang data terbaru).
+ */
+export const requireAuthUser = (req: Request): UserRow => {
+  if (!req.authUser) {
+    throw createServiceError('Sesi masuk tidak ditemukan. Silakan masuk kembali.', {
+      statusCode: 401,
+      code: 'UNAUTHENTICATED',
+    });
+  }
+  return req.authUser;
+};
+
+export const loadMembershipUser = async (userId: string): Promise<UserRow | null> => {
+  if (!supabaseServer) return null;
   try {
     const { data: supaUser } = await supabaseServer
       .from('users')
       .select('*')
       .eq('id', userId)
       .maybeSingle();
-    return supaUser || null;
+    return (supaUser as UserRow | null) || null;
   } catch {
     return null;
   }
 };
 
-export const settleExpiredMembership = async (userId = null) => {
+export const settleExpiredMembership = async (userId: string | null = null) => {
   const nowIso = new Date().toISOString();
   try {
+    if (!supabaseServer) throw new Error('Supabase belum terkonfigurasi.');
     let subQuery = supabaseServer
       .from('subscriptions')
       .update({ status: 'Berakhir' })
@@ -143,7 +195,10 @@ export const settleExpiredMembership = async (userId = null) => {
     const { error: userError } = await userQuery;
     if (userError) throw userError;
   } catch (error) {
-    console.warn('[DB] Penegakan kedaluwarsa langganan dilewati:', error.message);
+    console.warn(
+      '[DB] Penegakan kedaluwarsa langganan dilewati:',
+      error instanceof Error ? error.message : String(error),
+    );
     throw error;
   }
 };
@@ -151,10 +206,13 @@ export const settleExpiredMembership = async (userId = null) => {
 export const TRANSACTION_PENDING_STATUS = 'pending';
 const TRANSACTION_SUCCESS_STATUS = 'success';
 
-const verificationTargetStatus = (action) =>
+const verificationTargetStatus = (action: 'approve' | 'reject'): 'success' | 'rejected' =>
   action === 'approve' ? TRANSACTION_SUCCESS_STATUS : 'rejected';
 
-export const decideTransactionVerification = (currentStatus, action) => {
+export const decideTransactionVerification = (
+  currentStatus: string | null,
+  action: 'approve' | 'reject',
+) => {
   const targetStatus = verificationTargetStatus(action);
   if (currentStatus === TRANSACTION_PENDING_STATUS) {
     return { kind: 'apply', targetStatus };
@@ -162,10 +220,10 @@ export const decideTransactionVerification = (currentStatus, action) => {
   if (currentStatus === targetStatus) {
     return { kind: 'idempotent', status: currentStatus };
   }
-  return { kind: 'conflict', status: currentStatus, targetStatus };
+  return { kind: 'conflict', status: currentStatus ?? '', targetStatus };
 };
 
-export const createSessionToken = (user) =>
+export const createSessionToken = (user: Pick<UserRow, 'id'>) =>
   jwt.sign({ sub: user.id }, activeJwtSecret, { expiresIn: JWT_EXPIRES_IN });
 
 const getBearerToken = (authorization = '') => {
@@ -173,7 +231,7 @@ const getBearerToken = (authorization = '') => {
   return scheme?.toLowerCase() === 'bearer' ? token : null;
 };
 
-export const requireAuth = async (req, res, next) => {
+export const requireAuth = async (req: Request, res: Response, next: NextFunction) => {
   const token = getBearerToken(req.get('authorization'));
   if (!token) {
     return res
@@ -183,6 +241,7 @@ export const requireAuth = async (req, res, next) => {
 
   try {
     const payload = jwt.verify(token, activeJwtSecret);
+    if (typeof payload.sub !== 'string') throw new Error('Token sesi tidak memiliki sub.');
     const row = await loadMembershipUser(payload.sub);
 
     if (!row) {
@@ -201,7 +260,7 @@ export const requireAuth = async (req, res, next) => {
   }
 };
 
-export const requireAdmin = (req, res, next) => {
+export const requireAdmin = (req: Request, res: Response, next: NextFunction) => {
   if (req.user?.role !== 'admin') {
     return res
       .status(403)

@@ -7,26 +7,66 @@ import {
   useRef,
   useState,
 } from 'react';
+import type { PropsWithChildren } from 'react';
 import { apiJson, authHeaders, clearSession, getStoredSession, saveSession } from '@lib/api';
-import { EMPTY_USER, normalizeUser, userSignature } from '@lib/normalizers';
+import { EMPTY_USER } from '@lib/normalizers';
+import { normalizeAdminUser } from '@lib/adminTypes';
+import type { AdminBook, AdminEvent, AdminUser } from '@lib/adminTypes';
 import { useCatalogSlice } from './slices/useCatalogSlice';
 
-const AppContext = createContext(null);
+type AppUser = AdminUser;
+type AppBook = AdminBook;
+type AppEvent = AdminEvent;
+const EMPTY_ADMIN_USER: AdminUser = { ...EMPTY_USER, role: 'user' };
+const signatureForUser = (target: AdminUser) =>
+  JSON.stringify([
+    target.id ?? null,
+    target.name ?? '',
+    target.email ?? '',
+    target.role ?? 'user',
+    target.loginMethod ?? 'email',
+    Boolean(target.isPro),
+    target.activePlan ?? null,
+    target.subscriptionPeriod ?? null,
+    target.subscriptionExpiresAt ?? null,
+    target.createdAt ?? null,
+  ]);
+type AppContextValue = {
+  user: AppUser;
+  isLoggedIn: boolean;
+  authReady: boolean;
+  sessionToken: string | null;
+  login: (apiUser: Record<string, unknown>, token: string) => void;
+  logout: () => void;
+  updateUserRole: (userId: string, role: 'admin' | 'user') => void;
+  books: AppBook[];
+  loadingCatalog: boolean;
+  catalogError: string | null;
+  refreshBooks: () => Promise<AppBook[]>;
+  events: AppEvent[];
+  loadingAgenda: boolean;
+  agendaError: string | null;
+  refreshEvents: () => Promise<AppEvent[]>;
+};
 
-export const AppProvider = ({ children }) => {
-  const [user, setUser] = useState(() => {
+const AppContext = createContext<AppContextValue | null>(null);
+
+export const AppProvider = ({ children }: PropsWithChildren) => {
+  const [user, setUser] = useState<AppUser>(() => {
     try {
       const stored = getStoredSession();
-      return stored?.user ? normalizeUser(stored.user) : EMPTY_USER;
+      return stored?.user ? normalizeAdminUser(stored.user) : EMPTY_ADMIN_USER;
     } catch {
-      return EMPTY_USER;
+      return EMPTY_ADMIN_USER;
     }
   });
 
-  const userRef = useRef(EMPTY_USER);
+  const userRef = useRef<AppUser>(EMPTY_ADMIN_USER);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [authReady, setAuthReady] = useState(false);
-  const [sessionToken, setSessionToken] = useState(() => getStoredSession()?.token || null);
+  const [sessionToken, setSessionToken] = useState<string | null>(
+    () => getStoredSession()?.token || null,
+  );
 
   const catalog = useCatalogSlice();
 
@@ -41,26 +81,30 @@ export const AppProvider = ({ children }) => {
       }
 
       try {
-        const payload = await apiJson('/api/auth/me', {
+        const payload = (await apiJson('/api/auth/me', {
           headers: authHeaders(storedSession.token),
-        });
+        })) as { user: unknown };
         if (cancelled) return;
-        const restoredUser = normalizeUser(payload.user);
+        const restoredUser = normalizeAdminUser(payload.user);
         setSessionToken(storedSession.token);
         setUser(restoredUser);
         setIsLoggedIn(true);
       } catch (restoreError) {
-        const rejected = restoreError?.status === 401 || restoreError?.status === 403;
+        const status =
+          restoreError && typeof restoreError === 'object' && 'status' in restoreError
+            ? restoreError.status
+            : undefined;
+        const rejected = status === 401 || status === 403;
         if (rejected) {
           clearSession();
           if (!cancelled) {
             setSessionToken(null);
-            setUser(EMPTY_USER);
+            setUser(EMPTY_ADMIN_USER);
             setIsLoggedIn(false);
           }
         } else if (!cancelled && storedSession.user?.id) {
           setSessionToken(storedSession.token);
-          setUser(normalizeUser(storedSession.user));
+          setUser(normalizeAdminUser(storedSession.user));
           setIsLoggedIn(true);
         }
       } finally {
@@ -77,19 +121,19 @@ export const AppProvider = ({ children }) => {
     userRef.current = user;
   }, [user]);
 
-  const syncUserFromBackend = useCallback(async ({ silent = false } = {}) => {
+  const syncUserFromBackend = useCallback(async ({ silent = false }: { silent?: boolean } = {}) => {
     const storedSession = getStoredSession();
     if (!storedSession?.token) return;
     try {
-      const payload = await apiJson('/api/auth/me', {
+      const payload = (await apiJson('/api/auth/me', {
         headers: authHeaders(storedSession.token),
-      });
+      })) as { user?: unknown };
       if (!payload?.user) return;
-      const refreshedUser = normalizeUser(payload.user);
+      const refreshedUser = normalizeAdminUser(payload.user);
       const previousUser = userRef.current;
       userRef.current = refreshedUser;
 
-      if (userSignature(previousUser) !== userSignature(refreshedUser)) {
+      if (signatureForUser(previousUser) !== signatureForUser(refreshedUser)) {
         setUser(refreshedUser);
       }
     } catch {
@@ -131,8 +175,8 @@ export const AppProvider = ({ children }) => {
     }
   }, [isLoggedIn, sessionToken, user]);
 
-  const login = useCallback((apiUser, token) => {
-    const loggedInUser = normalizeUser(apiUser);
+  const login = useCallback((apiUser: Record<string, unknown>, token: string) => {
+    const loggedInUser = normalizeAdminUser(apiUser);
     if (!token) {
       throw new Error('Token sesi tidak ditemukan dari server.');
     }
@@ -146,11 +190,11 @@ export const AppProvider = ({ children }) => {
   const logout = useCallback(() => {
     clearSession();
     setSessionToken(null);
-    setUser(EMPTY_USER);
+    setUser(EMPTY_ADMIN_USER);
     setIsLoggedIn(false);
   }, []);
 
-  const updateUserRole = useCallback((userId, role) => {
+  const updateUserRole = useCallback((userId: string, role: 'admin' | 'user') => {
     if (userRef.current?.id !== userId) return;
     userRef.current = { ...userRef.current, role };
     setUser((current) => ({ ...current, role }));
@@ -180,4 +224,8 @@ export const AppProvider = ({ children }) => {
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 };
 
-export const useApp = () => useContext(AppContext);
+export const useApp = (): AppContextValue => {
+  const context = useContext(AppContext);
+  if (!context) throw new Error('useApp must be used within AppProvider.');
+  return context;
+};

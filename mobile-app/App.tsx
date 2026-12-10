@@ -13,19 +13,21 @@ import {
   BackHandler,
   Alert,
 } from 'react-native';
+import type { ReactNode } from 'react';
 import { Feather, Ionicons } from '@expo/vector-icons';
 import { safeDecodeUriComponent } from './src/lib/authUrl';
 import { OtaUpdatePrompt } from './src/components/OtaUpdatePrompt';
 import { useOtaUpdate } from './src/hooks/useOtaUpdate';
 import { AuthProvider, useAuth } from './src/context/AuthContext';
 import { BookProvider } from './src/context/BookContext';
-import { HomeScreen } from './src/screens/HomeScreen';
+import { HomeScreen, type ReaderOptions } from './src/screens/HomeScreen';
 import { CalendarScreen } from './src/screens/CalendarScreen';
 import { ProScreen } from './src/screens/ProScreen';
 import { ProfileScreen } from './src/screens/ProfileScreen';
 import { SubscriptionHistoryScreen } from './src/screens/SubscriptionHistoryScreen';
 import { ReaderScreen } from './src/screens/ReaderScreen';
 import { AuthModal } from './src/screens/AuthModal';
+import type { Book } from './src/types';
 
 declare global {
   interface Window {
@@ -33,22 +35,13 @@ declare global {
   }
 }
 
-type ActiveBook = {
-  is_locked?: boolean;
-  [key: string]: unknown;
-};
-
-type ReaderOptions = {
-  initialPage: number;
-  initialSearchQuery: string;
-};
-
 const TABS = [
   { id: 'home', label: 'Beranda', iconName: 'home' },
   { id: 'calendar', label: 'Kalender', iconName: 'calendar' },
   { id: 'pro', label: 'Pro', iconName: 'sparkles' },
   { id: 'profile', label: 'Profil', iconName: 'user' },
 ] as const;
+type TabId = (typeof TABS)[number]['id'];
 
 const STATUS_BAR_PROPS = {
   barStyle: 'dark-content' as const,
@@ -59,8 +52,8 @@ function MainNavigator() {
   const { user, isPro, loading, exchangeGoogleCode } = useAuth();
   const isProRef = React.useRef(isPro);
   isProRef.current = isPro;
-  const [activeTab, setActiveTab] = useState('home');
-  const [activeBook, setActiveBook] = useState<ActiveBook | null>(null);
+  const [activeTab, setActiveTab] = useState<TabId>('home');
+  const [activeBook, setActiveBook] = useState<Book | null>(null);
   const [readerOptions, setReaderOptions] = useState<ReaderOptions>({
     initialPage: 1,
     initialSearchQuery: '',
@@ -69,10 +62,10 @@ function MainNavigator() {
   const [authModalVisible, setAuthModalVisible] = useState(false);
   const [exitToastVisible, setExitToastVisible] = useState(false);
   const lastBackPressRef = React.useRef(0);
-  const exitToastTimerRef = React.useRef(null);
+  const exitToastTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   /* Aksi yang tertunda saat tamu diminta masuk. Disimpan di ref (bukan state)
    * karena state React akan memperlakukan fungsi sebagai updater. */
-  const pendingActionRef = React.useRef(null);
+  const pendingActionRef = React.useRef<(() => void) | null>(null);
   /* Status & aksi OTA hidup di hook terpisah; App.js hanya memasang dialognya. */
   const ota = useOtaUpdate();
 
@@ -92,8 +85,8 @@ function MainNavigator() {
 
   // Tangani Deep Link OAuth Google (scheme: mobileappebook://auth/success?code=...)
   React.useEffect(() => {
-    let handledCodes = new Set();
-    const handleUrl = async (event) => {
+    const handledCodes = new Set<string>();
+    const handleUrl = async (event: string | { url: string }) => {
       const url = typeof event === 'string' ? event : event?.url;
       if (!url) return;
       try {
@@ -158,12 +151,12 @@ function MainNavigator() {
   /* MODE TAMU — pola Shopee/Tokopedia: katalog, agenda, dan halaman Pro boleh
    * dibuka tanpa akun; hanya aksi yang butuh identitas yang melewati gerbang.
    * Satu gerbang terpusat supaya tidak ada `if (!user)` tersebar di tiap layar. */
-  const openAuth = (action = null) => {
+  const openAuth = (action: (() => void) | null = null) => {
     pendingActionRef.current = action;
     setAuthModalVisible(true);
   };
 
-  const requireAuth = (action) => {
+  const requireAuth = (action?: () => void) => {
     if (user) {
       action?.();
       return;
@@ -246,7 +239,7 @@ function MainNavigator() {
   }, [activeTab, activeBook, showRiwayat, authModalVisible]);
 
   // Frame container mock-up perangkat mobile
-  const renderFramed = (children) => (
+  const renderFramed = (children: ReactNode) => (
     <View
       style={[styles.outerContainer, { backgroundColor: isDesktopWeb ? '#1E2022' : '#FBF8F3' }]}
     >
@@ -357,7 +350,7 @@ function MainNavigator() {
       {!activeBook && (
         <BottomNavBar
           activeTab={activeTab}
-          onTabPress={(tabId) => {
+          onTabPress={(tabId: TabId) => {
             setShowRiwayat(false);
             setActiveTab(tabId);
             setExitToastVisible(false);
@@ -394,7 +387,13 @@ function MainNavigator() {
   );
 }
 
-function BottomNavBar({ activeTab, onTabPress }) {
+function BottomNavBar({
+  activeTab,
+  onTabPress,
+}: {
+  activeTab: TabId;
+  onTabPress: (tabId: TabId) => void;
+}) {
   return (
     <View style={styles.bottomNav}>
       {TABS.map((tab) => {

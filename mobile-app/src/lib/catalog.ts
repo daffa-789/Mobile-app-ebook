@@ -1,11 +1,16 @@
 import { htmlToPlainText, paginateText } from '../../../shared/textSearch.ts';
+import type { Book, CalendarEvent, Subscription } from '../types';
 
 export { htmlToPlainText, paginateText };
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
 
 /**
  * Normalisasi URL relatif atau absolut ke API.
  */
-function absoluteApiUrl(path) {
+function absoluteApiUrl(path: string) {
   if (!path) return '';
   if (path.startsWith('http://') || path.startsWith('https://')) return path;
   const baseUrl =
@@ -19,7 +24,7 @@ function absoluteApiUrl(path) {
 /**
  * Format angka ke mata uang Rupiah.
  */
-export function formatRupiah(amount) {
+export function formatRupiah(amount: number | string) {
   const num = Number(amount) || 0;
   return 'Rp ' + num.toLocaleString('id-ID');
 }
@@ -27,7 +32,7 @@ export function formatRupiah(amount) {
 /**
  * Format tanggal pembelian / transaksi ke zona waktu WIB (UTC+7).
  */
-export function formatPurchaseDate(dateStr) {
+export function formatPurchaseDate(dateStr: string | Date | null | undefined) {
   if (!dateStr) return '-';
   try {
     const d = new Date(dateStr);
@@ -55,8 +60,8 @@ export function formatPurchaseDate(dateStr) {
 /**
  * Normalisasi data buku dari server Supabase / Express.
  */
-export function normalizeBook(raw, index = 0) {
-  if (!raw || typeof raw !== 'object') return null;
+export function normalizeBook(raw: unknown, index = 0): Book | null {
+  if (!isRecord(raw)) return null;
 
   const id = String(raw.id || raw.slug || `book-${index}`);
   const title = String(raw.title || 'Tanpa Judul');
@@ -67,8 +72,13 @@ export function normalizeBook(raw, index = 0) {
   const isLocked = Boolean(raw.is_locked || raw.is_pro || raw.requires_pro);
 
   // URL thumbnail cover dari server
+  const rawCoverUrl = raw.cover_url || raw.thumbnail_url;
   const coverUrl =
-    raw.cover_url || raw.thumbnail_url || (id ? absoluteApiUrl(`/books/${id}/thumbnail`) : null);
+    typeof rawCoverUrl === 'string'
+      ? rawCoverUrl
+      : id
+        ? absoluteApiUrl(`/books/${id}/thumbnail`)
+        : null;
 
   const fileType = String(raw.file_type || raw.extension || 'txt').toLowerCase();
   const contentName = raw.content_name || raw.filename || '';
@@ -84,16 +94,16 @@ export function normalizeBook(raw, index = 0) {
     is_locked: isLocked,
     cover_url: coverUrl,
     file_type: fileType,
-    content_name: contentName,
-    sample_text: sampleText,
+    content_name: String(contentName),
+    sample_text: String(sampleText),
   };
 }
 
 /**
  * Normalisasi agenda / event kegiatan.
  */
-export function normalizeEvent(raw, index = 0) {
-  if (!raw || typeof raw !== 'object') return null;
+export function normalizeEvent(raw: unknown, index = 0): CalendarEvent | null {
+  if (!isRecord(raw)) return null;
 
   const id = String(raw.id || `event-${index}`);
   const title = String(raw.title || 'Agenda Wahidiyah');
@@ -134,7 +144,7 @@ export function normalizeEvent(raw, index = 0) {
     time_start: timeStart,
     time_end: timeEnd,
     location,
-    mapsUrl,
+    mapsUrl: String(mapsUrl),
     category,
     description,
   };
@@ -143,8 +153,8 @@ export function normalizeEvent(raw, index = 0) {
 /**
  * Normalisasi riwayat transaksi & langganan Pro.
  */
-export function normalizeSubscription(raw, index = 0) {
-  if (!raw || typeof raw !== 'object') return null;
+export function normalizeSubscription(raw: unknown, index = 0): Subscription | null {
+  if (!isRecord(raw)) return null;
 
   const id = String(raw.id || `sub-${index}`);
   const planName = String(raw.plan_name || raw.plan || 'Paket Bulanan');
@@ -170,7 +180,7 @@ export function normalizeSubscription(raw, index = 0) {
 /**
  * Bangun teks fallback pembaca saat konten naskah belum dapat diunduh.
  */
-export function buildReaderFallback(book) {
+export function buildReaderFallback(book: Book | null | undefined) {
   if (!book) return 'Naskah tidak tersedia.';
   return (
     `JUDUL: ${book.title}\n` +

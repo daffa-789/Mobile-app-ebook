@@ -11,16 +11,22 @@
  * itu dan tidak mencoba impor dinamis lagi.
  */
 
-let cached = null;
+type PdfjsModule = typeof import('pdfjs-dist/legacy/build/pdf.mjs');
+type PdfjsWorkerModule = typeof import('pdfjs-dist/legacy/build/pdf.worker.mjs');
 
-export async function loadPdfjs() {
+let cached: PdfjsModule | null = null;
+
+export async function loadPdfjs(): Promise<PdfjsModule> {
   if (cached) return cached;
 
   const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
+  const pdfjsGlobal = globalThis as typeof globalThis & {
+    pdfjsWorker?: PdfjsWorkerModule;
+  };
 
-  if (!globalThis.pdfjsWorker?.WorkerMessageHandler) {
+  if (!pdfjsGlobal.pdfjsWorker?.WorkerMessageHandler) {
     const worker = await import('pdfjs-dist/legacy/build/pdf.worker.mjs');
-    globalThis.pdfjsWorker = worker;
+    pdfjsGlobal.pdfjsWorker = worker;
   }
 
   cached = pdfjs;

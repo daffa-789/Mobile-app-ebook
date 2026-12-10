@@ -2,8 +2,17 @@ import { Trash2 } from 'lucide-react';
 import { dateLabel } from '@lib/date';
 import { typography } from '@lib/styles';
 import { EVENT_CATEGORIES } from './constants';
+import type { AdminEvent } from '@lib/adminTypes';
 
-export const AllAgendaPanel = ({ events, filter, setFilter, onJumpToDate, onDelete }) => (
+type Props = {
+  events: AdminEvent[];
+  filter: string;
+  setFilter: (filter: string) => void;
+  onJumpToDate: (event: AdminEvent) => void;
+  onDelete: (event: AdminEvent) => void;
+};
+
+export const AllAgendaPanel = ({ events, filter, setFilter, onJumpToDate, onDelete }: Props) => (
   <div className="rounded-3xl border border-cream-300 bg-cream-50 p-5 shadow-sm space-y-3">
     <div className="flex items-center justify-between border-b border-cream-200 pb-3">
       <h4 className="font-bold text-ink-900 text-small">Semua Agenda ({events.length})</h4>

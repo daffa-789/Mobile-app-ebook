@@ -1,7 +1,16 @@
+import type { LucideIcon } from 'lucide-react';
+
+type Props = {
+  label: string;
+  value: string | number;
+  icon: LucideIcon;
+  tone?: 'emerald' | 'gold' | 'sand' | 'deep';
+};
+
 /**
  * StatCard — Kartu metrik KPI minimalis dengan ikon, angka dominan, dan label judul.
  */
-export function StatCard({ label, value, icon: Icon, tone = 'emerald' }) {
+export function StatCard({ label, value, icon: Icon, tone = 'emerald' }: Props) {
   const tones = {
     emerald: 'bg-brand-50 text-brand-800 border-brand-200',
     gold: 'bg-gold-50 text-gold-800 border-gold-200',

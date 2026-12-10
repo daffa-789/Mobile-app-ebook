@@ -12,9 +12,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { MOBILE_HANDOFF_HEADERS } from '../server/lib/googleHandoff.ts';
+import { pluginNames } from './helpers/expoPlugins.ts';
 
 const ROOT_DIR = process.cwd();
-const read = (relative) => fs.readFileSync(path.join(ROOT_DIR, relative), 'utf8');
+const read = (relative: string) => fs.readFileSync(path.join(ROOT_DIR, relative), 'utf8');
 const appSrc = read('mobile-app/App.tsx');
 const authSrc = read('mobile-app/src/screens/AuthScreen.tsx');
 const profileSrc = read('mobile-app/src/screens/ProfileScreen.tsx');
@@ -43,9 +44,7 @@ test('Optimasi update kecil & rilis native 0.1.9', async (t) => {
         pkg.dependencies['@react-native-google-signin/google-signin'],
         'SDK Google native tetap terdaftar',
       );
-      const plugins = appConfig.expo.plugins.map((entry) =>
-        Array.isArray(entry) ? entry[0] : entry,
-      );
+      const plugins = pluginNames(appConfig.expo.plugins);
       assert.ok(plugins.includes('@react-native-google-signin/google-signin'));
       for (const src of [appSrc, otaLibSrc, hookSrc, promptSrc]) {
         assert.ok(!src.includes('expo-clipboard') && !src.includes('expo-media-library'));

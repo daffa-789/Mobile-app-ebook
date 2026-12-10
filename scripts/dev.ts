@@ -7,7 +7,7 @@
  *   1. Express API backend-only di PORT (default 5000) — flag
  *      VITE_MIDDLEWARE tidak dipakai lagi karena Vite sudah pensiun.
  *   2. `next dev` di port 3000; /api diproxy ke Express lewat rewrite
- *      di next.config.mjs (hanya saat NODE_ENV=development).
+ *      di next.config.ts (hanya saat NODE_ENV=development).
  *
  * Tetap membebaskan port 3000/5000 jika tertahan proses lain, dan
  * menangani proses child spawn dengan pembersihan sinyal
@@ -99,7 +99,7 @@ async function startDev() {
     stdio: 'inherit',
   });
 
-  const killTree = (child) => {
+  const killTree = (child: import('node:child_process').ChildProcess) => {
     if (!child || !child.pid) return;
     try {
       if (process.platform === 'win32') {
@@ -124,7 +124,7 @@ async function startDev() {
   process.on('SIGTERM', cleanup);
   process.on('exit', cleanup);
 
-  const onChildClose = (name) => (code) => {
+  const onChildClose = (name: string) => (code: number | null) => {
     if (!isCleaningUp && code !== 0 && code !== 3221225786 && code !== null) {
       console.error(pc.red(`[DEV] ${name} berhenti (kode ${code}).`));
     }

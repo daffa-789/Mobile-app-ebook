@@ -6,10 +6,10 @@ const PUSH_SERVICE_HOSTS = new Set([
   'web.push.apple.com',
 ]);
 
-const isSupportedPushHost = (hostname) =>
+const isSupportedPushHost = (hostname: string) =>
   PUSH_SERVICE_HOSTS.has(hostname) || hostname.endsWith('.notify.windows.com');
 
-export const isAllowedPushEndpoint = (value) => {
+export const isAllowedPushEndpoint = (value: unknown): value is string => {
   if (typeof value !== 'string' || value.length > MAX_ENDPOINT_LENGTH) return false;
 
   try {

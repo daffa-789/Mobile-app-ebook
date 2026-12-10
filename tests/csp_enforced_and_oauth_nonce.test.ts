@@ -23,8 +23,8 @@ import { CSP_DIRECTIVES } from '../server/config.ts';
 import { MOBILE_HANDOFF_HEADERS } from '../server/lib/googleHandoff.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const read = (relative) => fs.readFileSync(path.join(ROOT, relative), 'utf8');
-const json = (relative) => JSON.parse(read(relative));
+const read = (relative: string) => fs.readFileSync(path.join(ROOT, relative), 'utf8');
+const json = (relative: string) => JSON.parse(read(relative));
 
 /* Satu policy: vercel.json / vercel.admin.json wajib identik dengan direktif
  * Helmet, supaya halaman statis dan /api/* tidak punya aturan yang beda. */
@@ -63,7 +63,15 @@ test('callback mobile menolak state tanpa nonce; alur web tetap kompatibel', () 
     /if \(isMobile && !expectedNonce\)/,
     'state mobile tanpa nonce TIDAK boleh membuat pengecekan nonce terlewat',
   );
-  assert.match(callback, /expectedNonce,\s*\}\);/, 'nonce diteruskan ke verifikasi id_token');
+  /* Periksa blok pemanggilan, bukan format satu baris: cara penulisan argumen
+   * boleh berubah, yang penting nilainya benar-benar diteruskan. */
+  const verifyCall = callback.match(/verifyGoogleOAuthCode\(\{[\s\S]*?\}\)/);
+  assert.ok(verifyCall, 'pemanggilan verifyGoogleOAuthCode harus ditemukan');
+  assert.match(
+    verifyCall[0],
+    /expectedNonce/,
+    'nonce diteruskan ke verifikasi id_token',
+  );
   assert.match(callback, /expectedState === rawState/, 'alur web berbasis cookie tetap utuh');
   assert.match(callback, /replyMobileHandoff\(res,/, 'kegagalan tetap kembali ke aplikasi');
 });
@@ -77,10 +85,13 @@ test('pembanding nonce constant-time dan pengecekan bersifat opsional', () => {
   /* Jalankan fungsi aslinya, bukan cuma cocokkan teks: VM memastikan perilaku
    * perbandingan (panjang beda, nilai beda, nilai hilang) benar-benar benar. */
   const fnSource = service.match(
-    /const nonceMatches = (\(received, expected\) => \{[\s\S]*?\n\});/,
+    /const nonceMatches = \((?:received:\s*unknown),\s*(?:expected:\s*string)\) => \{([\s\S]*?)\n\};/,
   )?.[1];
   assert.ok(fnSource, 'definisi nonceMatches ditemukan');
-  const nonceMatches = vm.runInNewContext(`(${fnSource})`, { Buffer, crypto });
+  const nonceMatches = vm.runInNewContext(`((received, expected) => {${fnSource}\n})`, {
+    Buffer,
+    crypto,
+  });
   assert.equal(nonceMatches('abc', 'abc'), true);
   assert.equal(nonceMatches('abd', 'abc'), false);
   assert.equal(nonceMatches('abcd', 'abc'), false);
@@ -89,7 +100,7 @@ test('pembanding nonce constant-time dan pengecekan bersifat opsional', () => {
 });
 
 test('CSP ditegakkan di produksi, report-only di dev, override tetap ada', () => {
-  const reportOnlyFor = (overrides) => {
+  const reportOnlyFor = (overrides: Record<string, string | undefined>) => {
     const env = { ...process.env };
     for (const key of ['NODE_ENV', 'VERCEL', 'CSP_ENFORCE']) delete env[key];
     Object.assign(env, overrides);
@@ -118,7 +129,7 @@ test('CSP ditegakkan di produksi, report-only di dev, override tetap ada', () =>
 });
 
 test('CSP halaman Next.js enforced untuk semua rute, dengan inline flight yang disengaja', () => {
-  const nextConfig = read('next.config.mjs');
+  const nextConfig = read('next.config.ts');
   assert.match(nextConfig, /source: '\/:path\*'/, 'CSP berlaku untuk semua halaman');
   assert.match(nextConfig, /Content-Security-Policy/);
   assert.match(nextConfig, /X-Content-Type-Options/);
@@ -149,10 +160,10 @@ test('halaman handoff Google tetap menimpa CSP global dengan hash sendiri', () =
 });
 
 test('kill-switch service worker lama tetap tersedia', () => {
-  const cleaner = read('public/sw-cleanup.js');
+  const cleaner = read('service-workers/sw-cleanup.ts');
   assert.match(cleaner, /getRegistrations/);
   assert.match(cleaner, /caches\s*\.keys\(\)/);
-  assert.match(read('next.config.mjs'), /source: '\/sw\.js'/), 'SW tidak boleh ter-cache';
+  assert.match(read('next.config.ts'), /source: '\/sw\.js'/, 'SW tidak boleh ter-cache');
 });
 
 test('rilis 0.1.9 tetap memakai Hermes & runtime appVersion', () => {

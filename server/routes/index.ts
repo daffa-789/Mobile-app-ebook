@@ -9,6 +9,7 @@ import { eventsRouter } from './events_routes.ts';
 import { adminRouter } from './admin_routes.ts';
 import { notificationsRouter } from './notifications_routes.ts';
 import { cronRouter } from './cron_routes.ts';
+import type { Application } from 'express';
 
 const ROUTERS = [
   { path: '/api', router: healthRouter },
@@ -24,7 +25,7 @@ const ROUTERS = [
   { path: '/api', router: adminRouter },
 ];
 
-export const mountRoutes = (app) => {
+export const mountRoutes = (app: Application): void => {
   for (const { path, router } of ROUTERS) {
     app.use(path, router);
   }

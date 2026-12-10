@@ -11,7 +11,7 @@
  */
 
 import { logger } from '../logger.ts';
-import { loadPdfjs } from './pdfjsRuntime.js';
+import { loadPdfjs } from './pdfjsRuntime.ts';
 
 /** Batas ukuran berkas yang boleh ditelan ke memori untuk dihitung. */
 export const PDF_PAGE_PROBE_MAX_BYTES = 25 * 1024 * 1024;
@@ -19,7 +19,7 @@ export const PDF_PAGE_PROBE_MAX_BYTES = 25 * 1024 * 1024;
 /* pdfjs menolak Buffer Node dengan "Please provide binary data as
  * `Uint8Array`, rather than `Buffer`" — padahal Buffer ADALAH subclass
  * Uint8Array. Jadi salin dulu ke ArrayBuffer sendiri. */
-const toPlainBytes = (input) => {
+const toPlainBytes = (input: Uint8Array | ArrayBuffer): Uint8Array | null => {
   if (input instanceof Uint8Array) {
     return new Uint8Array(
       input.buffer.slice(input.byteOffset, input.byteOffset + input.byteLength),
@@ -29,7 +29,9 @@ const toPlainBytes = (input) => {
   return null;
 };
 
-export async function countPdfPages(buffer) {
+export async function countPdfPages(
+  buffer: Uint8Array | ArrayBuffer,
+): Promise<number | null> {
   const bytes = toPlainBytes(buffer);
   if (!bytes || !bytes.byteLength) return null;
 

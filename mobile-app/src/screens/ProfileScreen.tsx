@@ -12,7 +12,17 @@ import {
   reloadWithOtaUpdate,
 } from '../lib/ota';
 
-export const ProfileScreen = ({ onOpenRiwayat, onOpenPro, onOpenAuth }) => {
+type ProfileScreenProps = {
+  onOpenRiwayat: () => void;
+  onOpenPro?: () => void;
+  onOpenAuth: () => void;
+};
+
+export const ProfileScreen = ({
+  onOpenRiwayat,
+  onOpenPro,
+  onOpenAuth,
+}: ProfileScreenProps) => {
   const { user, isPro, updateUser, logout } = useAuth();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [logoutModalVisible, setLogoutModalVisible] = useState(false);

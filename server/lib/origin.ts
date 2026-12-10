@@ -1,3 +1,5 @@
+import type { Request } from 'express';
+
 /**
  * Resolusi origin frontend untuk redirect OAuth aman (mitigasi open redirect / VULN-04).
  *
@@ -19,7 +21,7 @@ const SAFE_PROTOCOLS = new Set(['http', 'https']);
  * @example
  * normalizeOrigin('https://wahidiyahbook.com/path?query=1') // => 'https://wahidiyahbook.com'
  */
-const normalizeOrigin = (value) => {
+const normalizeOrigin = (value: unknown) => {
   const raw = String(value ?? '').trim();
   if (!raw) return null;
   try {
@@ -30,14 +32,13 @@ const normalizeOrigin = (value) => {
     return null;
   }
 };
-
 /**
  * Ambil protokol pertama yang sah dari header majemuk; selain http/https diabaikan.
  *
  * @param {string|null|undefined} value - Nilai header x-forwarded-proto
  * @returns {string|null} 'http', 'https', atau null
  */
-const sanitizeForwardedProto = (value) => {
+const sanitizeForwardedProto = (value: unknown) => {
   const first = String(value ?? '')
     .split(',')[0]
     .trim()
@@ -53,7 +54,11 @@ const sanitizeForwardedProto = (value) => {
  * @param {string[]} [allowedOrigins=[]] - Daftar origin yang sah (CORS allowlist).
  * @returns {string|null} Origin sah, atau null bila tidak ada yang bisa dipercaya.
  */
-export const resolveFrontendOrigin = (env = process.env, req = null, allowedOrigins = []) => {
+export const resolveFrontendOrigin = (
+  env: NodeJS.ProcessEnv = process.env,
+  req: Request | null = null,
+  allowedOrigins: readonly string[] = [],
+) => {
   const configured = String(env?.FRONTEND_ORIGIN ?? '').trim();
   if (configured) return normalizeOrigin(configured);
 

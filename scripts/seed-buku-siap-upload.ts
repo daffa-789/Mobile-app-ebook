@@ -46,9 +46,13 @@ const booksToUpload = [
   },
 ];
 
-const generateId = (prefix) => `${prefix}-${crypto.randomUUID().replace(/-/g, '')}`;
+const generateId = (prefix: string): string => `${prefix}-${crypto.randomUUID().replace(/-/g, '')}`;
 
 async function main() {
+  if (!supabaseServer) {
+    throw new Error('Supabase belum dikonfigurasi; tidak dapat mengunggah buku.');
+  }
+
   console.log('🚀 Memulai pengunggahan buku dari:', BASE_DIR);
 
   for (const item of booksToUpload) {
@@ -73,7 +77,7 @@ async function main() {
     let pages = item.defaultPages;
     try {
       const calculatedPages = await countPdfPages(pdfBuffer);
-      if (calculatedPages > 0) pages = calculatedPages;
+      if (calculatedPages !== null && calculatedPages > 0) pages = calculatedPages;
     } catch (e) {
       console.warn(`  ⚠️ Tidak dapat menghitung halaman PDF otomatis, gunakan default: ${pages}`);
     }

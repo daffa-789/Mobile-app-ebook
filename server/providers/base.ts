@@ -1,11 +1,28 @@
 /**
+ * Hasil pengiriman OTP dari sebuah provider WhatsApp.
+ *
+ * Sebelumnya `sendOtp` mengembalikan `Record<string, unknown>`, sehingga
+ * pemanggil seperti `issueOtp` menerima `unknown` untuk `deliveredBy` dan tidak
+ * bisa memakainya tanpa cast. Bentuk eksplisit ini yang menjadi kontrak.
+ */
+export type OtpDeliveryResult = {
+  success: boolean;
+  deliveredBy: string;
+  provider: string;
+  messageId?: string;
+  error?: string;
+  /** Hanya diisi provider demo agar kode bisa dibaca di log pengembangan. */
+  demoCode?: string;
+};
+
+/**
  * BaseWhatsAppProvider
  * Kelas dasar (interface) untuk semua penyedia gateway WhatsApp.
  */
 export class BaseWhatsAppProvider {
   name: string;
 
-  constructor(name) {
+  constructor(name: string) {
     this.name = name;
   }
 
@@ -20,7 +37,13 @@ export class BaseWhatsAppProvider {
   /**
    * Format template pesan WhatsApp standar untuk kode OTP Buku Wahidiyah.
    */
-  formatMessage({ code, purpose = 'register' }) {
+  formatMessage({
+    code,
+    purpose = 'register',
+  }: {
+    code: string;
+    purpose?: string;
+  }) {
     const isRegister = purpose === 'register';
     const actionText = isRegister ? 'pendaftaran akun' : 'pemulihan (reset password)';
     return (
@@ -43,7 +66,15 @@ export class BaseWhatsAppProvider {
    * @param {string} [params.purpose] - Tujuan ('register' | 'reset')
    * @returns {Promise<{ success: boolean, deliveredBy: string, provider: string, messageId?: string, error?: string }>}
    */
-  async sendOtp({ phone, code, purpose = 'register' }): Promise<Record<string, unknown>> {
+  async sendOtp({
+    phone,
+    code,
+    purpose = 'register',
+  }: {
+    phone: string;
+    code: string;
+    purpose?: string;
+  }): Promise<OtpDeliveryResult> {
     throw new Error(`Method sendOtp() belum diimplementasikan untuk provider ${this.name}`);
   }
 }

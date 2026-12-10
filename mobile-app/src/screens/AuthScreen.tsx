@@ -19,13 +19,26 @@ import { createSecureOauthState } from '../lib/authUrl';
 import { AuthField } from '../components/AuthField';
 import { ForgotPasswordView } from '../components/ForgotPasswordView';
 import { VerificationScreen } from './VerificationScreen';
+import { getErrorMessage } from '../lib/errors';
+import type { AuthResult } from '../context/AuthContext';
+import type { UserProfile } from '../types';
 
-export const AuthScreen = ({ initialTab = 'login', onAuthSuccess }) => {
+type AuthScreenProps = {
+  initialTab?: 'login' | 'register';
+  onAuthSuccess?: (user?: UserProfile) => void;
+};
+
+export const AuthScreen = ({ initialTab = 'login', onAuthSuccess }: AuthScreenProps) => {
   const { login, register, requestPasswordReset, startGoogleLogin } = useAuth();
-  const [activeTab, setActiveTab] = useState(initialTab); // 'login' | 'register'
-  const [viewMode, setViewMode] = useState('auth'); // 'auth' | 'verification' | 'request-reset'
+  const [activeTab, setActiveTab] = useState<'login' | 'register'>(initialTab);
+  const [viewMode, setViewMode] = useState<'auth' | 'verification' | 'request-reset'>('auth');
   const [resetIdentifier, setResetIdentifier] = useState('');
-  const [verificationState, setVerificationState] = useState({
+  const [verificationState, setVerificationState] = useState<{
+    mode: 'register' | 'reset-password';
+    identifier: string;
+    method: string;
+    initialDevOtp: string;
+  }>({
     mode: 'register',
     identifier: '',
     method: 'email',
@@ -44,7 +57,7 @@ export const AuthScreen = ({ initialTab = 'login', onAuthSuccess }) => {
    * [user] di App.js menutup sheet begitu sesi terisi. */
   const googleSessionRef = useRef(false);
 
-  const handleTabChange = (tab) => {
+  const handleTabChange = (tab: 'login' | 'register') => {
     setActiveTab(tab);
     setErrorMessage('');
     setNoticeMessage('');
@@ -74,7 +87,7 @@ export const AuthScreen = ({ initialTab = 'login', onAuthSuccess }) => {
         setErrorMessage(res.error || 'Email atau password belum sesuai.');
       }
     } catch (err) {
-      setErrorMessage(err.message || 'Terjadi kesalahan saat masuk.');
+      setErrorMessage(getErrorMessage(err, 'Terjadi kesalahan saat masuk.'));
     } finally {
       setIsSubmitting(false);
     }
@@ -145,7 +158,7 @@ export const AuthScreen = ({ initialTab = 'login', onAuthSuccess }) => {
         setErrorMessage(res.error || 'Pendaftaran belum dapat diproses.');
       }
     } catch (err) {
-      setErrorMessage(err.message || 'Gagal melakukan pendaftaran.');
+      setErrorMessage(getErrorMessage(err, 'Gagal melakukan pendaftaran.'));
     } finally {
       setIsSubmitting(false);
     }
@@ -210,7 +223,9 @@ export const AuthScreen = ({ initialTab = 'login', onAuthSuccess }) => {
 
       window.location.href = authUrl;
     } catch (err) {
-      setErrorMessage('Gagal membuka login Google: ' + err.message);
+      setErrorMessage(
+        'Gagal membuka login Google: ' + getErrorMessage(err, 'Kesalahan tidak diketahui'),
+      );
     } finally {
       googleSessionRef.current = false;
     }
@@ -250,7 +265,9 @@ export const AuthScreen = ({ initialTab = 'login', onAuthSuccess }) => {
         setErrorMessage(res.error || 'Gagal mengajukan pemulihan kata sandi.');
       }
     } catch (err) {
-      setErrorMessage(err.message || 'Terjadi gangguan koneksi saat mengajukan reset.');
+      setErrorMessage(
+        getErrorMessage(err, 'Terjadi gangguan koneksi saat mengajukan reset.'),
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -264,7 +281,7 @@ export const AuthScreen = ({ initialTab = 'login', onAuthSuccess }) => {
         method={verificationState.method}
         initialDevOtp={verificationState.initialDevOtp}
         onBack={() => setViewMode('auth')}
-        onSuccess={(result) => {
+        onSuccess={(result: AuthResult) => {
           if (result?.user) {
             onAuthSuccess?.(result.user);
           } else {
@@ -294,12 +311,12 @@ export const AuthScreen = ({ initialTab = 'login', onAuthSuccess }) => {
     );
   }
 
-  const updateSharedEmail = (val) => {
+  const updateSharedEmail = (val: string) => {
     setSharedEmail(val);
     setErrorMessage('');
   };
 
-  const updatePassword = (val) => {
+  const updatePassword = (val: string) => {
     setPassword(val);
     setErrorMessage('');
   };

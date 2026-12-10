@@ -13,6 +13,17 @@ import {
 import { Feather } from '@expo/vector-icons';
 import { useAuth } from '../context/AuthContext';
 import { AuthField } from '../components/AuthField';
+import { getErrorMessage } from '../lib/errors';
+import type { AuthResult } from '../context/AuthContext';
+
+type VerificationScreenProps = {
+  mode?: 'register' | 'reset-password';
+  identifier?: string;
+  method?: string;
+  initialDevOtp?: string;
+  onSuccess?: (result: AuthResult) => void;
+  onBack: () => void;
+};
 
 export const VerificationScreen = ({
   mode = 'register', // 'register' | 'reset-password'
@@ -21,7 +32,7 @@ export const VerificationScreen = ({
   initialDevOtp = '',
   onSuccess,
   onBack,
-}) => {
+}: VerificationScreenProps) => {
   const { verifyRegistration, resendVerification, resetPassword } = useAuth();
 
   const [code, setCode] = useState(initialDevOtp || '');
@@ -36,7 +47,7 @@ export const VerificationScreen = ({
 
   // Timer hitung mundur untuk kirim ulang kode OTP
   useEffect(() => {
-    let timer;
+    let timer: ReturnType<typeof setTimeout> | undefined;
     if (countdown > 0) {
       timer = setTimeout(() => setCountdown((c) => c - 1), 1000);
     } else {
@@ -67,7 +78,7 @@ export const VerificationScreen = ({
         setErrorMessage(res.error || 'Gagal mengirim ulang kode.');
       }
     } catch (err) {
-      setErrorMessage(err.message || 'Terjadi gangguan koneksi saat mengirim kode.');
+      setErrorMessage(getErrorMessage(err, 'Terjadi gangguan koneksi saat mengirim kode.'));
     } finally {
       setIsSubmitting(false);
     }
@@ -131,7 +142,7 @@ export const VerificationScreen = ({
         }
       }
     } catch (err) {
-      setErrorMessage(err.message || 'Terjadi kesalahan pada proses verifikasi.');
+      setErrorMessage(getErrorMessage(err, 'Terjadi kesalahan pada proses verifikasi.'));
     } finally {
       setIsSubmitting(false);
     }

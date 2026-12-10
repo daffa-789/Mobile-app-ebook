@@ -1,6 +1,14 @@
 import { View, StyleSheet, Modal, TouchableOpacity } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { AuthScreen } from './AuthScreen';
+import type { UserProfile } from '../types';
+
+type AuthModalProps = {
+  visible: boolean;
+  onClose: () => void;
+  onAuthSuccess?: (user?: UserProfile) => void;
+  initialTab?: 'login' | 'register';
+};
 
 /**
  * Bottom sheet Masuk / Daftar untuk mode tamu.
@@ -10,9 +18,14 @@ import { AuthScreen } from './AuthScreen';
  *   melanjutkan aksi yang tertunda. Tanpa prop ini, perilaku lama dipertahankan
  *   (cukup menutup sheet).
  */
-export const AuthModal = ({ visible, onClose, onAuthSuccess, initialTab = 'login' }) => {
-  const handleAuthSuccess = (...args) => {
-    if (typeof onAuthSuccess === 'function') onAuthSuccess(...args);
+export const AuthModal = ({
+  visible,
+  onClose,
+  onAuthSuccess,
+  initialTab = 'login',
+}: AuthModalProps) => {
+  const handleAuthSuccess = (user?: UserProfile) => {
+    if (typeof onAuthSuccess === 'function') onAuthSuccess(user);
     else onClose?.();
   };
 

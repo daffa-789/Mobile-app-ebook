@@ -21,7 +21,16 @@ type MidtransWebhookPayload = {
 
 export const isMidtransConfigured = Boolean(MIDTRANS_SERVER_KEY && MIDTRANS_CLIENT_KEY);
 
-let coreApi = null;
+type MidtransApi = InstanceType<typeof midtransClient.CoreApi>;
+type QrAction = { name?: string; url?: string };
+type ChargePayload = {
+  qr_string?: unknown;
+  actions?: unknown;
+  data?: unknown;
+  transaction_id?: unknown;
+};
+
+let coreApi: MidtransApi | null = null;
 
 /**
  * Validasi konfigurasi Midtrans yang bisa dipanggil SEBELUM ada baris
@@ -36,12 +45,13 @@ let coreApi = null;
  */
 export function assertMidtransReady() {
   if (!isMidtransConfigured) {
-    const error = new Error(
-      'Midtrans belum dikonfigurasi. Isi MIDTRANS_SERVER_KEY dan MIDTRANS_CLIENT_KEY di .env ' +
-        '(kunci sandbox: SB-Mid-server-… / SB-Mid-client-… dari dashboard.sandbox.midtrans.com).',
+    const error = Object.assign(
+      new Error(
+        'Midtrans belum dikonfigurasi. Isi MIDTRANS_SERVER_KEY dan MIDTRANS_CLIENT_KEY di .env ' +
+          '(kunci sandbox: SB-Mid-server-… / SB-Mid-client-… dari dashboard.sandbox.midtrans.com).',
+      ),
+      { code: 'MIDTRANS_NOT_CONFIGURED', statusCode: 503 },
     );
-    error.code = 'MIDTRANS_NOT_CONFIGURED';
-    error.statusCode = 503;
     throw error;
   }
 
@@ -54,11 +64,12 @@ export function assertMidtransReady() {
     serverKey: MIDTRANS_SERVER_KEY,
   });
   if (mismatch) {
-    const error = new Error(
-      `Konfigurasi Midtrans tidak konsisten: ${mismatch}. Perbaikan: ${mismatchRemediation(MIDTRANS_IS_PRODUCTION)}.`,
+    const error = Object.assign(
+      new Error(
+        `Konfigurasi Midtrans tidak konsisten: ${mismatch}. Perbaikan: ${mismatchRemediation(MIDTRANS_IS_PRODUCTION)}.`,
+      ),
+      { code: 'MIDTRANS_ENV_MISMATCH', statusCode: 503 },
     );
-    error.code = 'MIDTRANS_ENV_MISMATCH';
-    error.statusCode = 503;
     throw error;
   }
 }
@@ -77,7 +88,7 @@ function getCoreApi() {
   return coreApi;
 }
 
-const pad = (value) => String(value).padStart(2, '0');
+const pad = (value: number) => String(value).padStart(2, '0');
 
 const jakartaOrderTime = () => {
   const shifted = new Date(Date.now() + 7 * 60 * 60 * 1000);
@@ -99,32 +110,46 @@ const jakartaOrderTime = () => {
  * (objek langsung) dan REST mentah (kadang `{ data: {...} }`), jadi kita
  * cek dua tingkat.
  */
-const unwrapChargePayload = (charge) => {
-  if (!charge || typeof charge !== 'object') return {};
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+const unwrapChargePayload = (charge: unknown): ChargePayload => {
+  if (!isRecord(charge)) return {};
   if (charge.qr_string || Array.isArray(charge.actions)) return charge;
-  return charge.data && typeof charge.data === 'object' ? charge.data : charge;
+  return isRecord(charge.data) ? charge.data : charge;
 };
 
-export const extractQrString = (charge) => {
+export const extractQrString = (charge: unknown): string | null => {
   const payload = unwrapChargePayload(charge);
   const raw = payload.qr_string;
   return typeof raw === 'string' && raw.trim() ? raw.trim() : null;
 };
 
-const pickQrAction = (actions) => {
-  const list = Array.isArray(actions) ? actions : [];
-  const preferred = list.find((item) => item?.name === 'generate-qr-code-v2' && item?.url);
+const isQrAction = (value: unknown): value is QrAction =>
+  isRecord(value) &&
+  (value.name === undefined || typeof value.name === 'string') &&
+  (value.url === undefined || typeof value.url === 'string');
+
+const pickQrAction = (actions: unknown): QrAction | null => {
+  const list = Array.isArray(actions) ? actions.filter(isQrAction) : [];
+  const preferred = list.find((item) => item.name === 'generate-qr-code-v2' && item.url);
   if (preferred) return preferred;
   return list.find((item) => item?.name === 'generate-qr-code' && item?.url) || null;
 };
 
-export const extractQrAction = (charge) => pickQrAction(unwrapChargePayload(charge)?.actions);
+export const extractQrAction = (charge: unknown) =>
+  pickQrAction(unwrapChargePayload(charge).actions);
 
 export async function createQrisCharge({
   orderId,
   grossAmount,
   itemDetails = [],
   customerDetails = {},
+}: {
+  orderId: string;
+  grossAmount: number;
+  itemDetails?: { id: string; price: number; quantity: number; name: string }[];
+  customerDetails?: { first_name?: string; email?: string; phone?: string };
 }) {
   const api = getCoreApi();
 
@@ -152,18 +177,18 @@ export async function createQrisCharge({
   return api.charge(parameter);
 }
 
-export async function getTransactionStatus(orderId) {
+export async function getTransactionStatus(orderId: string) {
   const api = getCoreApi();
   return api.transaction.status(orderId);
 }
 
 /** Mematikan kode QR di sisi Midtrans (QRIS: endpoint expire lebih tepat). */
-export async function expireQrisTransaction(orderId) {
+export async function expireQrisTransaction(orderId: string) {
   const api = getCoreApi();
   return api.transaction.expire(orderId);
 }
 
-export async function cancelQrisTransaction(orderId) {
+export async function cancelQrisTransaction(orderId: string) {
   const api = getCoreApi();
   return api.transaction.cancel(orderId);
 }
@@ -219,7 +244,7 @@ export function verifySignatureKey(payload: MidtransWebhookPayload = {}) {
  * sehingga pengecekan fraud_status bersifat fleksibel (kosong atau 'accept').
  * Untuk kartu kredit, status 'capture' memerlukan fraud_status 'accept'.
  */
-export const isTransactionSettled = (transactionStatus, fraudStatus = '') => {
+export const isTransactionSettled = (transactionStatus: unknown, fraudStatus: unknown = '') => {
   const status = String(transactionStatus || '').toLowerCase();
   const fraud = String(fraudStatus || '').toLowerCase();
   if (status === 'settlement') {
@@ -233,7 +258,7 @@ export const isTransactionSettled = (transactionStatus, fraudStatus = '') => {
 
 const QR_IMAGE_TIMEOUT_MS = 10_000;
 
-const isAllowedQrUrl = (rawUrl) => {
+const isAllowedQrUrl = (rawUrl: string) => {
   try {
     const parsed = new URL(String(rawUrl));
     if (parsed.protocol !== 'https:') return false;
@@ -244,10 +269,11 @@ const isAllowedQrUrl = (rawUrl) => {
   }
 };
 
-export async function fetchQrImage(qrUrl) {
+export async function fetchQrImage(qrUrl: string) {
   if (!isAllowedQrUrl(qrUrl)) {
-    const error = new Error('URL gambar QR tidak diizinkan.');
-    error.code = 'QR_URL_NOT_ALLOWED';
+    const error = Object.assign(new Error('URL gambar QR tidak diizinkan.'), {
+      code: 'QR_URL_NOT_ALLOWED',
+    });
     throw error;
   }
 
@@ -262,14 +288,18 @@ export async function fetchQrImage(qrUrl) {
   });
 
   if (response.status >= 300 && response.status < 400) {
-    const error = new Error('Midtrans mengembalikan pengalihan saat mengambil gambar QR.');
-    error.status = response.status;
+    const error = Object.assign(
+      new Error('Midtrans mengembalikan pengalihan saat mengambil gambar QR.'),
+      { status: response.status },
+    );
     throw error;
   }
 
   if (!response.ok) {
-    const error = new Error(`Gagal mengambil gambar QR dari Midtrans (HTTP ${response.status}).`);
-    error.status = response.status;
+    const error = Object.assign(
+      new Error(`Gagal mengambil gambar QR dari Midtrans (HTTP ${response.status}).`),
+      { status: response.status },
+    );
     throw error;
   }
 

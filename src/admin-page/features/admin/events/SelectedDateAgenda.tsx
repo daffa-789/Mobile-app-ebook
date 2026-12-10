@@ -3,6 +3,19 @@ import { Clock, Loader2, MapPin, Pencil, Send, Trash2 } from 'lucide-react';
 import { fullDateLabel } from '@lib/date';
 import { layout, surfaces } from '@lib/styles';
 import { CATEGORY_STYLE } from './constants';
+import type { AdminEvent } from '@lib/adminTypes';
+
+type Props = {
+  selectedCalDate: string;
+  events: AdminEvent[];
+  pushEnabled: boolean;
+  subscribers: number;
+  sendingId: string | null;
+  onSendReminder: (eventId: string) => void;
+  onEdit: (event: AdminEvent) => void;
+  onDelete: (event: AdminEvent) => void;
+  onAddForDate: () => void;
+};
 
 export const SelectedDateAgenda = ({
   selectedCalDate,
@@ -14,7 +27,7 @@ export const SelectedDateAgenda = ({
   onEdit,
   onDelete,
   onAddForDate,
-}) => (
+}: Props) => (
   <div className={surfaces.panel}>
     <div className="flex items-center justify-between gap-3 pb-3 border-b border-cream-200">
       <div>
@@ -60,7 +73,7 @@ export const SelectedDateAgenda = ({
                     </span>
                     {getMapUrl(evt.location) && (
                       <a
-                        href={getMapUrl(evt.location)}
+                        href={getMapUrl(evt.location) || undefined}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-brand-50 hover:bg-brand-100 border border-brand-200 text-brand-800 font-bold text-micro transition shadow-2xs"

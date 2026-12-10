@@ -1,10 +1,28 @@
 import { useState } from 'react';
+import type { FormEvent } from 'react';
 import { toast } from 'sonner';
 import { apiJson, apiJsonSend } from '@lib/api';
 import { getTodayStr } from '@lib/date';
 import { withToast } from '@lib/withToast';
+import type { AdminEvent } from '@lib/adminTypes';
 
-const EMPTY_EVENT_FORM = {
+type EventForm = {
+  title: string;
+  event_date: string;
+  time_start: string;
+  time_end: string;
+  location: string;
+  location_name: string;
+  maps_url: string;
+  category: string;
+  description: string;
+  organizer: string;
+  broadcast_notification: boolean;
+};
+type HookParams = { headers: Record<string, string>; loadDashboard: () => Promise<void> };
+type EventResponse = { message?: string; announcementSent?: number };
+
+const EMPTY_EVENT_FORM: EventForm = {
   title: '',
   event_date: '',
   time_start: '19:30',
@@ -18,7 +36,7 @@ const EMPTY_EVENT_FORM = {
   broadcast_notification: true,
 };
 
-const toEventForm = (event) => {
+const toEventForm = (event: AdminEvent): EventForm => {
   const rawLoc = String(event.location || '').trim();
   let locName = rawLoc;
   let mapUrl = '';
@@ -47,18 +65,18 @@ const toEventForm = (event) => {
   };
 };
 
-export const useAdminEventEditor = ({ headers, loadDashboard }) => {
+export const useAdminEventEditor = ({ headers, loadDashboard }: HookParams) => {
   const [currentCalDate, setCurrentCalDate] = useState(() => new Date());
   const [selectedCalDate, setSelectedCalDate] = useState(() => getTodayStr());
   const [agendaFilter, setAgendaFilter] = useState('Semua');
-  const [eventForm, setEventForm] = useState(() => ({
+  const [eventForm, setEventForm] = useState<EventForm>(() => ({
     ...EMPTY_EVENT_FORM,
     event_date: getTodayStr(),
   }));
   const [isSavingEvent, setIsSavingEvent] = useState(false);
-  const [editingEventId, setEditingEventId] = useState(null);
+  const [editingEventId, setEditingEventId] = useState<string | null>(null);
 
-  const submitEvent = async (event) => {
+  const submitEvent = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setIsSavingEvent(true);
     return withToast(async () => {
@@ -72,18 +90,18 @@ export const useAdminEventEditor = ({ headers, loadDashboard }) => {
       const eventPayload = { ...eventForm, location: locationCombined };
 
       if (editingEventId) {
-        const res = await apiJsonSend(
+        const res = (await apiJsonSend(
           `/api/events/${encodeURIComponent(editingEventId)}`,
           eventPayload,
           {
             method: 'PUT',
             headers,
           },
-        );
+        )) as EventResponse;
         toast.success(res?.message || 'Agenda berhasil diperbarui.');
       } else {
-        const res = await apiJsonSend('/api/events', eventPayload, { headers });
-        if (res?.announcementSent > 0) {
+        const res = (await apiJsonSend('/api/events', eventPayload, { headers })) as EventResponse;
+        if (typeof res?.announcementSent === 'number' && res.announcementSent > 0) {
           toast.success(`Agenda ditambahkan & disiarkan ke ${res.announcementSent} perangkat!`);
         } else {
           toast.success(res?.message || 'Agenda berhasil ditambahkan.');
@@ -101,7 +119,7 @@ export const useAdminEventEditor = ({ headers, loadDashboard }) => {
     }, 'Agenda belum dapat disimpan.').finally(() => setIsSavingEvent(false));
   };
 
-  const editEvent = (event) => {
+  const editEvent = (event: AdminEvent) => {
     setEditingEventId(event.id);
     setEventForm(toEventForm(event));
     const dateStr = String(event.date || '').slice(0, 10);
@@ -117,7 +135,7 @@ export const useAdminEventEditor = ({ headers, loadDashboard }) => {
     setEventForm({ ...EMPTY_EVENT_FORM, event_date: selectedCalDate });
   };
 
-  const deleteEvent = (event) => {
+  const deleteEvent = (event: AdminEvent) => {
     if (!window.confirm(`Hapus agenda “${event.title}”?`)) return undefined;
     return withToast(
       async () => {

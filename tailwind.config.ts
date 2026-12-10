@@ -1,9 +1,7 @@
-import { createRequire } from 'node:module';
+import tokens from './component.json';
 
-const require = createRequire(import.meta.url);
-const tokens = require('./component.json');
-
-const fontStack = (value) => value.split(',').map((part) => part.trim().replace(/'/g, '"'));
+const fontStack = (value: string): string[] =>
+  value.split(',').map((part) => part.trim().replace(/'/g, '"'));
 
 const controlHeights = {
   sm: tokens.sizing.control.heightSm,
@@ -19,9 +17,9 @@ const controlHeights = {
    Nilainya bersumber dari `component.json` dan punya fallback statis di
    `shared/styles/global.css` agar render pertama tidak berkedip. Satu tema
    terang, jadi hanya satu set nilai. */
-const v = (name) => `rgb(var(--${name}) / <alpha-value>)`;
+const v = (name: string): string => `rgb(var(--${name}) / <alpha-value>)`;
 
-const scale = (prefix, shades) =>
+const scale = (prefix: string, shades: string[]): Record<string, string> =>
   Object.fromEntries(shades.map((shade) => [shade, v(`${prefix}-${shade}`)]));
 
 export default {

@@ -9,12 +9,13 @@
 
 import crypto from 'node:crypto';
 import { supabaseServer } from '../db.ts';
+import type { Json } from '../types/database.ts';
 
 const DEFAULT_TTL_MS = 60 * 1000;
 const PURPOSE = 'oauth_session';
 const INTERNAL_EMAIL = 'oauth-session@internal.invalid';
 
-const hashCode = (code) => crypto.createHash('sha256').update(code).digest('hex');
+const hashCode = (code: string) => crypto.createHash('sha256').update(code).digest('hex');
 
 const requireStore = () => {
   if (!supabaseServer) throw new Error('Penyimpanan sesi OAuth belum dikonfigurasi.');
@@ -23,8 +24,11 @@ const requireStore = () => {
 
 /** Simpan payload sesi di store bersama dan kembalikan kode acak base64url. */
 export const createOneTimeCode = async (
-  payload,
-  { ttlMs = DEFAULT_TTL_MS, now = Date.now() } = {},
+  payload: Json,
+  {
+    ttlMs = DEFAULT_TTL_MS,
+    now = Date.now(),
+  }: { ttlMs?: number; now?: number } = {},
 ) => {
   const supabase = requireStore();
   const code = crypto.randomBytes(32).toString('base64url');
@@ -51,7 +55,10 @@ export const createOneTimeCode = async (
 };
 
 /** Tukar kode sekali-pakai menjadi payload; setiap percobaan menghabiskan kode. */
-export const redeemOneTimeCode = async (code, { now = Date.now() } = {}) => {
+export const redeemOneTimeCode = async (
+  code: unknown,
+  { now = Date.now() }: { now?: number } = {},
+): Promise<Json | null> => {
   if (typeof code !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(code)) return null;
 
   const { data, error } = await requireStore()
@@ -63,7 +70,8 @@ export const redeemOneTimeCode = async (code, { now = Date.now() } = {}) => {
     .maybeSingle();
 
   if (error) throw error;
-  const expiresAt = Date.parse(data?.expires_at);
-  if (!data || !Number.isFinite(expiresAt) || expiresAt <= now) return null;
+  if (!data) return null;
+  const expiresAt = Date.parse(data.expires_at);
+  if (!Number.isFinite(expiresAt) || expiresAt <= now) return null;
   return data.payload || null;
 };

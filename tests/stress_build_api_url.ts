@@ -146,10 +146,14 @@ console.log(
 // Corner case D: endpoint without string type (e.g. null/undefined)
 let cornerDThrows = false;
 try {
-  buildApiUrl('http://localhost:5000/api', null);
+  /* Sengaja melanggar kontrak tipe: yang diuji adalah perilaku runtime saat
+   * klien mengirim nilai tak sah. */
+  buildApiUrl('http://localhost:5000/api', null as unknown as string);
 } catch (e) {
   cornerDThrows = true;
-  console.log(`Corner Case D: endpoint=null throws as expected (${e.message})`);
+  console.log(
+    `Corner Case D: endpoint=null throws as expected (${e instanceof Error ? e.message : String(e)})`,
+  );
 }
 
 // Corner case E: baseUrl is empty string or undefined

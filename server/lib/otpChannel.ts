@@ -10,7 +10,7 @@
  */
 
 /** 'reset' untuk pemulihan kata sandi (menerima 'reset' dan 'password_reset'), selain itu 'register'. */
-export const normalizeOtpPurpose = (rawPurpose) =>
+export const normalizeOtpPurpose = (rawPurpose: unknown) =>
   rawPurpose === 'reset' || rawPurpose === 'password_reset' ? 'reset' : 'register';
 
 /**

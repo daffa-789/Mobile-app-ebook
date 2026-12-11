@@ -221,10 +221,10 @@ export const ReaderScreen = ({
       setPdfTargetPage(target);
       setPdfCurrentPage(target);
       pdfRef.current?.setPage(target);
-      /* Kanvas PDF native tidak bisa menyorot teks di dalam halaman, jadi
-       * teks terindeks halaman tujuan langsung dibuka. Huruf yang dicari pun
-       * terlihat bersorot kuning begitu tombol "Lompat Hal." ditekan. */
-      void loadPageHighlight(target);
+      /* Halaman PDF adalah gambar hasil render — tak ada lapisan teks yang bisa
+       * disorot kuning. Karena itu lompatan TIDAK memunculkan kotak "Teks
+       * Terindeks": kotak itu hanya dibuka lewat tombol "Sorotan Hal." di bilah
+       * atas, supaya layar baca tetap bersih. */
     } else {
       /* Jangan dijepit ke totalPages di sini. Saat naskah belum selesai
        * dimuat, totalPages masih 1 sehingga lompatan mendarat di halaman 1

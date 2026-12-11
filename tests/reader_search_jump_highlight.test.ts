@@ -54,17 +54,25 @@ test('navigasi halaman memakai nomor yang sudah dijepit saat render', () => {
   assert.match(src, /onPress=\{\(\) => setCurrentPage\(Math\.max\(safeCurrentPage - 1, 1\)\)\}/);
 });
 
-test('PDF membuka teks terindeks halaman tujuan secara otomatis', () => {
+test('kotak "Teks Terindeks" tidak muncul otomatis saat lompatan', () => {
   const block = jumpBlock();
-  assert.match(
-    block,
-    /const loadPageHighlight = async \(pageNumber: number\)/,
-    'helper pemuat sorotan halaman harus ada',
+  const lompatan = block.slice(
+    block.indexOf('const handleJumpToPage'),
+    block.indexOf('const openCurrentPdfPageHighlight'),
+  );
+  assert.ok(
+    !/loadPageHighlight\(/.test(lompatan),
+    'kotak teks terindeks hanya boleh dibuka lewat tombol, bukan mendadak saat lompatan',
   );
   assert.match(
     block,
-    /void loadPageHighlight\(target\)/,
-    'lompatan PDF harus langsung membuka sorotan halaman tujuan',
+    /const loadPageHighlight = async \(pageNumber: number\)/,
+    'helper pemuat sorotan halaman tetap ada untuk tombol manual',
+  );
+  assert.match(
+    block,
+    /await loadPageHighlight\(pdfCurrentPage\)/,
+    'tombol "Sorotan Hal." tetap membuka kotak',
   );
   assert.match(
     block,

@@ -330,7 +330,6 @@ function MainNavigator() {
               })
             }
             onOpenPro={() => setActiveTab('pro')}
-            onRequireAuth={(action) => requireAuth(action)}
           />
         )}
         {activeTab === 'calendar' && <CalendarScreen />}

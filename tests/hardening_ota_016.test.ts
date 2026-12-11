@@ -76,9 +76,23 @@ test('pembatalan QRIS menunggu server dan polling tidak tumpang tindih', () => {
 test('fallback API rilis memakai HTTPS, dev tetap emulator', () => {
   const src = read('mobile-app/src/config/constants.ts');
   assert.match(src, /IS_RELEASE_BUILD/);
-  assert.match(src, /https:\/\/mobile-app-ebook\.vercel\.app\/api/);
+  assert.match(src, /PRODUCTION_API_URL/, 'fallback rilis memakai alamat produksi bersama');
+  assert.match(
+    read('shared/apiUrl.ts'),
+    /https:\/\/mobile-app-ebook\.vercel\.app\/api/,
+    'alamat produksi didefinisikan sekali di shared/apiUrl.ts',
+  );
   assert.ok(!src.includes('mobile-app-expo-sooty.vercel.app'), 'domain lama dihapus');
   assert.match(src, /10\.0\.2\.2:5000/, 'fallback emulator dev tetap ada');
+});
+
+test('URL gambar katalog memakai env tanpa tanda tanya (Metro hanya meng-inline bentuk itu)', () => {
+  const src = read('mobile-app/src/lib/catalog.ts');
+  assert.ok(
+    !src.includes('process.env?.EXPO_PUBLIC_API_URL'),
+    'bentuk ?. membuat Metro tak meng-inline env, sehingga gambar jatuh ke localhost',
+  );
+  assert.match(src, /process\.env\.EXPO_PUBLIC_API_URL \|\| PRODUCTION_API_URL/);
 });
 
 test('server: idToken dibatasi umurnya, endpoint native dibatasi lajunya', () => {

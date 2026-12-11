@@ -12,6 +12,7 @@ import {
   paginateText,
   buildReaderFallback,
 } from '../mobile-app/src/lib/catalog.ts';
+import { PRODUCTION_API_URL } from '../shared/apiUrl.ts';
 
 test('Mobile Catalog Synchronization & Helpers Suite', async (t) => {
   await t.test('1. formatRupiah formats currency correctly', () => {
@@ -150,6 +151,22 @@ test('Mobile Catalog Synchronization & Helpers Suite', async (t) => {
     });
     if (!fresh) throw new Error('Expected the book to normalize.');
     assert.ok(fresh.cover_url?.includes('?v='), 'versi sampul dari server harus ikut');
+  });
+
+  await t.test('12. URL sampul memakai basis URL API yang sama', () => {
+    /* Bundel OTA tak selalu membawa EXPO_PUBLIC_API_URL. Kalau URL gambar
+     * punya fallback sendiri (mis. localhost), gambar diarahkan ke host
+     * tak terjangkau di perangkat: katalog masuk, tapi kartunya kosong. */
+    const book = normalizeBook({ id: 'buku-basis', title: 'Kitab' });
+    const basis = (process.env.EXPO_PUBLIC_API_URL || PRODUCTION_API_URL).replace(/\/+$/, '');
+    assert.ok(
+      book?.cover_url?.startsWith(`${basis}/books/buku-basis/thumbnail`),
+      `URL sampul harus mengikuti basis API (${basis}), bukan host sendiri`,
+    );
+    assert.ok(
+      !/localhost|10\.0\.2\.2/.test(book?.cover_url || ''),
+      'URL sampul tak boleh jatuh ke host emulator/loopback',
+    );
   });
 
   await t.test('11. Beranda punya tarik-ke-bawah untuk menyegarkan katalog', () => {

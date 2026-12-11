@@ -1,6 +1,6 @@
 import { htmlToPlainText, paginateText } from '../../../shared/textSearch.ts';
 import { MAPS_CONFIG } from '../../../shared/maps.ts';
-import { absoluteApiUrl as toAbsoluteApiUrl } from '../../../shared/apiUrl.ts';
+import { absoluteApiUrl as toAbsoluteApiUrl, PRODUCTION_API_URL } from '../../../shared/apiUrl.ts';
 import type { Book, CalendarEvent, Subscription } from '../types';
 
 export { htmlToPlainText, paginateText };
@@ -16,9 +16,13 @@ function isRecord(value: unknown): value is Record<string, unknown> {
  * menyusun URL path relatif dengan aturan yang sama.
  */
 function absoluteApiUrl(path: string) {
-  const baseUrl =
-    (typeof process !== 'undefined' && process.env?.EXPO_PUBLIC_API_URL) ||
-    'http://localhost:5000/api';
+  /* Tulis `process.env.EXPO_PUBLIC_API_URL` TANPA `?.`: Metro hanya
+   * meng-inline ekspresi itu kalau ditulis persis, sehingga bentuk `?.`
+   * membuat variabelnya undefined di Android. Cukup satu huruf, dan gambar
+   * sampul jatuh ke localhost - tak terjangkau di perangkat, jadi katalog
+   * masuk tetapi kartu katalog tampil kosong. Fallback-nya sama dengan
+   * permintaan API: produksi. */
+  const baseUrl = process.env.EXPO_PUBLIC_API_URL || PRODUCTION_API_URL;
   return toAbsoluteApiUrl(path, baseUrl);
 }
 

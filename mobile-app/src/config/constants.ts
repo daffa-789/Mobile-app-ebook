@@ -4,14 +4,13 @@
  */
 
 import { Platform } from 'react-native';
+import { PRODUCTION_API_URL } from '../../../shared/apiUrl.ts';
 
 /* Build rilis (`__DEV__ === false`) tidak boleh diam-diam memakai HTTP
  * localhost ketika EXPO_PUBLIC_API_URL lupa terpasang: token sesi akan lewat
  * cleartext. Di dev / Node tes `__DEV__` tidak terdefinisi, sehingga fallback
  * emulator lama tetap dipakai dan konfigurasi lokal tidak berubah. */
 const IS_RELEASE_BUILD = typeof __DEV__ !== 'undefined' && __DEV__ === false;
-const PRODUCTION_API_URL = 'https://mobile-app-ebook.vercel.app/api';
-
 const DEFAULT_API_URL = IS_RELEASE_BUILD
   ? PRODUCTION_API_URL
   : typeof Platform !== 'undefined' && Platform.select

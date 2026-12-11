@@ -43,6 +43,26 @@ test('Sampul buku tak lagi ikut payload daftar (L3)', async (t) => {
     assert.equal(response.has_thumbnail, true, 'penanda sampul tetap ada');
   });
 
+  await t.test(
+    'sampul yang diganti memberi URL baru (cache tak menyodorkan sampul lama)',
+    async () => {
+      const { toBookResponse } = await import('../server/lib/bookFormat.ts');
+
+      const response = toBookResponse({
+        id: 'buku-3',
+        title: 'Kitab',
+        cover_url: 'data:image/webp;base64,UklGRiQAAABXRUJQVlA4IBgAAAAwAQCdASoBAAEADs',
+        updated_at: '2026-12-11T21:32:25.041+07:00',
+      });
+
+      assert.match(
+        (response as { cover_path?: string }).cover_path ?? '',
+        /^\/api\/books\/buku-3\/thumbnail\?v=/,
+        'URL sampul harus berubah saat sampul diganti',
+      );
+    },
+  );
+
   await t.test('tanpa sampul, tak ada cover_path', async () => {
     const { toBookResponse } = await import('../server/lib/bookFormat.ts');
     const response = toBookResponse({ id: 'buku-2', title: 'Tanpa Sampul' });

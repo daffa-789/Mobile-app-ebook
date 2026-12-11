@@ -43,6 +43,7 @@ export function toBookResponse<
     is_locked?: unknown;
     cover_url?: unknown;
     content_size?: unknown;
+    updated_at?: unknown;
   },
 >(book: T) {
   const hasThumbnail = Boolean(book.cover_url || ('thumbnail_url' in book && book.thumbnail_url));
@@ -58,8 +59,16 @@ export function toBookResponse<
     is_locked: Boolean(book.is_locked),
     has_thumbnail: hasThumbnail,
     has_content: Number(book.content_size) > 0,
+    /* Versi sampul ikut di URL: begitu sampul diganti, URL-nya berubah, jadi
+     * cache gambar klien/CDN (max-age 1 hari) tak lagi menyodorkan sampul lama. */
     ...(hasThumbnail && bookId
-      ? { cover_path: '/api/books/' + encodeURIComponent(bookId) + '/thumbnail' }
+      ? {
+          cover_path:
+            '/api/books/' +
+            encodeURIComponent(bookId) +
+            '/thumbnail' +
+            (book.updated_at ? '?v=' + encodeURIComponent(String(book.updated_at)) : ''),
+        }
       : {}),
   };
 }

@@ -4,6 +4,7 @@ import {
   Text,
   StyleSheet,
   ScrollView,
+  RefreshControl,
   TouchableOpacity,
   Image,
   useWindowDimensions,
@@ -40,6 +41,19 @@ export const HomeScreen = ({ onOpenBook, onOpenPro }: HomeScreenProps) => {
       style={styles.container}
       contentContainerStyle={styles.contentContainer}
       showsVerticalScrollIndicator={false}
+      /* Tarik ke bawah untuk menyegarkan katalog. Tanpa ini, satu-satunya jalan
+       * memperbarui daftar buku adalah membuka ulang aplikasi — dan sampul
+       * yang baru diunggah server tetap tak muncul. */
+      refreshControl={
+        <RefreshControl
+          refreshing={catalogLoading && books.length > 0}
+          onRefresh={() => {
+            void refreshBooks();
+          }}
+          tintColor="#14523A"
+          colors={['#14523A']}
+        />
+      }
     >
       {/* Katalog gagal disegarkan: daftar di bawah bisa jadi data lama.
           Sebelumnya galat ini disembunyikan, jadi pengguna mengira buku yang

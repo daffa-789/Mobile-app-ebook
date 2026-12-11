@@ -1,5 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import {
   normalizeBook,
   normalizeEvent,
@@ -148,5 +150,14 @@ test('Mobile Catalog Synchronization & Helpers Suite', async (t) => {
     });
     if (!fresh) throw new Error('Expected the book to normalize.');
     assert.ok(fresh.cover_url?.includes('?v='), 'versi sampul dari server harus ikut');
+  });
+
+  await t.test('11. Beranda punya tarik-ke-bawah untuk menyegarkan katalog', () => {
+    const src = fs.readFileSync(
+      path.join(process.cwd(), 'mobile-app', 'src', 'screens', 'HomeScreen.tsx'),
+      'utf8',
+    );
+    assert.match(src, /RefreshControl/, 'perlu RefreshControl di ScrollView Beranda');
+    assert.match(src, /void refreshBooks\(\)/, 'tarik-ke-bawah harus memanggil refreshBooks');
   });
 });

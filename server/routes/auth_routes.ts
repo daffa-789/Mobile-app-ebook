@@ -15,6 +15,7 @@ import {
   googleCallback,
   googleMobileStart,
   googleNative,
+  googleStart,
   googleSupabase,
   login,
   logout,
@@ -45,6 +46,8 @@ authRouter.post('/google-supabase', wrap(googleSupabase));
 authRouter.post('/google/mobile-start', wrap(googleMobileStart));
 
 authRouter.post('/google/native', wrap(googleNative));
+
+authRouter.get('/google', wrap(googleStart));
 
 authRouter.get('/google/callback', wrap(googleCallback));
 

@@ -345,6 +345,50 @@ const replyMobileHandoff = (
     .send(buildMobileHandoffHtml({ status, message, intentUrl, deepLinkUrl }));
 };
 
+/** GET /api/auth/google — mulai OAuth Google dari peramban (panel admin).
+ *
+ * Panel admin hanya menerima email+kata sandi, sementara akun yang didaftarkan
+ * lewat Google tidak punya password. Jalur ini memakai OAuth Google milik
+ * server yang sama dengan alur aplikasi: klien Google, redirect_uri, dan
+ * callback dipakai ulang, jadi tidak perlu konfigurasi Google tambahan.
+ *
+ * State acak disimpan di cookie SameSite=Lax; callback membandingkannya dengan
+ * state yang kembali dari Google sebagai proteksi CSRF.
+ */
+export async function googleStart(req: Request, res: Response) {
+  const clientId = process.env.GOOGLE_CLIENT_ID || '';
+  if (!clientId) {
+    return res.status(500).json({
+      success: false,
+      message: 'Google OAuth belum dikonfigurasi di server.',
+    });
+  }
+  const frontendOrigin =
+    resolveFrontendOrigin({ ...process.env, FRONTEND_ORIGIN }, req, ALLOWED_ORIGINS) || '';
+  const redirectUri =
+    process.env.GOOGLE_OAUTH_REDIRECT_URI || `${frontendOrigin}/api/auth/google/callback`;
+
+  const state = crypto.randomBytes(16).toString('base64url');
+  const isHttps =
+    String(req.headers['x-forwarded-proto'] || '')
+      .split(',')[0]
+      .trim() === 'https' || req.secure;
+  res.setHeader(
+    'Set-Cookie',
+    `google_oauth_state=${encodeURIComponent(state)}; Path=/; Max-Age=600; SameSite=Lax${
+      isHttps ? '; Secure' : ''
+    }`,
+  );
+
+  const scope = encodeURIComponent('openid email profile');
+  const url = `https://accounts.google.com/o/oauth2/v2/auth?client_id=${encodeURIComponent(
+    clientId,
+  )}&redirect_uri=${encodeURIComponent(
+    redirectUri,
+  )}&response_type=code&scope=${scope}&state=${encodeURIComponent(state)}&prompt=select_account`;
+  return res.redirect(url);
+}
+
 /** POST /api/auth/google/mobile-start — inisialisasi OAuth untuk mobile native */
 export async function googleMobileStart(req: Request, res: Response) {
   try {

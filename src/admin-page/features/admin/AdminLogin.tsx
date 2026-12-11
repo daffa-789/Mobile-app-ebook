@@ -129,6 +129,24 @@ export function AdminLogin() {
           >
             {isLoading ? 'Memeriksa…' : 'Masuk'}
           </button>
+
+          <div className="flex items-center gap-3 pt-1">
+            <span className="h-px flex-1 bg-cream-200" />
+            <span className="text-xs text-cream-400">atau</span>
+            <span className="h-px flex-1 bg-cream-200" />
+          </div>
+
+          {/* Akun yang daftar lewat Google tidak punya password. Jalur ini
+              memakai OAuth Google milik server, sama seperti alur aplikasi. */}
+          <button
+            type="button"
+            onClick={() => {
+              window.location.href = '/api/auth/google';
+            }}
+            className="w-full cursor-pointer rounded-lg border border-cream-300 bg-white px-4 py-2.5 text-sm font-semibold text-ink-700 transition hover:border-brand-600 hover:text-brand-700"
+          >
+            Masuk dengan Google
+          </button>
         </form>
       </div>
     </div>

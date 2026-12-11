@@ -1,7 +1,7 @@
 /**
  * @file scripts/lib/portProbe.ts
- * @description Uji apakah sebuah TCP port sedang terikat — dipakai ketiga runner
- * (`dev.ts`, `start.ts`, `clean-ports.ts`). Dulu disalin tiga kali; kalau logika
+ * @description Uji apakah sebuah TCP port sedang terikat — dipakai runner
+ * (`dev.ts`, `clean-ports.ts`, `check-ports.ts`). Dulu disalin tiga kali; kalau logika
  * timeoutnya berubah, ketiga runner harus berubah bersamaan.
  */
 

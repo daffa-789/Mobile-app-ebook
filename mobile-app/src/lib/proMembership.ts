@@ -27,7 +27,6 @@ export function getProDurationSummary({
   if (!isPro) {
     return {
       badgeLabel: `Masa ${PRO_PLAN_DURATION_DAYS} hari`,
-      detailTitle: null,
       durationDays: PRO_PLAN_DURATION_DAYS,
       remainingDays: null,
       expiresAtIso: null,
@@ -70,10 +69,6 @@ export function getProDurationSummary({
 
   return {
     badgeLabel: `${remainingDays} hari lagi`,
-    /* Judul panel masa berlaku. Sebelumnya null di kedua cabang, sehingga
-     * panelnya tak pernah tampil dan `expiresAtIso` tak terpakai. Sekarang
-     * diisi dari data yang sudah dihitung. */
-    detailTitle: expiresAtIso ? 'Masa Berlangganan Berakhir' : null,
     durationDays: PRO_PLAN_DURATION_DAYS,
     remainingDays,
     expiresAtIso,

@@ -21,7 +21,6 @@ test('Durasi masa langganan Pro mobile (sebelah Paket Bulanan)', async (t) => {
   await t.test('getProDurationSummary: tamu dan pengguna non-Pro melihat Masa 30 hari', () => {
     const guest = getProDurationSummary({ isPro: false, user: null, now: 1_700_000_000_000 });
     assert.equal(guest.badgeLabel, 'Masa 30 hari');
-    assert.equal(guest.detailTitle, null);
     assert.equal(guest.remainingDays, null);
 
     const freeUser = getProDurationSummary({
@@ -30,7 +29,6 @@ test('Durasi masa langganan Pro mobile (sebelah Paket Bulanan)', async (t) => {
       now: 1_700_000_000_000,
     });
     assert.equal(freeUser.badgeLabel, 'Masa 30 hari');
-    assert.equal(freeUser.detailTitle, null);
   });
 
   await t.test(
@@ -45,10 +43,8 @@ test('Durasi masa langganan Pro mobile (sebelah Paket Bulanan)', async (t) => {
       });
       assert.equal(summary30.badgeLabel, '30 hari lagi');
       assert.equal(summary30.remainingDays, 30);
-      /* Panel masa berlaku sekarang benar-benar tampil untuk akun Pro: judul
-       * diisi dari tanggal kedaluwarsa yang sudah dihitung. Sebelumnya null
-       * di kedua cabang, sehingga panelnya mustahil dirender. */
-      assert.equal(summary30.detailTitle, 'Masa Berlangganan Berakhir');
+      /* Panel "Masa Berlangganan Berakhir" dibuang atas permintaan pemilik:
+       * badge "X hari lagi" sudah memberi keterangan sisa masa aktif. */
       assert.equal(summary30.expiresAtIso, thirtyDaysLater);
 
       // Contoh 20 hari lagi sesuai spesifikasi pengguna

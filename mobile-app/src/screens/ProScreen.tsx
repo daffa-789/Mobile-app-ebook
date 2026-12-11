@@ -20,7 +20,6 @@ import {
 } from '../api/payments.ts';
 import { generateQrPng } from '../lib/qr.ts';
 import { formatRupiah } from '../lib/catalog.ts';
-import { formatWIB } from '../../../shared/date.ts';
 import { getProDurationSummary } from '../lib/proMembership.ts';
 import { copyTextWithToast } from '../lib/clipboard.ts';
 import { getErrorMessage } from '../lib/errors';
@@ -225,9 +224,6 @@ export const ProScreen = ({ onOpenAuth }: ProScreenProps) => {
     now: entitlementNow,
   });
   /* Tanggal berakhir langganan, diformat lokal (WIB). */
-  const expiryText = durationSummary.expiresAtIso
-    ? formatWIB(durationSummary.expiresAtIso, { withSeconds: false })
-    : null;
   /* Satu-satunya aksi di kartu QRIS: salin tautan gambar, lalu popup
    * "berhasil di salin". Detailnya ada di lib/clipboard.ts supaya layar
    * ini tetap fokus pada tampilan. */
@@ -387,22 +383,6 @@ export const ProScreen = ({ onOpenAuth }: ProScreenProps) => {
             </View>
           ) : isPro ? (
             <View style={styles.activeMembershipWrap}>
-              {durationSummary.detailTitle ? (
-                <View style={styles.membershipInfoBox}>
-                  <Feather
-                    name="calendar"
-                    size={14}
-                    color="#14523A"
-                    style={styles.membershipInfoIcon}
-                  />
-                  <View style={styles.membershipInfoContent}>
-                    <Text style={styles.membershipInfoTitle}>{durationSummary.detailTitle}</Text>
-                    {expiryText ? (
-                      <Text style={styles.membershipInfoDate}>{expiryText}</Text>
-                    ) : null}
-                  </View>
-                </View>
-              ) : null}
               <TouchableOpacity
                 style={styles.activePlanButton}
                 onPress={handleSubscribePress}

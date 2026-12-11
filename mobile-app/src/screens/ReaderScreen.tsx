@@ -198,6 +198,20 @@ export const ReaderScreen = ({
     setSearchVisible(true);
   };
 
+  /* Ambil teks terindeks satu halaman untuk ditampilkan dengan sorotan kuning. */
+  const loadPageHighlight = async (pageNumber: number) => {
+    if (!book?.id) return;
+    setPageHighlightLoading(true);
+    try {
+      const res = await apiRequest(`/api/books/${encodeURIComponent(book.id)}/pages/${pageNumber}`);
+      setPageHighlightModal({ pageNumber: res.pageNumber, text: res.text });
+    } catch (_) {
+      setPageHighlightModal(null);
+    } finally {
+      setPageHighlightLoading(false);
+    }
+  };
+
   const handleJumpToPage = (pageNum: number, queryText: string) => {
     const target = Math.max(1, Number(pageNum) || 1);
     if (typeof queryText === 'string') {
@@ -207,8 +221,16 @@ export const ReaderScreen = ({
       setPdfTargetPage(target);
       setPdfCurrentPage(target);
       pdfRef.current?.setPage(target);
+      /* Kanvas PDF native tidak bisa menyorot teks di dalam halaman, jadi
+       * teks terindeks halaman tujuan langsung dibuka. Huruf yang dicari pun
+       * terlihat bersorot kuning begitu tombol "Lompat Hal." ditekan. */
+      void loadPageHighlight(target);
     } else {
-      setCurrentPage(Math.min(target, totalPages));
+      /* Jangan dijepit ke totalPages di sini. Saat naskah belum selesai
+       * dimuat, totalPages masih 1 sehingga lompatan mendarat di halaman 1
+       * dan huruf yang dicari tidak pernah tersorot. Penjepitan yang benar
+       * terjadi saat render lewat safeCurrentPage. */
+      setCurrentPage(target);
     }
   };
 
@@ -218,17 +240,7 @@ export const ReaderScreen = ({
       setPageHighlightModal(null);
       return;
     }
-    setPageHighlightLoading(true);
-    try {
-      const res = await apiRequest(
-        `/api/books/${encodeURIComponent(book.id)}/pages/${pdfCurrentPage}`,
-      );
-      setPageHighlightModal({ pageNumber: res.pageNumber, text: res.text });
-    } catch (_) {
-      setPageHighlightModal(null);
-    } finally {
-      setPageHighlightLoading(false);
-    }
+    await loadPageHighlight(pdfCurrentPage);
   };
 
   const increaseFont = () => setFontSize((f) => Math.min(f + 2, 26));
@@ -537,13 +549,17 @@ export const ReaderScreen = ({
       {/* Bottom Bar: Paging & Navigasi Halaman */}
       <View style={styles.bottomBar}>
         <TouchableOpacity
-          style={[styles.pageBtn, currentPage <= 1 && styles.pageBtnDisabled]}
-          disabled={currentPage <= 1}
-          onPress={() => setCurrentPage((p) => Math.max(p - 1, 1))}
+          style={[styles.pageBtn, safeCurrentPage <= 1 && styles.pageBtnDisabled]}
+          disabled={safeCurrentPage <= 1}
+          onPress={() => setCurrentPage(Math.max(safeCurrentPage - 1, 1))}
           activeOpacity={0.7}
         >
-          <Feather name="chevron-left" size={16} color={currentPage <= 1 ? '#A8A199' : '#1D1B17'} />
-          <Text style={[styles.pageBtnText, currentPage <= 1 && styles.pageBtnTextDisabled]}>
+          <Feather
+            name="chevron-left"
+            size={16}
+            color={safeCurrentPage <= 1 ? '#A8A199' : '#1D1B17'}
+          />
+          <Text style={[styles.pageBtnText, safeCurrentPage <= 1 && styles.pageBtnTextDisabled]}>
             Sebelumnya
           </Text>
         </TouchableOpacity>

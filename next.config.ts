@@ -67,12 +67,12 @@ const nextConfig: NextConfig = {
       // Tautan pendek unduhan (dulu di vercel.json). APK kini same-origin.
       {
         source: '/download',
-        destination: '/unduh/wahidiyah-v0.2.0-hermes-32bit.apk',
+        destination: '/unduh/wahidiyah-v0.2.1-hermes-32bit.apk',
         permanent: false,
       },
       {
         source: '/download/apk',
-        destination: '/unduh/wahidiyah-v0.2.0-hermes-32bit.apk',
+        destination: '/unduh/wahidiyah-v0.2.1-hermes-32bit.apk',
         permanent: false,
       },
     ];
@@ -95,7 +95,7 @@ const nextConfig: NextConfig = {
           { key: 'Content-Type', value: 'application/vnd.android.package-archive' },
           {
             key: 'Content-Disposition',
-            value: 'attachment; filename="wahidiyah-v0.2.0-hermes-32bit.apk"',
+            value: 'attachment; filename="wahidiyah-v0.2.1-hermes-32bit.apk"',
           },
           { key: 'X-Content-Type-Options', value: 'nosniff' },
           { key: 'Cache-Control', value: 'public, max-age=3600, must-revalidate' },

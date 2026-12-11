@@ -56,9 +56,6 @@ healthRouter.get('/health', async (req, res) => {
 // github.com: atribut HTML `download` diabaikan browser untuk URL cross-origin
 // sehingga pengguna malah melihat halaman GitHub. Arsip rilis kanonik tetap di
 // GitHub Release v0.1.5. Build JSC v0.1.2 sudah dihapus (force close 32-bit).
-// Rilis 0.2.1 (versionCode 13) sedang dibangun di EAS. Sampai APK-nya
-// tersedia di public/unduh/, unduhan dilayani APK 0.2.0 yang sudah terbit —
-// jangan menunjuk berkas yang belum ada.
 // APK v0.2.1 menyematkan reader PDF native + proteksi screenshot/rekam layar
 // (FLAG_SECURE) di ReaderScreen. Sertifikat IDENTIK dengan 0.1.8 dan 0.1.9
 // (SHA-1 E6:89:5B:E7:CC:70:D2:5E:80:96:28:C5:49:81:8A:32:26:1D:8E:29),
@@ -69,7 +66,7 @@ healthRouter.get('/health', async (req, res) => {
 // Modul native TIDAK bisa dikirim lewat EAS Update: OTA hanya berlaku pada
 // runtime 0.2.0, yaitu setelah APK 0.2.0 terpasang.
 healthRouter.get('/download/apk', (req, res) => {
-  res.redirect(302, '/unduh/wahidiyah-v0.2.0-hermes-32bit.apk');
+  res.redirect(302, '/unduh/wahidiyah-v0.2.1-hermes-32bit.apk');
 });
 
 healthRouter.get('/stats', requireAuth, requireAdmin, async (req, res) => {

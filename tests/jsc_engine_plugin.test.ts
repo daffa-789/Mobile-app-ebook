@@ -73,7 +73,7 @@ test('versionCode naik di atas build JSC v0.1.2 yang cacat (4)', () => {
 });
 
 test('unduh terjadi langsung dari domain sendiri (same-origin), bukan ke GitHub', () => {
-  const apkPath = '/unduh/wahidiyah-v0.2.0-hermes-32bit.apk';
+  const apkPath = '/unduh/wahidiyah-v0.2.1-hermes-32bit.apk';
   const jscArtifact = 'xA4OBPWr4r68oBF-zo0p9olad0QSUX0bR4vsbf7pX-s.apk';
   const nextConfig = fs.readFileSync(path.join(root, 'next.config.ts'), 'utf8');
   const sources = {

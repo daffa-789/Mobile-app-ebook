@@ -60,11 +60,7 @@ export class BaseWhatsAppProvider {
    * @param {string} [params.purpose] - Tujuan ('register' | 'reset')
    * @returns {Promise<{ success: boolean, deliveredBy: string, provider: string, messageId?: string, error?: string }>}
    */
-  async sendOtp({
-    phone,
-    code,
-    purpose = 'register',
-  }: {
+  async sendOtp(_params: {
     phone: string;
     code: string;
     purpose?: string;

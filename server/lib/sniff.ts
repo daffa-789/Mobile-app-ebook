@@ -37,7 +37,7 @@ export const sniffImageMime = async (buffer: Buffer) => {
 };
 
 /** Deteksi tipe konten (mime + ekstensi) dari isi berkas lewat library, atau null. */
-export const sniffContentType = async (buffer: Buffer) => {
+const sniffContentType = async (buffer: Buffer) => {
   if (!buffer?.length) return null;
   try {
     const detected = await fileTypeFromBuffer(buffer);

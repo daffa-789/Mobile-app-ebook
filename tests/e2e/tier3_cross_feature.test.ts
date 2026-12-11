@@ -4,16 +4,11 @@
  * Verifies pairwise integration across decoupled application subsystems.
  */
 
-import path from 'path';
 import { fileURLToPath } from 'url';
 import writeXlsxFile from 'write-excel-file/node';
 import { startTestServer, getTestTokens, KNOWN_USERS } from './helpers/testServer.ts';
 import { createTestSuite, assert, createMinimalPdfBuffer } from './helpers/testHelpers.ts';
 import { countPdfPages } from '../../server/lib/pdfPages.ts';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const rootDir = path.resolve(__dirname, '../..');
 
 export const suite = createTestSuite('Tier 3: Cross-Feature Interactions');
 

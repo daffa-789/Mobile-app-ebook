@@ -22,7 +22,7 @@ export const eventsRouter = Router();
 // GET /api/events — Daftar agenda kegiatan publik
 eventsRouter.get(
   '/events',
-  wrap(async (req, res) => {
+  wrap(async (_req, res) => {
     res.json({ success: true, events: await listEvents() });
   }),
 );

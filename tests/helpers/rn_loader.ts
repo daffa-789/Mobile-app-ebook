@@ -4,9 +4,6 @@
  * and support extensionless relative imports used by React Native / Metro.
  */
 
-import fs from 'node:fs';
-import { fileURLToPath, pathToFileURL } from 'node:url';
-
 const rnMockUrl = new URL('./rn_mock.ts', import.meta.url).href;
 const storageMockUrl = new URL('./async_storage_mock.ts', import.meta.url).href;
 
@@ -44,7 +41,6 @@ export async function resolve(
       if (err instanceof Error && 'code' in err && err.code === 'ERR_MODULE_NOT_FOUND') {
         const parentUrl = context.parentURL;
         if (parentUrl && parentUrl.startsWith('file:')) {
-          const parentDir = fileURLToPath(new URL('.', parentUrl));
           const withJs = new URL(`${specifier}.js`, parentUrl).href;
           return await nextResolve(withJs, context);
         }

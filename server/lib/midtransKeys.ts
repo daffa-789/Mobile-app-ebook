@@ -17,7 +17,7 @@
  * Nilai kunci TIDAK pernah ikut dikembalikan — hanya nama lingkungannya.
  */
 
-export const SANDBOX_KEY_PREFIX = 'SB-Mid-';
+const SANDBOX_KEY_PREFIX = 'SB-Mid-';
 
 /** Hanya 'true' (tanpa peka huruf/spasi) yang berarti lingkungan produksi. */
 export const isProductionFlag = (value: unknown) =>

@@ -18,12 +18,11 @@ import {
 } from '@lib/api';
 import { EMPTY_USER, userSignature } from '@lib/normalizers';
 import { normalizeAdminUser } from '@lib/adminTypes';
-import type { AdminBook, AdminEvent, AdminUser } from '@lib/adminTypes';
+import type { AdminBook, AdminUser } from '@lib/adminTypes';
 import { useCatalogSlice } from './slices/useCatalogSlice';
 
 type AppUser = AdminUser;
 type AppBook = AdminBook;
-type AppEvent = AdminEvent;
 const EMPTY_ADMIN_USER: AdminUser = { ...EMPTY_USER, role: 'user' };
 /* Pakai helper yang sama dengan lapisan shared — sebelumnya salinan
  * verbatim di sini, jadi dua daftar field bisa berbeda diam-diam dan

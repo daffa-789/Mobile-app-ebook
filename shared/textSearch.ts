@@ -57,7 +57,7 @@ export function splitInputPages(rawText: string, charsPerPage = DEFAULT_CHARS_PE
 }
 
 /** Escape karakter khusus untuk konstruksi RegExp. */
-export function escapeRegExp(value: string) {
+function escapeRegExp(value: string) {
   return String(value || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
@@ -115,7 +115,7 @@ export function paginateText(text: string, charsPerPage = DEFAULT_CHARS_PER_PAGE
  * Bangun RegExp pencarian yang toleran terhadap spasi ganda atau jeda baris,
  * sehingga frasa/kalimat lintas baris di PDF atau DOCX tetap cocok.
  */
-export function buildSearchRegex(query: string): RegExp | null {
+function buildSearchRegex(query: string): RegExp | null {
   const cleaned = String(query || '').trim();
   if (!cleaned) return null;
 
@@ -227,13 +227,7 @@ export function splitTextForHighlight(text: string, query: string) {
 /**
  * Membentuk cuplikan (snippet) kontekstual di sekitar kecocokan kata/kalimat.
  */
-export function buildMatchSnippet(
-  text: string,
-  start: number,
-  end: number,
-  query: string,
-  radius = 65,
-) {
+function buildMatchSnippet(text: string, start: number, end: number, query: string, radius = 65) {
   const source = String(text || '');
   const snippetStart = Math.max(0, start - radius);
   const snippetEnd = Math.min(source.length, end + radius);

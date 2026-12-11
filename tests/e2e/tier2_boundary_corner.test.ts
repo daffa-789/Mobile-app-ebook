@@ -4,7 +4,6 @@
  * Verifies defensive failure modes, parameter boundaries, and security edge cases (>=5 per category).
  */
 
-import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { startTestServer, getTestTokens, KNOWN_USERS } from './helpers/testServer.ts';

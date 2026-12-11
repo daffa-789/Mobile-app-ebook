@@ -12,7 +12,6 @@ register('./helpers/rn_loader.ts', import.meta.url);
 const ROOT_DIR = process.cwd();
 
 test('Mobile Auth Plumbing & Invariants Suite', async (t) => {
-  const clientPath = path.join(ROOT_DIR, 'mobile-app', 'src', 'api', 'client.ts');
   const authContextPath = path.join(ROOT_DIR, 'mobile-app', 'src', 'context', 'AuthContext.tsx');
   const verificationScreenPath = path.join(
     ROOT_DIR,

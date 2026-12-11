@@ -11,7 +11,7 @@ type Props = {
 /**
  * AdminHeader — Header bersih dan minimalis tanpa teks breadcrumb root.
  */
-export function AdminHeader({ user, onLogout, onOpenMenu, title }: Props) {
+export function AdminHeader({ user, onLogout, onOpenMenu }: Props) {
   const displayName = user?.name || user?.email || 'Administrator';
   const initials = displayName.slice(0, 2).toUpperCase();
 

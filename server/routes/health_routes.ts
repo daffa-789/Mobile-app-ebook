@@ -37,7 +37,7 @@ const midtransHealth = () => {
   };
 };
 
-healthRouter.get('/health', async (req, res) => {
+healthRouter.get('/health', async (_req, res) => {
   const dbHealth = await isDatabaseHealthy();
   res.status(dbHealth.ok ? 200 : 503).json({
     status: dbHealth.ok ? 'ok' : 'degraded',
@@ -65,11 +65,11 @@ healthRouter.get('/health', async (req, res) => {
 // mereka tetap wajib uninstall dulu (INSTALL_FAILED_UPDATE_INCOMPATIBLE).
 // Modul native TIDAK bisa dikirim lewat EAS Update: OTA hanya berlaku pada
 // runtime 0.2.0, yaitu setelah APK 0.2.0 terpasang.
-healthRouter.get('/download/apk', (req, res) => {
+healthRouter.get('/download/apk', (_req, res) => {
   res.redirect(302, '/unduh/wahidiyah-v0.2.1-hermes-32bit.apk');
 });
 
-healthRouter.get('/stats', requireAuth, requireAdmin, async (req, res) => {
+healthRouter.get('/stats', requireAuth, requireAdmin, async (_req, res) => {
   try {
     const supabase = requireSupabaseServer();
     const [

@@ -275,7 +275,6 @@ const s = StyleSheet.create({
     marginBottom: 12,
   },
   rowGap: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  headerTitle: { fontSize: 14, fontWeight: '800', color: '#14523A' },
   iconBtn: { padding: 6, borderRadius: 9, backgroundColor: '#F0E8DA' },
   inputBox: {
     flex: 1,
@@ -337,7 +336,6 @@ const s = StyleSheet.create({
     justifyContent: 'space-between',
     marginBottom: 6,
   },
-  boldTitle: { fontSize: 13, fontWeight: '800', color: '#1D1B17' },
   metaTxt: { fontSize: 11, color: '#7C756C', fontWeight: '600' },
   badge: { backgroundColor: '#DCEDE4', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8 },
   badgeTxt: { fontSize: 11, fontWeight: '800', color: '#14523A' },

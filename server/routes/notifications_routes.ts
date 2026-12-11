@@ -38,7 +38,7 @@ const isValidKey = (value: unknown): value is string =>
   value.length <= MAX_KEY_LENGTH &&
   /^[A-Za-z0-9_-]+=*$/.test(value);
 
-notificationsRouter.get('/notifications/public-key', (req, res) => {
+notificationsRouter.get('/notifications/public-key', (_req, res) => {
   res.json({
     success: true,
     enabled: isPushConfigured(),
@@ -125,7 +125,7 @@ notificationsRouter.post(
 
 notificationsRouter.get(
   '/notifications/status',
-  wrap(async (req, res) => {
+  wrap(async (_req, res) => {
     if (!isPushConfigured()) {
       return res.json({ success: true, enabled: false, subscribers: 0 });
     }

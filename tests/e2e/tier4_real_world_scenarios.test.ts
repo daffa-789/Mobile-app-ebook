@@ -8,7 +8,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import writeXlsxFile from 'write-excel-file/node';
-import { startTestServer, getTestTokens, KNOWN_USERS } from './helpers/testServer.ts';
+import { startTestServer, getTestTokens } from './helpers/testServer.ts';
 import { createTestSuite, assert, createMinimalPdfBuffer } from './helpers/testHelpers.ts';
 import { countPdfPages } from '../../server/lib/pdfPages.ts';
 

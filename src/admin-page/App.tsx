@@ -16,7 +16,6 @@ import { withToast, withToastSync } from '@lib/withToast';
 import { Toaster } from 'sonner';
 import { AdminLogin } from './features/admin/AdminLogin';
 import { LayoutDashboard, BookOpen, Users, CalendarDays, Activity } from 'lucide-react';
-import type { AdminUser } from '@lib/adminTypes';
 
 type AdminNavId = 'overview' | 'books' | 'users' | 'events' | 'logs';
 type UserUpdate = { role?: 'admin' | 'user'; is_pro?: boolean };

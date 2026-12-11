@@ -68,7 +68,7 @@ export const normalizeUser = (data: RawRecord = {}) => {
 
 /** Bentuk minimum yang dibutuhkan userSignature — field opsional agar
  * bisa dipakai untuk AdminUser (id string|null) maupun hasil normalizeUser. */
-export type UserSignatureInput = {
+type UserSignatureInput = {
   id?: string | null;
   name?: string | null;
   email?: string | null;

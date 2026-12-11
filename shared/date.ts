@@ -47,7 +47,7 @@ const YMD_FORMATTER = new Intl.DateTimeFormat('en-CA', {
 const wibParts = (date: Date): Record<string, string> =>
   Object.fromEntries(PARTS_FORMATTER.formatToParts(date).map(({ type, value }) => [type, value]));
 
-export function formatYMD(year: number, monthIndex: number, day: number) {
+function formatYMD(year: number, monthIndex: number, day: number) {
   const y = String(year);
   const m = String(monthIndex + 1).padStart(2, '0');
   const d = String(day).padStart(2, '0');

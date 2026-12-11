@@ -1,4 +1,3 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { API_CONFIG } from '../config/constants.ts';
 import { getSessionToken } from '../lib/sessionToken.ts';
 

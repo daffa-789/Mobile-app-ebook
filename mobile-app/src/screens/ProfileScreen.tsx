@@ -266,35 +266,6 @@ const styles = StyleSheet.create({
     paddingTop: 28,
     paddingBottom: 96,
   },
-  header: {
-    marginBottom: 16,
-  },
-  headerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  headerTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#1D1B17',
-  },
-  proBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    backgroundColor: '#FBF4DC',
-    borderColor: '#E5C877',
-    borderWidth: 1,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 8,
-  },
-  proBadgeText: {
-    fontSize: 11,
-    fontWeight: 'bold',
-    color: '#7A5608',
-  },
   sectionWrap: {
     marginBottom: 20,
   },

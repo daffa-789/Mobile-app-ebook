@@ -58,7 +58,7 @@ usersRouter.get(
   '/users',
   requireAuth,
   requireAdmin,
-  wrap(async (req, res) => {
+  wrap(async (_req, res) => {
     res.json({ success: true, users: await listUsers() });
   }),
 );

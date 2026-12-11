@@ -119,7 +119,7 @@ export const EventCalendarPanel = ({
             <div className="w-full flex items-center justify-center gap-1 mb-1">
               {hasEvents && (
                 <div className="flex items-center gap-0.5">
-                  {dayEvents.slice(0, 3).map((evt, eIdx) => {
+                  {dayEvents.slice(0, 3).map((_, eIdx) => {
                     return (
                       <span
                         key={eIdx}

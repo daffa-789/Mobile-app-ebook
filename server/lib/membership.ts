@@ -65,9 +65,6 @@ const planDaysFromPeriod = (period: unknown): number => {
   return DEFAULT_PLAN_DAYS;
 };
 
-const expiresAtFromNow = (days = DEFAULT_PLAN_DAYS, from = new Date()): string =>
-  new Date(from.getTime() + days * 86400000).toISOString();
-
 const generateRefNo = (): string => `0000${crypto.randomInt(10000000, 100000000)}`;
 
 const throwIfDatabaseError = (

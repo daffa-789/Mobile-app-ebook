@@ -41,9 +41,9 @@ type PdfTextPosition = {
   height: number;
 };
 
-export const EXTRACTABLE_EXTS = new Set(['pdf', 'docx', 'doc']);
+const EXTRACTABLE_EXTS = new Set(['pdf', 'docx', 'doc']);
 export const MAX_EXTRACT_BYTES = 25 * 1024 * 1024;
-export const MAX_PDF_PAGES = 300;
+const MAX_PDF_PAGES = 300;
 /* Batas teks hasil ekstraksi. Berkas .docx adalah ZIP: 25 MB terkompresi
  * bisa mengembang jadi ratusan MB teks setelah dekompresi, lalu dipaginasi
  * dan ditulis ke database per halaman. Potong di sini supaya satu berkas
@@ -169,7 +169,7 @@ export function joinPdfTextItems(items: unknown): string {
 }
 
 /** Ekstrak teks per halaman PDF. Halaman kosong tetap disertakan agar nomor halaman akurat. */
-export async function extractPdfPages(
+async function extractPdfPages(
   buffer: Buffer | Uint8Array | ArrayBuffer | null | undefined,
   { maxPages = MAX_PDF_PAGES }: { maxPages?: number } = {},
 ) {

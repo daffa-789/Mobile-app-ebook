@@ -15,7 +15,8 @@
  */
 
 import path from 'path';
-import { splitInputPages } from '../../shared/textSearch.ts';
+import { htmlToPlainText, splitInputPages } from '../../shared/textSearch.ts';
+import { sanitizeHtml } from './sanitizeHtml.ts';
 import { createServiceError } from './errors.ts';
 import { loadPdfjs } from './pdfjsRuntime.ts';
 import { logger } from '../logger.ts';
@@ -230,13 +231,27 @@ export async function extractPdfPages(
 }
 
 /** Ekstrak teks DOCX memakai mammoth, lalu dipaginasi seperti naskah tempelan admin. */
-export async function extractDocxPages(buffer: Buffer) {
+export /**
+ * Ekstraksi DOCX.
+ *
+ * WAJIB lewat jalur yang sama dengan pembaca: mammoth.convertToHtml →
+ * sanitizeHtml → htmlToPlainText → splitInputPages.
+ *
+ * Sebelumnya dipakai mammoth.extractRawText, yang memberi paragraf terpisah
+ * satu baris (\n). Pembaca memakai HTML → teks polos dengan paragraf
+ * terpisah dua baris (\n\n). Karena pemisah paragraf berbeda, paginasi
+ * server dan pembaca sama sekali tidak cocok: satu DOCX bisa jadi 1 halaman
+ * di indeks tapi 7 halaman di pembaca. Akibatnya nomor halaman dari
+ * /api/books/:id/search menunjuk halaman yang salah, lompat mendarat di
+ * halaman tanpa kata itu, dan sorotan kuning tidak pernah terlihat.
+ */
+async function extractDocxPages(buffer: Buffer) {
   let rawText = '';
   try {
     const mammothModule = await import('mammoth');
     const mammoth = mammothModule.default || mammothModule;
-    const result = await mammoth.extractRawText({ buffer });
-    const extracted = result?.value || '';
+    const result = await mammoth.convertToHtml({ buffer });
+    const extracted = htmlToPlainText(sanitizeHtml(result?.value || ''));
     if (extracted.length > MAX_EXTRACT_CHARS) {
       logger.warn('INDEX', 'Teks hasil ekstraksi dipotong', {
         panjang: extracted.length,

@@ -20,11 +20,6 @@ type SearchResult = ReturnType<typeof searchPages> & {
   indexed?: boolean;
 };
 
-type PagePreview = {
-  pageNumber: number;
-  text: string;
-};
-
 type BookSearchPanelProps = {
   visible: boolean;
   bookId: string;
@@ -60,7 +55,6 @@ export const BookSearchPanel = ({
   const [errorMsg, setErrorMsg] = useState('');
   const [result, setResult] = useState<SearchResult | null>(null);
   const [matchIdx, setMatchIdx] = useState(0);
-  const [preview, setPreview] = useState<PagePreview | null>(null);
 
   useEffect(() => {
     if (visible) {
@@ -70,7 +64,6 @@ export const BookSearchPanel = ({
 
   useEffect(() => {
     setResult(null);
-    setPreview(null);
     setErrorMsg('');
   }, [bookId]);
 
@@ -79,14 +72,12 @@ export const BookSearchPanel = ({
     onChangeQuery?.(q);
     if (!q) {
       setResult(null);
-      setPreview(null);
       setErrorMsg('');
       return;
     }
 
     setSearching(true);
     setErrorMsg('');
-    setPreview(null);
     try {
       let data: SearchResult;
       if (!isPdf && Array.isArray(localPages) && localPages.length > 0) {
@@ -126,21 +117,6 @@ export const BookSearchPanel = ({
     if (matches[next]) onJumpToPage?.(matches[next].pageNumber, activeQuery);
   };
 
-  const openPreview = async (item: SearchResult['matches'][number]) => {
-    if (item.pageText) {
-      setPreview({ pageNumber: item.pageNumber, text: item.pageText });
-      return;
-    }
-    try {
-      const res = await apiRequest(
-        `/api/books/${encodeURIComponent(bookId)}/pages/${item.pageNumber}`,
-      );
-      setPreview({ pageNumber: res.pageNumber, text: res.text });
-    } catch (err) {
-      setErrorMsg(getErrorMessage(err, 'Gagal memuat teks halaman.'));
-    }
-  };
-
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
       <View style={s.backdrop}>
@@ -173,7 +149,6 @@ export const BookSearchPanel = ({
                     onPress={() => {
                       setInputText('');
                       setResult(null);
-                      setPreview(null);
                       onChangeQuery?.('');
                       onApplyQuery?.('', null);
                     }}
@@ -203,34 +178,6 @@ export const BookSearchPanel = ({
                   menambahkan teks indeks.
                 </Text>
               </View>
-            ) : preview ? (
-              <View style={s.cardWrap}>
-                <View style={s.previewTop}>
-                  <TouchableOpacity onPress={() => setPreview(null)} style={s.rowGap}>
-                    <Feather name="arrow-left" size={14} color="#14523A" />
-                    <Text style={s.linkTxt}>Daftar Hasil</Text>
-                  </TouchableOpacity>
-                  <Text style={s.boldTitle}>Sorotan Hal. {preview.pageNumber}</Text>
-                  <TouchableOpacity
-                    style={s.smallGreenBtn}
-                    onPress={() => {
-                      onJumpToPage?.(preview.pageNumber, activeQuery);
-                      onClose?.();
-                    }}
-                  >
-                    <Text style={s.smallGreenTxt}>Buka Hal.</Text>
-                  </TouchableOpacity>
-                </View>
-                <ScrollView style={s.flex1}>
-                  <HighlightedText
-                    text={preview.text}
-                    query={activeQuery}
-                    style={s.previewBody}
-                    highlightStyle={undefined}
-                    numberOfLines={undefined}
-                  />
-                </ScrollView>
-              </View>
             ) : result ? (
               <View style={s.flex1}>
                 <View style={s.summaryBar}>
@@ -259,7 +206,7 @@ export const BookSearchPanel = ({
                       key={`pg-${item.pageNumber}`}
                       style={[s.card, idx === matchIdx && s.cardActive]}
                     >
-                      <View style={s.previewTop}>
+                      <View style={s.cardTop}>
                         <View style={s.badge}>
                           <Text style={s.badgeTxt}>Halaman {item.pageNumber}</Text>
                         </View>
@@ -285,10 +232,7 @@ export const BookSearchPanel = ({
                           }}
                         >
                           <Text style={s.smallGreenTxt}>Lompat Hal. {item.pageNumber}</Text>
-                        </TouchableOpacity>
-                        <TouchableOpacity style={s.yellowBtn} onPress={() => openPreview(item)}>
-                          <Text style={s.linkTxt}>Sorotan Penuh</Text>
-                        </TouchableOpacity>
+                        </TouchableOpacity>{' '}
                       </View>
                     </View>
                   ))}
@@ -387,16 +331,7 @@ const s = StyleSheet.create({
     gap: 7,
   },
   cardActive: { borderColor: '#B8860B', backgroundColor: '#FFFBEB' },
-  cardWrap: {
-    flex: 1,
-    marginTop: 10,
-    backgroundColor: '#FFFDF9',
-    borderRadius: 13,
-    borderWidth: 1,
-    borderColor: '#E4D9C6',
-    padding: 12,
-  },
-  previewTop: {
+  cardTop: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -415,13 +350,4 @@ const s = StyleSheet.create({
     borderRadius: 8,
   },
   smallGreenTxt: { color: '#FFF', fontSize: 11, fontWeight: '700' },
-  yellowBtn: {
-    backgroundColor: '#FEF9C3',
-    borderWidth: 1,
-    borderColor: '#FDE047',
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 8,
-  },
-  previewBody: { fontSize: 14, lineHeight: 24, color: '#1D1B17' },
 });

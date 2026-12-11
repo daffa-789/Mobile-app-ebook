@@ -36,11 +36,6 @@ type ReaderScreenProps = {
   initialPage?: number;
 };
 
-type PagePreview = {
-  pageNumber: number;
-  text: string;
-};
-
 export const ReaderScreen = ({
   book,
   onBack,
@@ -72,8 +67,6 @@ export const ReaderScreen = ({
 
   const [searchVisible, setSearchVisible] = useState(false);
   const [activeSearchQuery, setActiveSearchQuery] = useState(initialSearchQuery || '');
-  const [pageHighlightModal, setPageHighlightModal] = useState<PagePreview | null>(null);
-  const [pageHighlightLoading, setPageHighlightLoading] = useState(false);
 
   const isPdf =
     String(book?.file_type || '').toLowerCase() === 'pdf' ||
@@ -198,20 +191,6 @@ export const ReaderScreen = ({
     setSearchVisible(true);
   };
 
-  /* Ambil teks terindeks satu halaman untuk ditampilkan dengan sorotan kuning. */
-  const loadPageHighlight = async (pageNumber: number) => {
-    if (!book?.id) return;
-    setPageHighlightLoading(true);
-    try {
-      const res = await apiRequest(`/api/books/${encodeURIComponent(book.id)}/pages/${pageNumber}`);
-      setPageHighlightModal({ pageNumber: res.pageNumber, text: res.text });
-    } catch (_) {
-      setPageHighlightModal(null);
-    } finally {
-      setPageHighlightLoading(false);
-    }
-  };
-
   const handleJumpToPage = (pageNum: number, queryText: string) => {
     const target = Math.max(1, Number(pageNum) || 1);
     if (typeof queryText === 'string') {
@@ -222,9 +201,9 @@ export const ReaderScreen = ({
       setPdfCurrentPage(target);
       pdfRef.current?.setPage(target);
       /* Halaman PDF adalah gambar hasil render — tak ada lapisan teks yang bisa
-       * disorot kuning. Karena itu lompatan TIDAK memunculkan kotak "Teks
-       * Terindeks": kotak itu hanya dibuka lewat tombol "Sorotan Hal." di bilah
-       * atas, supaya layar baca tetap bersih. */
+       * disorot kuning. Karena itu pembaca PDF tak punya kotak teks terindeks
+       * sama sekali: lompatan hanya memindahkan halaman, dan bilah atas cukup
+       * menampilkan kata kunci aktif beserta tombol "Tutup teks". */
     } else {
       /* Jangan dijepit ke totalPages di sini. Saat naskah belum selesai
        * dimuat, totalPages masih 1 sehingga lompatan mendarat di halaman 1
@@ -232,15 +211,6 @@ export const ReaderScreen = ({
        * terjadi saat render lewat safeCurrentPage. */
       setCurrentPage(target);
     }
-  };
-
-  const openCurrentPdfPageHighlight = async () => {
-    if (!book?.id) return;
-    if (pageHighlightModal?.pageNumber === pdfCurrentPage) {
-      setPageHighlightModal(null);
-      return;
-    }
-    await loadPageHighlight(pdfCurrentPage);
   };
 
   const increaseFont = () => setFontSize((f) => Math.min(f + 2, 26));
@@ -320,48 +290,13 @@ export const ReaderScreen = ({
             </Text>
             <View style={styles.activeSearchActions}>
               <TouchableOpacity
-                onPress={openCurrentPdfPageHighlight}
-                style={styles.stripActionBtn}
+                onPress={() => setActiveSearchQuery('')}
+                style={styles.stripCloseBtn}
                 activeOpacity={0.8}
               >
-                <Text style={styles.stripActionBtnText}>
-                  {pageHighlightLoading
-                    ? 'Memuat...'
-                    : pageHighlightModal?.pageNumber === pdfCurrentPage
-                      ? 'Tutup Teks'
-                      : `Sorotan Hal ${pdfCurrentPage}`}
-                </Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                onPress={() => {
-                  setActiveSearchQuery('');
-                  setPageHighlightModal(null);
-                }}
-                style={styles.stripClearBtn}
-              >
-                <Feather name="x" size={14} color="#854D0E" />
+                <Text style={styles.stripCloseBtnText}>Tutup teks</Text>
               </TouchableOpacity>
             </View>
-          </View>
-        ) : null}
-
-        {pageHighlightModal ? (
-          <View style={styles.pdfHighlightBox}>
-            <View style={styles.pdfHighlightHeader}>
-              <Text style={styles.pdfHighlightTitle}>
-                Teks Terindeks Halaman {pageHighlightModal.pageNumber}
-              </Text>
-              <TouchableOpacity onPress={() => setPageHighlightModal(null)}>
-                <Feather name="x" size={16} color="#1D1B17" />
-              </TouchableOpacity>
-            </View>
-            <ScrollView style={styles.pdfHighlightScroll}>
-              <HighlightedText
-                text={pageHighlightModal.text || 'Teks halaman ini kosong.'}
-                query={activeSearchQuery}
-                style={styles.pdfHighlightBody}
-              />
-            </ScrollView>
           </View>
         ) : null}
 
@@ -687,32 +622,18 @@ const styles = StyleSheet.create({
   stripClearBtn: {
     padding: 4,
   },
-  pdfHighlightBox: {
-    maxHeight: 220,
+  stripCloseBtn: {
     backgroundColor: '#FFFDF9',
-    borderBottomWidth: 1,
-    borderBottomColor: '#E4D9C6',
-    paddingHorizontal: 14,
-    paddingVertical: 10,
+    borderWidth: 1,
+    borderColor: '#E4D9C6',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 8,
   },
-  pdfHighlightHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 6,
-  },
-  pdfHighlightTitle: {
-    fontSize: 12,
+  stripCloseBtnText: {
+    fontSize: 11,
     fontWeight: '800',
-    color: '#14523A',
-  },
-  pdfHighlightScroll: {
-    maxHeight: 168,
-  },
-  pdfHighlightBody: {
-    fontSize: 13,
-    lineHeight: 20,
-    color: '#1D1B17',
+    color: '#854D0E',
   },
   searchIconBtn: {
     padding: 6,

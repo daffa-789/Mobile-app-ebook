@@ -32,9 +32,9 @@ const readerSrc = () => read('mobile-app/src/screens/ReaderScreen.tsx');
 /** Ambil blok lompatan halaman beserta helper pemuat sorotan. */
 function jumpBlock() {
   const src = readerSrc();
-  const start = src.indexOf('const loadPageHighlight');
+  const start = src.indexOf('const handleJumpToPage');
   const end = src.indexOf('const increaseFont');
-  assert.ok(start > 0, 'helper pemuat sorotan halaman harus ada');
+  assert.ok(start > 0, 'blok lompatan harus ada');
   assert.ok(end > start, 'blok lompatan harus ada');
   return src.slice(start, end);
 }
@@ -54,31 +54,31 @@ test('navigasi halaman memakai nomor yang sudah dijepit saat render', () => {
   assert.match(src, /onPress=\{\(\) => setCurrentPage\(Math\.max\(safeCurrentPage - 1, 1\)\)\}/);
 });
 
-test('kotak "Teks Terindeks" tidak muncul otomatis saat lompatan', () => {
-  const block = jumpBlock();
-  const lompatan = block.slice(
-    block.indexOf('const handleJumpToPage'),
-    block.indexOf('const openCurrentPdfPageHighlight'),
-  );
+test('kotak "Teks Terindeks" dihapus dari pembaca PDF', () => {
+  const src = readerSrc();
+  assert.ok(!src.includes('pdfHighlightBox'), 'kotak teks terindeks tidak boleh ada');
+  assert.ok(!src.includes('Teks Terindeks'), 'judul kotak tidak boleh muncul');
+  assert.ok(!src.includes('loadPageHighlight'), 'tak ada lagi pemuatan teks terindeks halaman');
   assert.ok(
-    !/loadPageHighlight\(/.test(lompatan),
-    'kotak teks terindeks hanya boleh dibuka lewat tombol, bukan mendadak saat lompatan',
+    !/\/pages\/\$\{/.test(src),
+    'aplikasi tak boleh memanggil endpoint halaman - kotaknya sudah dibuang',
   );
+  assert.ok(!src.includes('Sorotan Hal'), 'tombol "Sorotan Hal." ikut dibuang');
+});
+
+test('bilah sorotan PDF ditutup lewat tombol "Tutup teks"', () => {
+  const src = readerSrc();
+  assert.match(src, /Tutup teks/);
   assert.match(
-    block,
-    /const loadPageHighlight = async \(pageNumber: number\)/,
-    'helper pemuat sorotan halaman tetap ada untuk tombol manual',
+    src,
+    /onPress=\{\(\) => setActiveSearchQuery\(''\)\}/,
+    'tombol harus menghentikan kata kunci aktif',
   );
-  assert.match(
-    block,
-    /await loadPageHighlight\(pdfCurrentPage\)/,
-    'tombol "Sorotan Hal." tetap membuka kotak',
-  );
-  assert.match(
-    block,
-    /setActiveSearchQuery\(queryText\)/,
-    'lompatan harus mengaktifkan kata kunci',
-  );
+});
+
+test('lompatan tetap mengaktifkan kata kunci supaya lompatan berikutnya tepat', () => {
+  const block = jumpBlock();
+  assert.match(block, /setActiveSearchQuery\(queryText\)/);
 });
 
 test('halaman tujuan lompatan memuat kata yang dicari dan tersorot kuning', () => {

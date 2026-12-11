@@ -124,4 +124,29 @@ test('Mobile Catalog Synchronization & Helpers Suite', async (t) => {
     assert.ok(fallback.includes('JUDUL: Panduan Sholawat'));
     assert.ok(fallback.includes('PDF'));
   });
+
+  await t.test('10. URL sampul dibangun ulang dari id, bukan URL absolut lama di cache', () => {
+    /* Katalog tersimpan di perangkat sudah ternormalisasi (URL absolut).
+     * Kalau cache itu ditulis saat app menunjuk host lain (mis. IP LAN saat
+     * dev), sampul tak termuat dan kartu katalog tampil kosong. */
+    const stale = normalizeBook({
+      id: 'buku-cache-lama',
+      title: 'Kitab',
+      cover_url: 'http://192.168.1.68:5000/api/books/buku-cache-lama/thumbnail',
+    });
+    if (!stale) throw new Error('Expected the book to normalize.');
+    assert.ok(
+      !stale.cover_url?.includes('192.168.1.68'),
+      'URL absolut lama di cache tak boleh dipakai',
+    );
+    assert.ok(stale.cover_url?.includes('/books/buku-cache-lama/thumbnail'));
+
+    const fresh = normalizeBook({
+      id: 'buku-baru',
+      title: 'Kitab',
+      cover_path: '/api/books/buku-baru/thumbnail?v=2026-12-11T21%3A32%3A25.041%2B07%3A00',
+    });
+    if (!fresh) throw new Error('Expected the book to normalize.');
+    assert.ok(fresh.cover_url?.includes('?v='), 'versi sampul dari server harus ikut');
+  });
 });

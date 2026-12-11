@@ -74,16 +74,19 @@ export function normalizeBook(raw: unknown, index = 0): Book | null {
 
   /* URL thumbnail cover. Server mengirim `cover_path` (path relatif ke API)
    * supaya payload base64 sampul tak ikut terkirim di setiap daftar buku —
-   * React Native butuh URL absolut, jadi path-nya absolut-kan di sini. */
+   * React Native butuh URL absolut, jadi path-nya absolut-kan di sini.
+   *
+   * URL selalu dibangun ulang dari id buku, bukan diambil apa adanya: katalog
+   * yang tersimpan di perangkat sudah ternormalisasi (URL absolut), sehingga
+   * cache lama bisa menunjuk host lain (mis. IP LAN saat dev) → sampul tak
+   * termuat dan kartu katalog tampil kosong. Query versi dari server
+   * (`?v=<updated_at>`) tetap dipakai agar sampul baru langsung terambil. */
   const rawCoverUrl = raw.cover_path || raw.cover_url || raw.thumbnail_url;
-  const coverUrl =
-    typeof rawCoverUrl === 'string'
-      ? rawCoverUrl.startsWith('/')
-        ? absoluteApiUrl(rawCoverUrl.replace(/^\/api/, ''))
-        : rawCoverUrl
-      : id
-        ? absoluteApiUrl(`/books/${id}/thumbnail`)
-        : null;
+  const coverVersion =
+    typeof rawCoverUrl === 'string' && rawCoverUrl.includes('?')
+      ? rawCoverUrl.slice(rawCoverUrl.indexOf('?'))
+      : '';
+  const coverUrl = id ? absoluteApiUrl(`/books/${id}/thumbnail${coverVersion}`) : null;
 
   /* Server mengirim `content_extension` (bukan `file_type`). Tanpa ini semua
    * PDF terbaca sebagai "txt" dan pembaca bisa salah memilih mode dokumen. */

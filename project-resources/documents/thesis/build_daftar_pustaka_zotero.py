@@ -39,6 +39,8 @@ EXCLUDE_TAGS = {"exclude-daftar-pustaka", "exclude", "tidak-dicitasi"}
 # Setelah item diberi tag di Zotero, baris ini boleh dihapus.
 EXCLUDE_TITLE_KEYWORDS = ("Implementasi Progressive Web Apps",)
 STYLE = "puebi"                 # "puebi" (bawaan) atau nama berkas .csl
+# Catatan: repositori resmi Zotero tidak punya gaya "PUEBI"; padanan resmi
+# berbahasa Indonesia adalah institut-pertanian-bogor (IPB PPKI Edisi ke-3).
 STYLE_DIR = os.path.join(HERE, "styles")
 DOCX = os.path.join(HERE, "Doc1_BAB1_Zotero_IEEE.docx")
 PDF = os.path.join(HERE, "Doc1_BAB1_Zotero_IEEE.pdf")
@@ -520,7 +522,7 @@ def main():
               "Vol. X (Y): hal. Z. DOI)")
         for f in sorted(os.listdir(STYLE_DIR)):
             if f.lower().endswith(".csl"):
-                print("  %-15s berkas CSL resmi" % f)
+                print("  %-32s berkas CSL (repositori resmi Zotero)" % f)
         return 0
 
     style = args.style or STYLE

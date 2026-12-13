@@ -29,13 +29,25 @@ python build_daftar_pustaka_zotero.py --style ipb.csl --check    # bandingkan, t
 | Gaya | Hasil |
 |---|---|
 | `puebi` (bawaan) | PUEBI: Nama, Inisial (Tahun). "Judul". *Jurnal*. Vol. X (Y): hal. Z. DOI |
-| `ipb.csl` | IPB PPKI 4 (Bahasa Indonesia) |
+| `institut-pertanian-bogor.csl` | IPB PPKI Edisi ke-3 (Bahasa Indonesia) - padanan resmi PUEBI |
 | `ieee.csl` | IEEE Reference Guide (bernomor [1], bahasa Inggris) |
 | `apa.csl` | APA 7th edition |
+
+Berkas CSL di `styles/` diambil dari **repositori resmi Zotero**
+(`zotero.org/styles/...`), hash-nya sama persis dengan berkas yang terpasang
+di `C:\Users\Daffa\Zotero\styles\`.
 
 Mesin CSL: `pip install citeproc-py`. Tanpa paket itu, hanya `puebi` yang bisa
 dipakai. Gaya lain bisa diambil dari https://www.zotero.org/styles lalu
 diletakkan di folder `styles/`.
+
+**Soal gaya "PUEBI"**: repositori gaya resmi Zotero **tidak punya** gaya
+bernama PUEBI (dicek: `indonesia.csl`, `indonesian.csl`, `ipb.csl`,
+`puebi.csl` semuanya 404). Yang tersedia dan paling mendekati PUEBI adalah
+**IPB PPKI Edisi ke-3** (`institut-pertanian-bogor`), gaya Bahasa Indonesia
+berbasis PUEBI. Tapi naskah resmi tetap memakai formatter `puebi` bawaan
+skrip, karena output persis seperti pedoman Uniwa: "Nama, Inisial (Tahun)" +
+daftar pustaka alfabetis tanpa nomor.
 
 Naskah tetap memakai **puebi** karena pedoman Uniwa meminta daftar pustaka
 alfabetis tanpa nomor.
@@ -89,8 +101,11 @@ python test_live_end_to_end.py "http://www.zotero.org/styles/institut-pertanian-
 Catatan: `ZOTERO_PREF_1`/`ZOTERO_PREF_2` di `docProps/custom.xml` menyimpan
 id gaya + session Zotero (dipotong 255 karakter per properti, sama seperti
 format resmi plugin Word). Gaya bawaan versi live:
-`institut-pertanian-bogor` (IPB PPKI Edisi 3, Bahasa Indonesia) - padanan
-PUEBI yang tersedia di repositori gaya Zotero.
+`institut-pertanian-bogor` (IPB PPKI Edisi ke-3, Bahasa Indonesia) - padanan
+PUEBI yang tersedia di repositori resmi Zotero. Gaya bisa diganti bebas dari
+*Document Preferences*; daftar gaya yang muncul berasal dari Zotero
+(Manage Styles -> Official Repository). Gaya literal "PUEBI" memang tidak
+ada di sana.
 
 **Penting**: skrip `build_daftar_pustaka_zotero.py` sengaja **tidak** menimpa
 field Zotero yang hidup. Kalau naskah yang sedang dikerjakan punya field live,

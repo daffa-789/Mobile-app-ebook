@@ -31,6 +31,22 @@ client_secret_*.json
 # Materi non-aplikasi; simpan di Drive/Storage, bukan riwayat Git.
 /project-resources/
 
+# Data buku (naskah & sampul) - repo ini publik, berkas ini TIDAK boleh
+# ter-push. Aslinya tetap di project-resources/books/ (lokal) dan diunggah ke
+# Supabase Storage lewat panel admin. .githooks/pre-commit menolak commit-nya,
+# termasuk saat di-`git add -f`.
+project-resources/books/
+project-resources/assets/
+project-resources/design/
+public/naskah/
+naskah/
+sampul.*
+*/sampul.*
+*.epub
+*.mobi
+*.azw3
+*.djvu
+
 # API keys, provider credentials, certificates, and local secret stores
 secrets/
 credentials/

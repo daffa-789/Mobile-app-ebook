@@ -1,0 +1,42 @@
+#!/bin/sh
+# Tolak commit yang membawa data buku (naskah & sampul).
+#
+# Repo ini PUBLIK. Naskah buku dan gambar sampul tidak boleh ikut ter-push;
+# berkas aslinya cukup ada di project-resources/books/ (di-gitignore) dan di
+# Supabase Storage. Hook ini menjaga agar `git add -f` yang tidak sengaja
+# tidak bisa menyelundupkan berkas itu ke riwayat.
+#
+# Dipasang lewat: git config core.hooksPath .githooks
+# Dilewati (hanya bila benar-benar sadar): git commit --no-verify
+
+bad=""
+
+staged=$(git diff --cached --name-only --diff-filter=ACMR)
+
+for f in $staged; do
+    case "$f" in
+        project-resources/books/*|project-resources/assets/*|project-resources/design/*)
+            bad="$bad $f" ;;
+        public/naskah/*|naskah/*|storage/*)
+            bad="$bad $f" ;;
+        */sampul.*|sampul.*|*/cover-buku.*)
+            bad="$bad $f" ;;
+        *.epub|*.mobi|*.azw3|*.djvu)
+            bad="$bad $f" ;;
+    esac
+done
+
+if [ -n "$bad" ]; then
+    echo ""
+    echo "COMMIT DITOLAK: berkas berikut berisi data buku / sampul." >&2
+    for f in $bad; do echo "   - $f" >&2; done
+    echo "" >&2
+    echo "Repo ini publik. Keluarkan berkas itu dari commit:" >&2
+    echo "   git restore --staged <berkas>" >&2
+    echo "Naskah & sampul cukup disimpan di project-resources/books/ (lokal)" >&2
+    echo "dan diunggah lewat panel admin ke Supabase Storage." >&2
+    echo "" >&2
+    exit 1
+fi
+
+exit 0

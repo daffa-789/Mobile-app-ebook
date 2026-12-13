@@ -73,7 +73,7 @@ test('versionCode naik di atas build JSC v0.1.2 yang cacat (4)', () => {
 });
 
 test('unduh terjadi langsung dari domain sendiri (same-origin), bukan ke GitHub', () => {
-  const apkPath = '/unduh/wahidiyah-v0.2.1-hermes-32bit.apk';
+  const apkPath = '/unduh/wahidiyah-v0.2.2-hermes-32bit.apk';
   const jscArtifact = 'xA4OBPWr4r68oBF-zo0p9olad0QSUX0bR4vsbf7pX-s.apk';
   const nextConfig = fs.readFileSync(path.join(root, 'next.config.ts'), 'utf8');
   const sources = {
@@ -115,9 +115,9 @@ test('unduh terjadi langsung dari domain sendiri (same-origin), bukan ke GitHub'
   assert.match(nextConfig, /application\/vnd\.android\.package-archive/);
 });
 
-test('rilis 0.2.1 mempertahankan Hermes V1, minSdk 24, dan plugin fitur', () => {
-  assert.equal(appJson.expo.version, '0.2.1', 'versi rilisan harus 0.2.1');
-  assert.equal(appJson.expo.android.versionCode, 13, 'versionCode rilis final harus 13');
+test('rilis 0.2.2 mempertahankan Hermes V1, minSdk 24, dan plugin fitur', () => {
+  assert.equal(appJson.expo.version, '0.2.2', 'versi rilisan harus 0.2.2');
+  assert.equal(appJson.expo.android.versionCode, 14, 'versionCode rilis final harus 14');
   assert.ok(appJson.expo.android.versionCode > 4);
 
   const buildProperties = pluginOptions(appJson.expo.plugins, 'expo-build-properties');
@@ -130,8 +130,9 @@ test('rilis 0.2.1 mempertahankan Hermes V1, minSdk 24, dan plugin fitur', () => 
     'expo-build-properties',
     'expo-font',
     '@react-native-google-signin/google-signin',
+    'react-native-pdf-jsi',
   ]) {
-    assert.ok(plugins.includes(plugin), `${plugin} tidak boleh hilang dari build 0.2.1`);
+    assert.ok(plugins.includes(plugin), `${plugin} tidak boleh hilang dari build 0.2.2`);
   }
   assert.equal(appJson.expo.jsEngine, undefined, 'jsEngine jsc tidak didukung SDK 58');
   assert.equal(appJson.expo.runtimeVersion?.policy, 'appVersion');

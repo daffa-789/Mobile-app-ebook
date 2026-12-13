@@ -107,8 +107,13 @@ test('layar di luar pembaca tetap bebas difoto', () => {
 test('pembaca PDF native dan Hermes V1 tidak boleh regresi', () => {
   const src = reader();
   const pdfBranch = src.slice(src.indexOf('\n  if (isPdf) {\n'));
-  assert.match(pdfBranch, /trustAllCerts=\{false\}/, 'trust store sistem wajib dipakai');
-  assert.match(pdfBranch, /source=\{\{ uri: pdfUrl \}\}/, 'PDF tetap dari signed URL');
+  assert.match(pdfBranch, /<PdfView\b/, 'PDF dirender PdfView dari react-native-pdf-jsi');
+  assert.ok(!pdfBranch.includes('trustAllCerts'), 'trustAllCerts dihapus di pustaka baru');
+  assert.match(
+    pdfBranch,
+    /source=\{\{ uri: pdfUrl, cache: 'session' \}\}/,
+    'PDF tetap dari signed URL',
+  );
   assert.ok(!pdfBranch.includes('expo-web-browser'), 'PDF tidak boleh dibuka di browser');
   assert.match(pdfBranch, /paddingTop: 24/, 'ruang atas bilah Kembali tidak boleh hilang');
 
@@ -117,13 +122,13 @@ test('pembaca PDF native dan Hermes V1 tidak boleh regresi', () => {
   assert.notEqual(buildProps?.android?.useHermesV1, false);
 });
 
-test('modul native menaikkan versi & runtime 0.2.1', () => {
-  assert.equal(appJson.expo.version, '0.2.1');
-  assert.equal(appJson.expo.android.versionCode, 13);
+test('modul native menaikkan versi & runtime 0.2.2', () => {
+  assert.equal(appJson.expo.version, '0.2.2');
+  assert.equal(appJson.expo.android.versionCode, 14);
   assert.deepEqual(appJson.expo.runtimeVersion, { policy: 'appVersion' });
   assert.match(
     read('mobile-app/src/config/constants.ts'),
-    /export const APP_VERSION = '0\.2\.1'/,
+    /export const APP_VERSION = '0\.2\.2'/,
     'versi di layar Profil harus sama dengan expo.version',
   );
 });

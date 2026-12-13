@@ -12,7 +12,13 @@ import {
 import { Feather } from '@expo/vector-icons';
 /* Reader PDF native: berkas dirender di dalam aplikasi (bukan Chrome Custom
  * Tab), sehingga tidak ada bilah alamat maupun tombol unduh bawaan browser. */
-import Pdf, { type PdfError, type PdfRef } from 'react-native-pdf';
+import {
+  PdfView,
+  usePdfDocument,
+  type PdfError,
+  type PdfHighlight,
+  type PdfViewRef,
+} from 'react-native-pdf-jsi';
 /* Proteksi isi buku: FLAG_SECURE hanya selama layar pembaca terbuka, untuk
  * SEMUA format naskah (PDF sekarang, DOCX/TXT kelak). Hook resmi menyalakan
  * pencegahan saat komponen dipasang dan melepasnya otomatis saat unmount,
@@ -48,15 +54,22 @@ export const ReaderScreen = ({
   usePreventScreenCapture('wahidiyah-reader');
 
   const { isDownloaded, downloadBook, deleteDownloadedBook } = useBooks();
-  const pdfRef = useRef<PdfRef | null>(null);
+  const pdfRef = useRef<PdfViewRef | null>(null);
+  /* Halaman tujuan terakhir yang diminta pengguna. Disimpan di ref karena
+   * PdfView memakai penomoran halaman 0-based dan `goToPage` diabaikan
+   * sebelum dokumen selesai dimuat. */
+  const pdfPendingPage = useRef(Math.max(1, Number(initialPage) || 1));
 
   const [pdfUrl, setPdfUrl] = useState<string | null>(null);
   const [pdfStatus, setPdfStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle');
   const [pdfError, setPdfError] = useState('');
   const [pdfReloadToken, setPdfReloadToken] = useState(0);
-  const [pdfTargetPage, setPdfTargetPage] = useState(Math.max(1, Number(initialPage) || 1));
   const [pdfCurrentPage, setPdfCurrentPage] = useState(Math.max(1, Number(initialPage) || 1));
   const [pdfTotalPages, setPdfTotalPages] = useState(0);
+  /* Sorotan kuning pada teks halaman PDF. Koordinat diambil langsung dari
+   * `searchText` (PDFium), satuan titik PDF dari pojok kiri atas halaman. */
+  const [pdfHighlights, setPdfHighlights] = useState<PdfHighlight[]>([]);
+  const [pdfMatchCount, setPdfMatchCount] = useState(0);
 
   const [fontSize, setFontSize] = useState(16);
   const [currentPage, setCurrentPage] = useState(Math.max(1, Number(initialPage) || 1));
@@ -74,6 +87,14 @@ export const ReaderScreen = ({
       .toLowerCase()
       .endsWith('.pdf');
   const downloaded = isDownloaded(book.id);
+
+  /* Dokumen PDF dibuka sekali lewat usePdfDocument agar teksnya bisa dicari
+   * langsung di perangkat (PDFium). Dokumen tersebut sama dengan yang
+   * digambar PdfView, sehingga kotak sorotan langsung cocok dengan halaman
+   * yang tampil di layar. */
+  const { document: pdfDocument } = usePdfDocument(
+    isPdf && pdfUrl ? { uri: pdfUrl, cache: 'session' } : null,
+  );
 
   useEffect(() => {
     if (!isPdf || !book?.id) {
@@ -114,6 +135,37 @@ export const ReaderScreen = ({
       isMounted = false;
     };
   }, [book?.id, isPdf, pdfReloadToken]);
+
+  /* Sorotan kuning di dalam halaman PDF: kata atau kalimat dicari pada teks
+   * asli dokumen (bukan pada cuplikan indeks server), lalu kotak sorot dikirim
+   * ke PdfView. Semua kemunculan di seluruh dokumen ditandai, seperti pencarian
+   * pada pembaca PDF desktop. */
+  useEffect(() => {
+    const term = String(activeSearchQuery || '').trim();
+    if (!isPdf || !pdfDocument || !term) {
+      setPdfHighlights([]);
+      setPdfMatchCount(0);
+      return undefined;
+    }
+
+    let cancelled = false;
+    pdfDocument
+      .searchText(term, 0, Math.max(0, pdfDocument.pageCount - 1))
+      .then((results) => {
+        if (cancelled) return;
+        setPdfHighlights(results.map((item) => ({ page: item.page, rect: item.rect })));
+        setPdfMatchCount(results.length);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setPdfHighlights([]);
+        setPdfMatchCount(0);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activeSearchQuery, isPdf, pdfDocument]);
 
   // Ambil konten naskah dari cache lokal atau server /api/books/:id/html
   useEffect(() => {
@@ -197,13 +249,11 @@ export const ReaderScreen = ({
       setActiveSearchQuery(queryText);
     }
     if (isPdf) {
-      setPdfTargetPage(target);
+      /* PdfView memakai halaman 0-based, sedangkan nomor halaman pada
+       * antarmuka dan hasil pencarian server tetap 1-based. */
+      pdfPendingPage.current = target;
       setPdfCurrentPage(target);
-      pdfRef.current?.setPage(target);
-      /* Halaman PDF adalah gambar hasil render — tak ada lapisan teks yang bisa
-       * disorot kuning. Karena itu pembaca PDF tak punya kotak teks terindeks
-       * sama sekali: lompatan hanya memindahkan halaman, dan bilah atas cukup
-       * menampilkan kata kunci aktif beserta tombol "Tutup teks". */
+      pdfRef.current?.goToPage(target - 1, { animated: true });
     } else {
       /* Jangan dijepit ke totalPages di sini. Saat naskah belum selesai
        * dimuat, totalPages masih 1 sehingga lompatan mendarat di halaman 1
@@ -247,17 +297,14 @@ export const ReaderScreen = ({
 
   if (isPdf) {
     const handlePdfError = (error: PdfError) => {
-      const message =
-        typeof error === 'string' ? error : error?.message || 'Berkas PDF tidak dapat ditampilkan.';
+      const message = error?.message || 'Berkas PDF tidak dapat ditampilkan.';
       setPdfError(message);
       setPdfStatus('error');
     };
 
-    /* react-native-pdf memakai `trustAllCerts: true` sebagai bawaan, yang
-     * diteruskan ke react-native-blob-util sebagai `trusty: true`. blob-util
-     * 1.1.1 tidak lagi menyediakan trust manager sendiri, sehingga unduhan
-     * gagal dengan "Use of own trust manager but none defined". URL Supabase
-     * bersertifikat CA tepercaya → cukup pakai trust store sistem. */
+    /* react-native-pdf-jsi mengunduh berkas lewat cache native memakai
+     * certificate CA sistem, sehingga URL Supabase yang bersertifikat resmi
+     * langsung dapat dipakai tanpa opsi trust khusus. */
     return (
       <SafeAreaView style={styles.container}>
         <View style={styles.pdfTopBar}>
@@ -287,6 +334,7 @@ export const ReaderScreen = ({
           <View style={styles.activeSearchStrip}>
             <Text style={styles.activeSearchText} numberOfLines={1}>
               Sorotan: “{activeSearchQuery}”
+              {pdfMatchCount > 0 ? ` · ${pdfMatchCount} bidang di halaman PDF` : ''}
             </Text>
             <View style={styles.activeSearchActions}>
               <TouchableOpacity
@@ -318,31 +366,31 @@ export const ReaderScreen = ({
             </TouchableOpacity>
           </View>
         ) : pdfUrl ? (
-          <Pdf
+          <PdfView
             ref={pdfRef}
-            source={{ uri: pdfUrl }}
-            page={pdfTargetPage}
-            trustAllCerts={false}
+            source={{ uri: pdfUrl, cache: 'session' }}
+            initialPage={Math.max(0, pdfPendingPage.current - 1)}
+            initialScale={1}
+            minScale={1}
+            maxScale={5}
             style={styles.pdfCanvas}
             horizontal={false}
             enablePaging={false}
-            fitPolicy={0}
+            fitPolicy="width"
             spacing={10}
-            scale={1}
-            minScale={1}
-            maxScale={5}
             enableDoubleTapZoom
-            enableAntialiasing
-            onLoadComplete={(total) => {
-              const count = Number(total) || 0;
+            highlights={pdfHighlights}
+            onLoad={({ pageCount }) => {
+              const count = Number(pageCount) || 0;
               if (count > 0) setPdfTotalPages(count);
-              if (pdfTargetPage > 1) {
-                setTimeout(() => pdfRef.current?.setPage(pdfTargetPage), 60);
+              const pending = Math.max(1, Number(pdfPendingPage.current) || 1);
+              if (pending > 1) {
+                setTimeout(() => pdfRef.current?.goToPage(pending - 1), 80);
               }
             }}
-            onPageChanged={(page, total) => {
-              if (page) setPdfCurrentPage(page);
-              if (total) setPdfTotalPages(total);
+            onPageChange={({ page, pageCount }) => {
+              if (typeof page === 'number') setPdfCurrentPage(page + 1);
+              if (pageCount) setPdfTotalPages(pageCount);
             }}
             onError={handlePdfError}
             renderActivityIndicator={() => (

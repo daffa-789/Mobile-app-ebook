@@ -40,10 +40,10 @@ DST = os.path.join(HERE, "Doc1_BAB1_Zotero_LIVE.docx")
 PDF = os.path.join(HERE, "Doc1_BAB1_Zotero_LIVE.pdf")
 WORDCRAFT = r"C:\Program Files\ArtCraft\WordCraft\wordcraft-cli.exe"
 
-# Gaya sitasi untuk dokumen live. Gaya "Indonesia" (PUEBI) tidak ada di
-# repositori Zotero; IPB PPKI Edisi 3 adalah padanan PUEBI berbahasa Indonesia.
+# Gaya sitasi untuk dokumen live: gaya BAWAAN Zotero (default bawaan Zotero).
+# Gaya bisa diganti kapan saja lewat dialog Zotero (Document Preferences).
 STYLE_ID = os.environ.get("LIVE_STYLE",
-    "http://www.zotero.org/styles/institut-pertanian-bogor")
+    "http://www.zotero.org/styles/apa")
 
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 XMLNS = "{http://www.w3.org/XML/1998/namespace}"

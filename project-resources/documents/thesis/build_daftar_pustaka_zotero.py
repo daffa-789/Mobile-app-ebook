@@ -39,8 +39,9 @@ EXCLUDE_TAGS = {"exclude-daftar-pustaka", "exclude", "tidak-dicitasi"}
 # Setelah item diberi tag di Zotero, baris ini boleh dihapus.
 EXCLUDE_TITLE_KEYWORDS = ("Implementasi Progressive Web Apps",)
 STYLE = "puebi"                 # "puebi" (bawaan) atau nama berkas .csl
-# Catatan: repositori resmi Zotero tidak punya gaya "PUEBI"; padanan resmi
-# berbahasa Indonesia adalah institut-pertanian-bogor (IPB PPKI Edisi ke-3).
+# Catatan: repositori resmi Zotero tidak punya gaya "PUEBI". Naskah resmi memakai
+# formatter bawaan di bawah; versi live memakai gaya bawaan Zotero (apa) dan
+# bisa diganti dari dialog Zotero.
 STYLE_DIR = os.path.join(HERE, "styles")
 DOCX = os.path.join(HERE, "Doc1_BAB1_Zotero_IEEE.docx")
 PDF = os.path.join(HERE, "Doc1_BAB1_Zotero_IEEE.pdf")

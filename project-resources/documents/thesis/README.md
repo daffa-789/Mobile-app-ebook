@@ -23,15 +23,14 @@ python sync_daftar_isi.py                        # sinkron nomor halaman daftar 
 ```powershell
 python build_daftar_pustaka_zotero.py --list-styles              # gaya yang tersedia
 python build_daftar_pustaka_zotero.py --style ieee.csl           # tulis DOCX + PDF + daftar isi
-python build_daftar_pustaka_zotero.py --style ipb.csl --check    # bandingkan, tak menulis
+python build_daftar_pustaka_zotero.py --style apa.csl --check    # bandingkan, tak menulis
 ```
 
 | Gaya | Hasil |
 |---|---|
 | `puebi` (bawaan) | PUEBI: Nama, Inisial (Tahun). "Judul". *Jurnal*. Vol. X (Y): hal. Z. DOI |
-| `institut-pertanian-bogor.csl` | IPB PPKI Edisi ke-3 (Bahasa Indonesia) - padanan resmi PUEBI |
+| `apa.csl` | APA 7th edition (gaya bawaan Zotero) |
 | `ieee.csl` | IEEE Reference Guide (bernomor [1], bahasa Inggris) |
-| `apa.csl` | APA 7th edition |
 
 Berkas CSL di `styles/` diambil dari **repositori resmi Zotero**
 (`zotero.org/styles/...`), hash-nya sama persis dengan berkas yang terpasang
@@ -43,11 +42,11 @@ diletakkan di folder `styles/`.
 
 **Soal gaya "PUEBI"**: repositori gaya resmi Zotero **tidak punya** gaya
 bernama PUEBI (dicek: `indonesia.csl`, `indonesian.csl`, `ipb.csl`,
-`puebi.csl` semuanya 404). Yang tersedia dan paling mendekati PUEBI adalah
-**IPB PPKI Edisi ke-3** (`institut-pertanian-bogor`), gaya Bahasa Indonesia
-berbasis PUEBI. Tapi naskah resmi tetap memakai formatter `puebi` bawaan
-skrip, karena output persis seperti pedoman Uniwa: "Nama, Inisial (Tahun)" +
-daftar pustaka alfabetis tanpa nomor.
+`puebi.csl` semuanya 404). Tidak ada gaya karangan sendiri di repo ini juga.
+Naskah resmi tetap memakai formatter `puebi` bawaan skrip, karena outputnya
+persis seperti pedoman Uniwa: "Nama, Inisial (Tahun)" + daftar pustaka
+alfabetis tanpa nomor. Untuk naskah **live**, gaya bawaan Zotero (`apa`) yang
+dipakai; gaya bawaan lain bisa dipilih langsung dari dialog Zotero.
 
 Naskah tetap memakai **puebi** karena pedoman Uniwa meminta daftar pustaka
 alfabetis tanpa nomor.
@@ -94,18 +93,16 @@ dibuat ulang oleh Zotero dengan gaya itu. Zotero harus sedang jalan.
 
 ```powershell
 python build_live_zotero_fields.py     # buat Doc1_BAB1_Zotero_LIVE.docx dari naskah resmi
-python test_live_end_to_end.py "http://www.zotero.org/styles/institut-pertanian-bogor"
-                                         # uji: 61 field dibaca & dirender ulang oleh Zotero
+python test_live_end_to_end.py                                  # uji: 61 field dibaca & dirender ulang Zotero
+python test_live_end_to_end.py "http://www.zotero.org/styles/ieee"   # uji dengan gaya bawaan lain
 ```
 
 Catatan: `ZOTERO_PREF_1`/`ZOTERO_PREF_2` di `docProps/custom.xml` menyimpan
 id gaya + session Zotero (dipotong 255 karakter per properti, sama seperti
-format resmi plugin Word). Gaya bawaan versi live:
-`institut-pertanian-bogor` (IPB PPKI Edisi ke-3, Bahasa Indonesia) - padanan
-PUEBI yang tersedia di repositori resmi Zotero. Gaya bisa diganti bebas dari
-*Document Preferences*; daftar gaya yang muncul berasal dari Zotero
-(Manage Styles -> Official Repository). Gaya literal "PUEBI" memang tidak
-ada di sana.
+format resmi plugin Word). Gaya bawaan versi live = **gaya bawaan Zotero**
+(`apa`, APA 7th edition). Gaya bisa diganti bebas dari *Document Preferences*;
+daftar gaya yang muncul berasal dari Zotero (Manage Styles -> Official
+Repository). Gaya literal "PUEBI" memang tidak ada di sana.
 
 **Penting**: skrip `build_daftar_pustaka_zotero.py` sengaja **tidak** menimpa
 field Zotero yang hidup. Kalau naskah yang sedang dikerjakan punya field live,

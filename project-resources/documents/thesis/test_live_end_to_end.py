@@ -20,7 +20,7 @@ W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 API = "http://127.0.0.1:23119"
 BASE = r"E:\Wahidiyah Book Mobile app\project-resources\documents\thesis"
 DOCX = sys.argv[2] if len(sys.argv) > 2 else BASE + "\\Doc1_BAB1_Zotero_LIVE.docx"
-STYLE = sys.argv[1] if len(sys.argv) > 1 else "http://www.zotero.org/styles/institut-pertanian-bogor"
+STYLE = sys.argv[1] if len(sys.argv) > 1 else "http://www.zotero.org/styles/apa"
 
 
 def read_fields(path):

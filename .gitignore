@@ -113,3 +113,6 @@ supabase/.temp/
 laptop_desktop_preview.png
 test_*.png
 tests/.temp*
+
+# Keluaran graphify (peta kode, dibuat ulang dengan /graphify)
+graphify-out/

@@ -136,6 +136,7 @@ python ..\..\diagrams\audit_layout.py                      # cek tumpang tindih 
 python build_thesis_diagrams.py                              # render 4 konseptual + export 4 UML
 python replace_figures.py                                    # tanam 23 gambar ke DOCX (ukuran ikut menyesuaikan)
 python align_naskah_wireframe.py                             # selaraskan label naskah vs kode aplikasi
+python align_naskah_pencarian.py                             # selaraskan klaim pencarian vs kode (Beranda, PDFium, .ts)
 python sync_daftar_isi.py                                    # sinkron nomor halaman daftar isi
 python verify_naskah.py                                      # verifikasi akhir (halaman, gambar, daftar isi)
 & 'C:\Program Files\ArtCraft\WordCraft\wordcraft-cli.exe' convert "Doc1_BAB1_Zotero_IEEE.docx" "Doc1_BAB1_Zotero_IEEE.pdf" --update-fields

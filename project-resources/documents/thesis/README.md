@@ -1,7 +1,8 @@
 # Naskah Proposal Wahidiyah Book - paket kerja & automasi
 
 Berkas utama:
-- `Doc1_BAB1_Zotero_IEEE.docx` / `.pdf` - naskah proposal (RANCANGAN, 71 halaman, 25 gambar).
+- `Doc1_BAB1_Zotero_IEEE.docx` / `.pdf` - naskah proposal **resmi** (RANCANGAN, 71 halaman, 25 gambar, statis PUEBI).
+- `Doc1_BAB1_Zotero_LIVE.docx` / `.pdf` - naskah **live field** (60 field sitasi + 1 field bibliografi Zotero; gaya bisa diganti dari dialog Zotero).
 - `wireframes/` - sumber PNG wireframe tampilan mobile & panel admin.
 - `styles/` - berkas CSL alternatif untuk daftar pustaka.
 
@@ -57,22 +58,44 @@ otomatis dilewati, begitu juga item bertag `exclude-daftar-pustaka`.
 Opsi lain: `--koleksi "Sempro" --koleksi "Skripsi"` (bisa diulang),
 `--tanpa-sitasi` (hanya ambil dari koleksi), `--force`, `--check`.
 
-### Kenapa gaya tidak bisa diganti dari dialog Zotero di WordCraft
+### Dua versi naskah: statis (resmi) dan live field (eksperimen)
 
-Naskah ini **tidak** memakai field Zotero: daftar pustaka dan sitasi dalam teks
-adalah teks biasa hasil skrip (terverifikasi: 0 `ADDIN ZOTERO` / `fldSimple`
-/ `instrText` di `word/document.xml`). Plugin Zotero hanya mengubah **field
-Zotero yang hidup**, jadi memilih gaya lain di *Document Preferences* tidak
-berpengaruh apa pun. Plugin resmi Zotero juga menargetkan MS Word dan
-LibreOffice - di WordCraft koneksinya tertahan ("Waiting for Zotero...").
+| Berkas | Isi | Ganti gaya |
+|---|---|---|
+| `Doc1_BAB1_Zotero_IEEE.docx` | naskah **resmi**, teks statis PUEBI | lewat skrip (`--style`) |
+| `Doc1_BAB1_Zotero_LIVE.docx` | naskah **live field**: 60 field sitasi + 1 field bibliografi Zotero | lewat dialog Zotero di WordCraft |
 
-Jalur yang benar:
+Naskah resmi sengaja dibuat **statis**: pedoman Uniwa meminta daftar pustaka
+alfabetis tanpa nomor, dan hasilnya harus reproducible tanpa Zotero jalan.
 
-1. Ganti gaya lewat skrip di atas (satu perintah, naskah + PDF + daftar isi
-   ikut berubah).
-2. Bila memang ingin field hidup, sisipkan dari Zotero di **MS Word**. Skrip
-   lalu mendeteksi field bibliografi Zotero dan **tidak** menimpanya
-   (pakai `--force` untuk memaksa menulis teks statis).
+Versi live dibuat dengan `build_live_zotero_fields.py`. Fieldnya memakai format
+persis seperti plugin Zotero untuk Word:
+
+```
+ADDIN ZOTERO_ITEM CSL_CITATION {"citationID":...,"citationItems":[...]}
+ADDIN ZOTERO_BIBL {"uncited":[],"omitted":[],"custom":[]} CSL_BIBLIOGRAPHY
+```
+
+Di WordCraft: tab **Citations** -> *Refresh* (atau *Add/Edit Bibliography*)
+-> pilih gaya di *Document Preferences* -> seluruh sitasi dan daftar pustaka
+dibuat ulang oleh Zotero dengan gaya itu. Zotero harus sedang jalan.
+
+```powershell
+python build_live_zotero_fields.py     # buat Doc1_BAB1_Zotero_LIVE.docx dari naskah resmi
+python test_live_end_to_end.py "http://www.zotero.org/styles/institut-pertanian-bogor"
+                                         # uji: 61 field dibaca & dirender ulang oleh Zotero
+```
+
+Catatan: `ZOTERO_PREF_1`/`ZOTERO_PREF_2` di `docProps/custom.xml` menyimpan
+id gaya + session Zotero (dipotong 255 karakter per properti, sama seperti
+format resmi plugin Word). Gaya bawaan versi live:
+`institut-pertanian-bogor` (IPB PPKI Edisi 3, Bahasa Indonesia) - padanan
+PUEBI yang tersedia di repositori gaya Zotero.
+
+**Penting**: skrip `build_daftar_pustaka_zotero.py` sengaja **tidak** menimpa
+field Zotero yang hidup. Kalau naskah yang sedang dikerjakan punya field live,
+jalankan skrip itu hanya dengan `--check`, atau pakai
+`build_live_zotero_fields.py` untuk membangun ulang versi live.
 
 ### Item yang tidak dipakai
 

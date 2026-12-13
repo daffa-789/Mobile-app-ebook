@@ -1,7 +1,7 @@
 # Naskah Proposal Wahidiyah Book - paket kerja & automasi
 
 Berkas utama:
-- `Doc1_BAB1_Zotero_IEEE.docx` / `.pdf` - naskah proposal (RANCANGAN, 62+ halaman).
+- `Doc1_BAB1_Zotero_IEEE.docx` / `.pdf` - naskah proposal (RANCANGAN, 71 halaman, 25 gambar).
 - `wireframes/` - sumber PNG wireframe tampilan mobile & panel admin.
 - `styles/` - berkas CSL alternatif untuk daftar pustaka.
 
@@ -17,18 +17,62 @@ python build_daftar_pustaka_zotero.py --check    # hanya bandingkan, tak menulis
 python sync_daftar_isi.py                        # sinkron nomor halaman daftar isi
 ```
 
-### Mengganti gaya style
+### Mengganti gaya style (satu perintah)
 
-Di bagian `KONFIGURASI` atop `build_daftar_pustaka_zotero.py`:
+```powershell
+python build_daftar_pustaka_zotero.py --list-styles              # gaya yang tersedia
+python build_daftar_pustaka_zotero.py --style ieee.csl           # tulis DOCX + PDF + daftar isi
+python build_daftar_pustaka_zotero.py --style ipb.csl --check    # bandingkan, tak menulis
+```
 
-| `STYLE` | Hasil |
+| Gaya | Hasil |
 |---|---|
-| `"puebi"` | bawaan: Nama, Inisial (Tahun). "Judul". *Jurnal*. Vol. X (Y): hal. Z. DOI |
-| `"ipb.csl"` | IPB PPKI 4 (Bahasa Indonesia) via mesin CSL |
-| `"namafile.csl"` | berkas CSL lain di folder `styles/` |
+| `puebi` (bawaan) | PUEBI: Nama, Inisial (Tahun). "Judul". *Jurnal*. Vol. X (Y): hal. Z. DOI |
+| `ipb.csl` | IPB PPKI 4 (Bahasa Indonesia) |
+| `ieee.csl` | IEEE Reference Guide (bernomor [1], bahasa Inggris) |
+| `apa.csl` | APA 7th edition |
 
-Mesin CSL: `pip install citeproc-py`. Tanpa paket itu, hanya `"puebi"` yang
-bisa dipakai.
+Mesin CSL: `pip install citeproc-py`. Tanpa paket itu, hanya `puebi` yang bisa
+dipakai. Gaya lain bisa diambil dari https://www.zotero.org/styles lalu
+diletakkan di folder `styles/`.
+
+Naskah tetap memakai **puebi** karena pedoman Uniwa meminta daftar pustaka
+alfabetis tanpa nomor.
+
+### Rujukan otomatis dari sitasi dalam naskah
+
+Skrip memindai tubuh naskah dan mencocokkan tiap sitasi dengan item Zotero
+(penulis pertama + tahun; mendukung sitasi tunggal `(Kurniawan dan Wibowo,
+2025)`, sitasi ganda `(Hartono, 2025; Anjelia dkk., 2023)`, dan sitasi
+naratif `Nugroho (2025)`). Jadi alurnya:
+
+1. Tambah sitasi di dalam naskah, mis. `(Abhirama dkk., 2023)`.
+2. Jalankan `ganti-gaya.cmd` (atau `python build_daftar_pustaka_zotero.py`).
+3. Item yang cocok otomatis masuk DAFTAR PUSTAKA dengan gaya PUEBI, tanpa
+   perlu menyalin manual dari Zotero.
+
+Item kembar di Zotero (judul nyaris sama, mis. "Platfrom" vs "Platform")
+otomatis dilewati, begitu juga item bertag `exclude-daftar-pustaka`.
+
+Opsi lain: `--koleksi "Sempro" --koleksi "Skripsi"` (bisa diulang),
+`--tanpa-sitasi` (hanya ambil dari koleksi), `--force`, `--check`.
+
+### Kenapa gaya tidak bisa diganti dari dialog Zotero di WordCraft
+
+Naskah ini **tidak** memakai field Zotero: daftar pustaka dan sitasi dalam teks
+adalah teks biasa hasil skrip (terverifikasi: 0 `ADDIN ZOTERO` / `fldSimple`
+/ `instrText` di `word/document.xml`). Plugin Zotero hanya mengubah **field
+Zotero yang hidup**, jadi memilih gaya lain di *Document Preferences* tidak
+berpengaruh apa pun. Plugin resmi Zotero juga menargetkan MS Word dan
+LibreOffice - di WordCraft koneksinya tertahan ("Waiting for Zotero...").
+
+Jalur yang benar:
+
+1. Ganti gaya lewat skrip di atas (satu perintah, naskah + PDF + daftar isi
+   ikut berubah).
+2. Bila memang ingin field hidup, sisipkan dari Zotero di **MS Word**. Skrip
+   lalu mendeteksi field bibliografi Zotero dan **tidak** menimpanya
+   (pakai `--force` untuk memaksa menulis teks statis).
 
 ### Item yang tidak dipakai
 
@@ -40,21 +84,44 @@ sebagai cadangan.
 
 Judul item `7WPMDFWC` (Wijana & Prasetio, 2023) di Zotero masih
 "Rancang **Rancang** Bangun Sistem Informasi Perpustakaan Berbasis Website di
-SMK Piramida Rancaekek" - ada kata "Rancang" ganda. Perbaiki di Zotero
-(title bar di Zotero), lalu jalankan ulang skrip.
+SMK Piramida Rancaekek" - ada kata "Rancang" ganda (API tulis Zotero ditolak
+428/412, jadi tak bisa diperbaiki dari skrip). Skrip sudah mengoreksinya
+otomatis di sisi naskah (kata depan yang berulang dihapus + spasi ganda
+dirapikan), jadi naskah tetap rapi tanpa harus mengedit Zotero. Tetap
+disarankan memperbaikinya di Zotero agar data sumbernya bersih.
 
 ## Pipeline gambar & wireframe
 
 ```powershell
-python ..\..\diagrams\build_uml_v2.py                 # 8 halaman UML + peta layar
-python ..\..\diagrams\build_wireframe_drawio.py --merge   # 7 halaman wireframe panel admin
-python ..\..\diagrams\build_wireframe_mobile.py --merge    # 8 halaman wireframe tampilan mobile
-python build_thesis_diagrams.py                    # render 4 konseptual + export 4 UML
-& 'C:\Program Files\draw.io\draw.io.exe' -x -f png --scale 2 -b 20 --page-index N -o "out.png" "..\..\diagrams\Mobile-app-ebook.drawio"
+python ..\..\diagrams\build_uml_v2.py                     # 8 halaman UML + peta layar
+python ..\..\diagrams\build_wireframe_mobile.py --merge    # 8 layar wireframe tampilan mobile
+python ..\..\diagrams\build_wireframe_drawio.py --merge    # ringkasan + landing + 6 halaman panel admin
+python ..\..\diagrams\render_wireframes.py                 # render 16 PNG wireframe dari master
+python ..\..\diagrams\audit_layout.py                      # cek tumpang tindih & keluar bingkai
+python build_thesis_diagrams.py                              # render 4 konseptual + export 4 UML
+python replace_figures.py                                    # tanam 23 gambar ke DOCX (ukuran ikut menyesuaikan)
+python align_naskah_wireframe.py                             # selaraskan label naskah vs kode aplikasi
+python sync_daftar_isi.py                                    # sinkron nomor halaman daftar isi
+python verify_naskah.py                                      # verifikasi akhir (halaman, gambar, daftar isi)
 & 'C:\Program Files\ArtCraft\WordCraft\wordcraft-cli.exe' convert "Doc1_BAB1_Zotero_IEEE.docx" "Doc1_BAB1_Zotero_IEEE.pdf" --update-fields
 ```
 
-Master drawio: `..\..\diagrams\Mobile-app-ebook.drawio` (23 halaman).
+Master drawio: `..\..\diagrams\Mobile-app-ebook.drawio` (24 halaman: 8 UML + 8 layar mobile +
+ringkasan + landing + 6 panel admin). Generator: `build_wireframe_mobile.py` (tampilan mobile) dan
+`build_wireframe_drawio.py` (panel admin + landing).
+
+### Aturan wireframe (13 Des 2026)
+
+1. **Label verbatim dari kode aplikasi** - `mobile-app/src/screens/*.tsx`, `src/admin-page/**`,
+   `src/landing-page/**`. Label yang tidak ada di kode tidak boleh muncul di gambar.
+2. **Gaya wireframe mentah** - kotak krem/netral; warna brand hanya untuk tombol utama, lencana,
+   dan sorotan kuning.
+3. **Tata letak mengikuti urutan komponen nyata** - kisi buku 2 kolom, bilah bawah 4 tab, panel
+   pencarian sebagai sheet, panel admin dengan sidebar gelap.
+4. **Ukuran kanvas dikunci** (mobile 1000x800, admin 1360x1110, ringkasan 1000x1330) supaya rasio
+   gambar di naskah tidak berubah saat gambar diperbarui.
+5. **Rancangan harus sinkron dengan implementasi** - saat fitur aplikasi berubah, wireframe dan
+   naskah (spesifikasi produk, definisi, kasus uji) diperbarui bersamaan.
 
 **Penting**: WordCraft dan draw.io harus ditutup **tanpa menyimpan** sebelum
 pipeline dijalankan, lalu dibuka ulang - bila tidak, versi lama di memori akan

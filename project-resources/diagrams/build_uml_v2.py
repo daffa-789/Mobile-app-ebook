@@ -313,7 +313,7 @@ def page_use_case():
 
     p.container("Modul Katalog & Agenda", A_X, g1[1], A_W, hgt(3), stroke=BLUE)
     p.container("Modul Akun", A_X, g2[1], A_W, hgt(4), stroke=BLUE)
-    p.container("Modul Baca, Indeks & Pro", B_X, g3[1], B_W, hgt(6), stroke=AMBER)
+    p.container("Modul Baca, Cari & Pro", B_X, g3[1], B_W, hgt(6), stroke=AMBER)
     p.container("Modul Administrasi", B_X, g4[1], B_W, hgt(6), stroke=TEAL)
 
     UC = [
@@ -428,7 +428,7 @@ def page_use_case():
     p.note("Generalisasi aktor: Pengguna Terdaftar mewarisi seluruh use case Tamu, Pelanggan Pro mewarisi "
            "seluruh use case Pengguna Terdaftar. Admin berdiri sendiri untuk mengelola buku, membangun indeks "
            "materi (UC-19), dan memantau transaksi. Pembaca juga dapat membuka daftar indeks materi (UC-18) "
-           "pada modul Baca, Indeks & Pro. Fitur inti pencarian kata & sorotan kuning (UC-17) memperluas "
+           "pada modul Baca, Cari & Pro. Fitur inti pencarian kata & sorotan kuning (UC-17) memperluas "
            "pembacaan buku (UC-07).",
            w=W, y=1022)
     p.W, p.H = W, 1110
@@ -460,7 +460,7 @@ def page_activity():
     ROWS = [
         [("S", 1, "start", "")],
         [("A1", 1, "act", "Membuka buku Wahidiyah di Reader")],
-        [("A2", 1, "act", "Membuka panel Cari Kata / Indeks")],
+        [("A2", 1, "act", "Membuka panel Cari Kata / Daftar Hasil")],
         [("A3", 1, "act", "Mengetik kata atau kalimat")],
         [("A4", 1, "act", "Mengirim kueri pencarian ke API"),
          ("B1", 2, "act", "Memvalidasi JWT dan hak baca Pro")],
@@ -1438,7 +1438,7 @@ SCREENS = [
         ("isi", "TANGGAL TERPILIH: Ahad, 8 November 2026", 60),
         ("kunci", "Filter: Semua / Kubro / Mujahadah / Pengajian", 60),
         ("nav", "Navigasi bawah: Beranda / Kalender / Pro / Profil", 58)]),
-    ("S3", "Layar 3 - Pembaca dan Indeks (ReaderScreen)", [
+    ("S3", "Layar 3 - Pembaca dan Daftar Hasil (ReaderScreen)", [
         ("bar", "Bilah atas: Kembali / Hal 3/120 / Cari / A- / A+", 50),
         ("kuning", "Strip sorotan kuning: kutipan kata + Daftar Hasil", 80),
         ("isi", "Kanvas PDF native atau teks DOCX dan TXT", 100),
@@ -1516,7 +1516,7 @@ def page_wireframe():
     nav("frame_S1", "frame_S6", "tab Profil",
         [(315, 620), (1210, 620), (1210, 930)], (0.85, 1.0), (1.0, 0.50))
 
-    p.note("Layar 1 (Beranda) dan Layar 3 (Pembaca dan Indeks) mendukung pencarian kata/kalimat dengan sorotan "
+    p.note("Layar 1 (Beranda) dan Layar 3 (Pembaca dan Daftar Hasil) mendukung pencarian kata/kalimat dengan sorotan "
            "kuning (#FDE047) dan lompat ke halaman pada PDF maupun DOCX/TXT. Modal QRIS menumpang di Layar 4.",
            w=W, y=YS[1] + FH + 26)
     p.W, p.H = W, YS[1] + FH + 110

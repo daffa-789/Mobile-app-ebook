@@ -285,7 +285,7 @@ def diagram_arsitektur():
     d.box(80, 132, 240, 92, "<b>Katalog &amp; Cari Isi</b><br><font style='font-size:11px'>judul, agenda, cuplikan</font>")
     d.box(336, 132, 240, 92, "<b>Pembaca Buku</b><br><font style='font-size:11px'>PDF native / DOCX / TXT</font>")
     d.box(592, 132, 240, 92, "<b>Pencarian &amp; Sorotan</b><br><font style='font-size:11px'>kata/kalimat → sorotan kuning</font>", fill=AMBER_SOFT, stroke=AMBER, bold=False)
-    d.box(848, 132, 240, 92, "<b>Indeks Materi</b><br><font style='font-size:11px'>daftar istilah &amp; chip halaman</font>")
+    d.box(848, 132, 240, 92, "<b>Daftar Hasil</b><br><font style='font-size:11px'>nomor halaman &amp; chip cocok</font>")
 
     # lapisan aplikasi
     layer_app = d.band(60, 292, 1049, 176, "LAPISAN APLIKASI  ·  Express API &amp; Panel Admin", fill="#FFFFFF", stroke=TEAL)
@@ -632,7 +632,7 @@ def diagram_overview():
            "• <b>Katalog &amp; Cari Isi</b> — cari judul buku atau isi buku dari beranda<br>"
            "• <b>Pembaca Buku</b> — PDF native, DOCX, dan TXT dengan anti-screenshot<br>"
            "• <b>Pencarian &amp; Sorotan Kuning</b> — temuan ditandai #FDE047 &amp; lompat halaman<br>"
-           "• <b>Indeks Materi</b> — daftar istilah dan chip halaman yang dapat diketuk<br>"
+           "• <b>Daftar Hasil Pencarian</b> — nomor halaman dan chip jumlah cocok yang dapat diketuk<br>"
            "• <b>Panel Admin</b> — unggah buku &amp; bangun ulang indeks otomatis<br>"
            "• <b>Ekosistem Pendukung</b> — login email/Google, agenda, QRIS Pro, OTP WA",
            size=11, valign="top")

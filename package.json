@@ -5,9 +5,6 @@
   "type": "module",
   "main": "mobile-app/index.ts",
   "description": "Perpustakaan digital Wahidiyah — katalog buku, membership Pro, dan pembayaran QRIS via Midtrans Core API.",
-  "engines": {
-    "node": "26.x"
-  },
   "scripts": {
     "dev": "node scripts/dev.ts",
     "predev": "tsc --project tsconfig.workers.json",

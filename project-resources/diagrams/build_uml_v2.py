@@ -2,17 +2,12 @@
 """
 Generator draw.io v2 untuk paket UML Wahidiyah Book.
 
-Perbedaan utama dengan generator lama (build_uml_full_drawio.py):
-  * setiap konektor memakai source/target nyata sehingga draw.io merutekan
-    garis secara ortogonal dan menempel pada sisi bentuk (tidak ada garis
-    yang menembus kotak lain karena titik akhir dihitung, bukan ditebak);
-  * lebar/tinggi setiap bentuk dihitung dari metrik teks, bukan angka tetap,
-    sehingga label tidak pernah keluar dari bentuknya;
-  * tata letak per halaman disusun pada grid baris/kolom dengan koridor
-    (gutter) khusus untuk garis, sehingga tidak ada bentuk yang bertumpuk.
+Generator aktif untuk tujuh diagram teknis. Wireframe dikelola terpisah di FigCraft.
+Setiap konektor memiliki source/target nyata; dimensi bentuk dihitung dari teks,
+dan tata letak memakai grid dengan koridor untuk garis.
 
 Jalankan:  python build_uml_v2.py
-Hasil   :  Mobile-app-ebook.drawio  (8 halaman)
+Hasil   :  Mobile-app-ebook.drawio  (7 halaman UML)
 """
 
 import os
@@ -1425,107 +1420,9 @@ def page_deployment():
     return p
 
 
-# ============================================================= 8. WIREFRAME
-SCREENS = [
-    ("S1", "Layar 1 - Beranda (HomeScreen)", [
-        ("bar", "Tarik untuk menyegarkan katalog", 50),
-        ("isi", "Kisi buku 2 kolom: sampul, judul, lencana PRO", 110),
-        ("kuning", "Filter akses: Semua / Gratis / Pro", 60),
-        ("nav", "Navigasi bawah: Beranda / Kalender / Pro / Profil", 58)]),
-    ("S2", "Layar 2 - Kalender (CalendarScreen)", [
-        ("bar", "November 2026 / tombol Hari ini / panah bulan", 50),
-        ("isi", "Matriks kalender Sen-Ahd dengan titik agenda", 100),
-        ("isi", "TANGGAL TERPILIH: Ahad, 8 November 2026", 60),
-        ("kunci", "Filter: Semua / Kubro / Mujahadah / Pengajian", 60),
-        ("nav", "Navigasi bawah: Beranda / Kalender / Pro / Profil", 58)]),
-    ("S3", "Layar 3 - Pembaca dan Daftar Hasil (ReaderScreen)", [
-        ("bar", "Bilah atas: Kembali / Hal 3/120 / Cari / A- / A+", 50),
-        ("kuning", "Strip sorotan kuning: kutipan kata + Daftar Hasil", 80),
-        ("isi", "Kanvas PDF native atau teks DOCX dan TXT", 100),
-        ("aksi", "Panel hasil: 12 cocok di 3 halaman / Lompat Hal. 5", 80),
-        ("nav", "Footer: Sebelumnya / Hal 3 / 120 / Berikutnya", 44)]),
-    ("S4", "Layar 4 - Langganan Pro (ProScreen)", [
-        ("bar", "Paket Bulanan / lencana Masa 30 hari", 50),
-        ("aksi", "Harga Rp 25.000 per bulan / tombol Berlangganan Sekarang", 60),
-        ("kunci", "Kartu QRIS: Pindai QRIS untuk Membayar / QR / Berlaku hingga 14:59", 150),
-        ("aksi", "Total Tagihan Rp 25.000 / Salin Tautan / batal", 76)]),
-    ("S5", "Layar 5 - Riwayat Langganan", [
-        ("bar", "Bilah atas: Kembali / Riwayat Langganan", 50),
-        ("isi", "Kartu transaksi: Paket Bulanan / Aktif / Rp 25.000", 110),
-        ("isi", "Nomor referensi / tanggal pembelian", 60),
-        ("isi", "Kondisi kosong: Belum Ada Riwayat Langganan", 80)]),
-    ("S6", "Layar 6 - Profil (ProfileScreen)", [
-        ("bar", "Mode Tamu / DATA AKUN: nama, email, nomor WhatsApp", 50),
-        ("isi", "LAYANAN dan LANGGANAN: Member Pro / Riwayat Langganan", 70),
-        ("isi", "BANTUAN dan INFO: Pembaruan / Pusat Bantuan / Tentang", 70),
-        ("aksi", "Tombol Masuk / Masuk dengan Google / reset kata sandi", 56),
-        ("nav", "Navigasi bawah: Beranda / Kalender / Pro / Profil", 58)]),
-]
-
-def page_wireframe():
-    W = 1240
-    p = Page("wireframe", "Wireframe")
-    p.title("Wireframe (Rancangan) — Peta Layar Aplikasi",
-            "Enam layar inti · pencarian isi buku, sorotan kuning (#FDE047), lompat halaman, dan QRIS — artefak UI pada tahap rancangan proposal.",
-            w=W)
-
-    FW, FH = 300, 440
-    XS = [60, 440, 820]
-    YS = [170, 730]
-    STYLE = {"bar": (BLUE_SOFT, BLUE), "isi": ("#FFFFFF", LINE),
-             "aksi": (TEAL_SOFT, TEAL), "nav": (GREY_SOFT, GREY),
-             "kunci": (RED_SOFT, RED), "kuning": ("#FEF9C3", "#CA8A04")}
-
-    ids = {}
-    for i, (sid, title, zones) in enumerate(SCREENS):
-        col, row = i % 3, i // 3
-        fx, fy = XS[col], YS[row]
-        p.vertex("", "rounded=1;arcSize=4;html=1;fillColor=#F8FAFC;strokeColor=%s;"
-                     "strokeWidth=1.6;verticalAlign=top;" % BLUE, fx, fy, FW, FH,
-                 cid="frame_" + sid)
-        p.vertex("<b>%s</b>" % esc(title),
-                 "text;html=1;align=center;verticalAlign=middle;fontFamily=%s;fontSize=9.5;"
-                 "fontColor=%s;fillColor=none;strokeColor=none;" % (FONT, INK),
-                 fx, fy + 8, FW, 18)
-        y = fy + 32
-        for j, (kind, text, zh) in enumerate(zones):
-            fill, stroke = STYLE[kind]
-            cid = p.vertex("<br>".join(esc(l) for l in text.split("<br/>")),
-                           "rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=%s;strokeColor=%s;"
-                           "strokeWidth=1.1;fontFamily=%s;fontSize=8.5;fontColor=%s;"
-                           % (fill, stroke, FONT, INK),
-                           fx + 12, y, FW - 24, zh)
-            ids["%s%s" % (sid, "abcdefgh"[j])] = cid
-            y += zh + 12
-
-    def nav(a, b, label, pts, ex, en):
-        st = ("edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;endSize=7;"
-              "strokeColor=%s;strokeWidth=1.1;labelBackgroundColor=#FFFFFF;fontFamily=%s;"
-              "fontSize=8.5;fontColor=%s;verticalAlign=bottom;spacingTop=1;" % (BLUE, FONT, INK))
-        st += port(ex, en)
-        p.edge(label, st, a, b, pts)
-
-    nav("frame_S1", "frame_S2", "tab Kalender", [(400, 390)], (1.0, 0.55), (0.0, 0.55))
-    nav("frame_S2", "frame_S1", "tab Katalog", [(400, 424)], (0.0, 0.635), (1.0, 0.635))
-    nav("frame_S1", "frame_S4", "ketuk buku Pro", [(210, 650)], (0.35, 1.0), (0.35, 0.0))
-    nav("frame_S1", "frame_S3", "ketuk buku / hasil cari",
-        [(210, 132), (970, 132)], (0.35, 0.0), (0.62, 0.0))
-    nav("frame_S3", "frame_S1", "kembali", [(995, 106), (240, 106)], (0.72, 0.0), (0.14, 0.0))
-    nav("frame_S4", "frame_S5", "lunas", [(400, 930)], (1.0, 0.50), (0.0, 0.50))
-    nav("frame_S6", "frame_S5", "riwayat", [(780, 956)], (0.0, 0.565), (1.0, 0.565))
-    nav("frame_S1", "frame_S6", "tab Profil",
-        [(315, 620), (1210, 620), (1210, 930)], (0.85, 1.0), (1.0, 0.50))
-
-    p.note("Layar 1 (Beranda) dan Layar 3 (Pembaca dan Daftar Hasil) mendukung pencarian kata/kalimat dengan sorotan "
-           "kuning (#FDE047) dan lompat ke halaman pada PDF maupun DOCX/TXT. Modal QRIS menumpang di Layar 4.",
-           w=W, y=YS[1] + FH + 26)
-    p.W, p.H = W, YS[1] + FH + 110
-    return p
-
-
 # ==================================================================== main
 PAGES = [page_use_case, page_activity, page_sequence_indexing, page_sequence_qris,
-         page_class, page_erd, page_deployment, page_wireframe]
+         page_class, page_erd, page_deployment]
 
 
 def build():

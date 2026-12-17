@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Bangun versi naskah dengan field Zotero hidup (live) sebagai file terpisah.
 
-Sumber : Doc1_BAB1_Zotero_IEEE.docx  (naskah resmi, statis PUEBI)
+Sumber : _source/Doc1_BAB1_Zotero_BASE.docx  (sumber statis untuk membangun ulang)
 Hasil  : Doc1_BAB1_Zotero_LIVE.docx    (field Zotero aktif, gaya bisa diganti)
 
 Yang dilakukan:
@@ -35,7 +35,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import build_daftar_pustaka_zotero as B
 
-SRC = os.path.join(HERE, "Doc1_BAB1_Zotero_IEEE.docx")
+SRC = os.path.join(HERE, "_source", "Doc1_BAB1_Zotero_BASE.docx")
 DST = os.path.join(HERE, "Doc1_BAB1_Zotero_LIVE.docx")
 PDF = os.path.join(HERE, "Doc1_BAB1_Zotero_LIVE.pdf")
 WORDCRAFT = r"C:\Program Files\ArtCraft\WordCraft\wordcraft-cli.exe"

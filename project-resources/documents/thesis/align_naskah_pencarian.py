@@ -20,7 +20,7 @@ dan ekstensi berkas; bagian lain tidak diubah.
 from docx import Document
 
 DOCX = (r"E:\Wahidiyah Book Mobile app\project-resources\documents\thesis"
-        + chr(92) + "Doc1_BAB1_Zotero_IEEE.docx")
+        + chr(92) + "_source" + chr(92) + "Doc1_BAB1_Zotero_BASE.docx")
 
 EDITS = [
     # 1. Spesifikasi produk butir 4 - pintu pencarian

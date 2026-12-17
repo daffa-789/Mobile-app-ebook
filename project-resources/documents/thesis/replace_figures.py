@@ -16,9 +16,11 @@ from lxml import etree
 
 ROOT = r"E:\Wahidiyah Book Mobile app"
 THESIS = os.path.join(ROOT, "project-resources", "documents", "thesis")
-DOCX = os.path.join(THESIS, "Doc1_BAB1_Zotero_IEEE.docx")
+DOCX = os.path.join(THESIS, "_source", "Doc1_BAB1_Zotero_BASE.docx")
 WFDIR = os.path.join(THESIS, "wireframes")
 REF = "a6f68b5"
+# Batas tinggi cetak agar layar potret tidak melampaui satu halaman A4.
+MAX_FIGURE_HEIGHT_EMU = int(round(14.5 / 2.54 * 914400))
 
 MAP = {
     "word/media/image2.png": ("arsitektur_mobile_ebook.png", False),
@@ -111,11 +113,16 @@ for inline in doc.iter("{%s}inline" % NS["wp"]):
     if ext is None:
         continue
     cx = int(ext.get("cx"))
-    new_cy = int(round(cx * (nsz[1] / float(nsz[0]))))
-    if new_cy != int(ext.get("cy")):
-        print("  ukuran %s: %d x %d -> %d x %d" % (name, cx, int(ext.get("cy")), cx, new_cy))
+    ratio = nsz[1] / float(nsz[0])
+    new_cx = min(cx, int(round(MAX_FIGURE_HEIGHT_EMU / ratio)))
+    new_cy = int(round(new_cx * ratio))
+    if new_cx != cx or new_cy != int(ext.get("cy")):
+        print("  ukuran %s: %d x %d -> %d x %d" % (
+            name, cx, int(ext.get("cy")), new_cx, new_cy))
+        ext.set("cx", str(new_cx))
         ext.set("cy", str(new_cy))
         if aext is not None:
+            aext.set("cx", str(new_cx))
             aext.set("cy", str(new_cy))
         fixed += 1
 

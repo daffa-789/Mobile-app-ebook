@@ -35,16 +35,13 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ZOTERO_API = "http://127.0.0.1:23119/api/users/0"
 COLLECTION = "Sempro"            # nama koleksi di Zotero (bukan key)
 EXCLUDE_TAGS = {"exclude-daftar-pustaka", "exclude", "tidak-dicitasi"}
-# Cadangan sementara untuk item yang belum diberi tag di Zotero.
-# Setelah item diberi tag di Zotero, baris ini boleh dihapus.
-EXCLUDE_TITLE_KEYWORDS = ("Implementasi Progressive Web Apps",)
 STYLE = "puebi"                 # "puebi" (bawaan) atau nama berkas .csl
 # Catatan: repositori resmi Zotero tidak punya gaya "PUEBI". Naskah resmi memakai
 # formatter bawaan di bawah; versi live memakai gaya bawaan Zotero (apa) dan
 # bisa diganti dari dialog Zotero.
 STYLE_DIR = os.path.join(HERE, "styles")
-DOCX = os.path.join(HERE, "Doc1_BAB1_Zotero_IEEE.docx")
-PDF = os.path.join(HERE, "Doc1_BAB1_Zotero_IEEE.pdf")
+DOCX = os.path.join(HERE, "_source", "Doc1_BAB1_Zotero_BASE.docx")
+PDF = os.path.join(HERE, "_source", "Doc1_BAB1_Zotero_BASE.pdf")
 WORDCRAFT = r"C:\Program Files\ArtCraft\WordCraft\wordcraft-cli.exe"
 # ================================================================================
 
@@ -198,9 +195,7 @@ def cited_items(docx_path, library):
         if not creators:
             continue
         tags = {str(t.get("tag", "")).strip().lower() for t in d.get("tags", [])}
-        title = d.get("title") or ""
-        if tags & {t.lower() for t in EXCLUDE_TAGS} or any(
-                k.lower() in title.lower() for k in EXCLUDE_TITLE_KEYWORDS):
+        if tags & {t.lower() for t in EXCLUDE_TAGS}:
             continue
         first = str(creators[0].get("lastName", "") or "").strip().lower()
         yr = year_of(it)
@@ -238,8 +233,7 @@ def fetch_items(collections=None):
         seen.add(it["key"])
         tags = {str(t.get("tag", "")).strip().lower() for t in d.get("tags", [])}
         title = (d.get("title") or "")
-        if tags & {t.lower() for t in EXCLUDE_TAGS} or any(
-                k.lower() in title.lower() for k in EXCLUDE_TITLE_KEYWORDS):
+        if tags & {t.lower() for t in EXCLUDE_TAGS}:
             print("  dilewati:", title[:70])
             continue
         items.append(it)

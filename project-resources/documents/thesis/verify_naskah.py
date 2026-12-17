@@ -11,8 +11,8 @@ import zipfile
 import pymupdf
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DOCX = os.path.join(HERE, "Doc1_BAB1_Zotero_IEEE.docx")
-PDF = os.path.join(HERE, "Doc1_BAB1_Zotero_IEEE.pdf")
+DOCX = os.path.join(HERE, "_source", "Doc1_BAB1_Zotero_BASE.docx")
+PDF = os.path.join(HERE, "_source", "Doc1_BAB1_Zotero_BASE.pdf")
 WFDIR = os.path.join(HERE, "wireframes")
 
 doc = pymupdf.open(PDF)

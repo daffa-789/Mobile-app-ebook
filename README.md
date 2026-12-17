@@ -75,13 +75,14 @@ menyentuh data produksi.
 
 ## Proposal skripsi
 
-Naskah proposal (RANCANGAN, 71 halaman, 25 gambar) ada di `project-resources/documents/thesis/`:
-`Doc1_BAB1_Zotero_IEEE.docx` dan `.pdf` (daftar isi, tabel, dan gambar ikut
-terjual). Daftar pustakanya dibuat otomatis dari Zotero (koleksi `Sempro`) lewat
-`build_daftar_pustaka_zotero.py`, dan wireframe tampilan mobile serta panel
-admin tersimpan di `wireframes/` (master draw.io:
-`project-resources/diagrams/Mobile-app-ebook.drawio`). Cara pakai pipeline
-tercantum di `project-resources/documents/thesis/README.md`.
+Draf proposal Sempro (status rancangan) dan bahan pendukungnya berada di
+`project-resources/documents/thesis/`. Dokumen kerja utama adalah
+`Doc1_BAB1_Zotero_LIVE.docx`; sitasi dan daftar pustakanya memakai field Zotero
+yang dapat diperbarui melalui Zotero. Wireframe landing page, aplikasi mobile,
+dan panel admin dapat diedit di `project-resources/figcraft/Design APP.figcraft`.
+Diagram teknis UML, ERD, dan deployment berada di
+`project-resources/diagrams/Mobile-app-ebook.drawio`. Pipeline lokal dijelaskan
+di `project-resources/documents/thesis/README.md`.
 
 ## Lisensi
 

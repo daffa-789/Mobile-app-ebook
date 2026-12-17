@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 from docx import Document
-p_ = r'E:\Wahidiyah Book Mobile app\project-resources\documents\thesis\Doc1_BAB1_Zotero_IEEE.docx'
+p_ = r'E:\Wahidiyah Book Mobile app\project-resources\documents\thesis\_source\Doc1_BAB1_Zotero_BASE.docx'
 doc = Document(p_)
 par = doc.paragraphs[317]
 assert par.text.strip() == '4. Pengujian Black Box', par.text

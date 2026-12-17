@@ -1,10 +1,16 @@
 # Naskah Proposal Wahidiyah Book - paket kerja & automasi
 
 Berkas utama:
-- `Doc1_BAB1_Zotero_IEEE.docx` / `.pdf` - naskah proposal **resmi** (RANCANGAN, 71 halaman, 25 gambar, statis PUEBI).
-- `Doc1_BAB1_Zotero_LIVE.docx` / `.pdf` - naskah **live field** (60 field sitasi + 1 field bibliografi Zotero; gaya bisa diganti dari dialog Zotero).
-- `wireframes/` - sumber PNG wireframe tampilan mobile & panel admin.
+- `Doc1_BAB1_Zotero_LIVE.docx` / `.pdf` - draf Sempro utama dengan field sitasi dan bibliografi Zotero yang gayanya dapat diubah.
+- `_source/Doc1_BAB1_Zotero_BASE.docx` - bahan sumber untuk membangun ulang draf LIVE; tidak dipakai sebagai naskah serah.
+- `wireframes/` - PNG untuk naskah; sumber edit utamanya ada di `../../figcraft/Design APP.figcraft` dan `../../figcraft/Skripsi Project Workflow.figcraft`.
 - `styles/` - berkas CSL alternatif untuk daftar pustaka.
+
+## Acuan pedoman penulisan
+
+Acuan yang dipakai adalah *Pedoman Penulisan Karya Tulis Ilmiah Universitas Wahidiyah Kediri Tahun Akademik 2025/2026*. Pedoman ini meminta jurnal ilmiah nasional maupun internasional yang relevan terbit dalam 10 tahun terakhir (PDF hlm. 18). Bahasa skripsi harus objektif, ringkas dan padat, jelas, formal, konsisten, gramatikal, logis, lengkap, serta hemat; ejaan mengikuti PUEBI (PDF hlm. 45). Kutipan harus benar dan orisinalitas perlu dijaga; pedoman juga mencantumkan hasil cek plagiasi pada dokumen penyerahan (PDF hlm. 45, 51–52).
+
+Pedoman 2023–2024 tidak dipakai sebagai acuan aktif. Karena ini masih tahap Sempro, persyaratan administrasi yang berlaku khusus saat penyerahan skripsi akhir tetap perlu dicocokkan dengan arahan prodi.
 
 ## Daftar pustaka otomatis dari Zotero
 
@@ -43,13 +49,9 @@ diletakkan di folder `styles/`.
 **Soal gaya "PUEBI"**: repositori gaya resmi Zotero **tidak punya** gaya
 bernama PUEBI (dicek: `indonesia.csl`, `indonesian.csl`, `ipb.csl`,
 `puebi.csl` semuanya 404). Tidak ada gaya karangan sendiri di repo ini juga.
-Naskah resmi tetap memakai formatter `puebi` bawaan skrip, karena outputnya
-persis seperti pedoman Uniwa: "Nama, Inisial (Tahun)" + daftar pustaka
-alfabetis tanpa nomor. Untuk naskah **live**, gaya bawaan Zotero (`apa`) yang
-dipakai; gaya bawaan lain bisa dipilih langsung dari dialog Zotero.
+Dokumen sumber memakai formatter `puebi` untuk membuat daftar pustaka statis. Draf **LIVE** memakai field Zotero dan gayanya dipilih langsung dari dialog Zotero.
 
-Naskah tetap memakai **puebi** karena pedoman Uniwa meminta daftar pustaka
-alfabetis tanpa nomor.
+Sumber statis menggunakan formatter PUEBI untuk menjaga daftar pustaka sumber tetap alfabetis; gaya draf utama diatur langsung melalui Zotero.
 
 ### Rujukan otomatis dari sitasi dalam naskah
 
@@ -59,9 +61,8 @@ Skrip memindai tubuh naskah dan mencocokkan tiap sitasi dengan item Zotero
 naratif `Nugroho (2025)`). Jadi alurnya:
 
 1. Tambah sitasi di dalam naskah, mis. `(Abhirama dkk., 2023)`.
-2. Jalankan `ganti-gaya.cmd` (atau `python build_daftar_pustaka_zotero.py`).
-3. Item yang cocok otomatis masuk DAFTAR PUSTAKA dengan gaya PUEBI, tanpa
-   perlu menyalin manual dari Zotero.
+2. Untuk memperbarui sumber statis, jalankan `python build_daftar_pustaka_zotero.py`.
+3. Untuk draf LIVE, perbarui sitasi atau daftar pustaka lewat Zotero di WordCraft.
 
 Item kembar di Zotero (judul nyaris sama, mis. "Platfrom" vs "Platform")
 otomatis dilewati, begitu juga item bertag `exclude-daftar-pustaka`.
@@ -69,17 +70,14 @@ otomatis dilewati, begitu juga item bertag `exclude-daftar-pustaka`.
 Opsi lain: `--koleksi "Sempro" --koleksi "Skripsi"` (bisa diulang),
 `--tanpa-sitasi` (hanya ambil dari koleksi), `--force`, `--check`.
 
-### Dua versi naskah: statis (resmi) dan live field (eksperimen)
+### Dokumen kerja dan draf utama
 
 | Berkas | Isi | Ganti gaya |
 |---|---|---|
-| `Doc1_BAB1_Zotero_IEEE.docx` | naskah **resmi**, teks statis PUEBI | lewat skrip (`--style`) |
-| `Doc1_BAB1_Zotero_LIVE.docx` | naskah **live field**: 60 field sitasi + 1 field bibliografi Zotero | lewat dialog Zotero di WordCraft |
+| `_source/Doc1_BAB1_Zotero_BASE.docx` | sumber statis untuk membangun ulang draf | skrip lokal |
+| `Doc1_BAB1_Zotero_LIVE.docx` | draf utama dengan field sitasi dan bibliografi Zotero | lewat dialog Zotero di WordCraft |
 
-Naskah resmi sengaja dibuat **statis**: pedoman Uniwa meminta daftar pustaka
-alfabetis tanpa nomor, dan hasilnya harus reproducible tanpa Zotero jalan.
-
-Versi live dibuat dengan `build_live_zotero_fields.py`. Fieldnya memakai format
+Draf LIVE menjadi dokumen utama untuk proses Sempro karena sitasi dan daftar pustakanya dapat diperbarui serta diganti gaya melalui Zotero. Dokumen sumber statis disimpan di `_source/` hanya untuk proses pembangunan ulang. Fieldnya memakai format
 persis seperti plugin Zotero untuk Word:
 
 ```
@@ -91,8 +89,10 @@ Di WordCraft: tab **Citations** -> *Refresh* (atau *Add/Edit Bibliography*)
 -> pilih gaya di *Document Preferences* -> seluruh sitasi dan daftar pustaka
 dibuat ulang oleh Zotero dengan gaya itu. Zotero harus sedang jalan.
 
+Sebelum draf diserahkan, cocokkan metadata dan gaya sitasi LIVE dengan keputusan pembimbing/prodi, pastikan rujukan jurnal yang relevan masuk rentang 10 tahun pada pedoman 2025/2026, lalu tinjau ulang bahasa, penomoran gambar, daftar isi, dan hasil cek plagiasi sesuai tahap Sempro. Status saat ini tetap draf proposal; jangan menganggap pemeriksaan tersebut sudah selesai hanya karena field Zotero bisa diperbarui.
+
 ```powershell
-python build_live_zotero_fields.py     # buat Doc1_BAB1_Zotero_LIVE.docx dari naskah resmi
+python build_live_zotero_fields.py     # buat ulang draf LIVE dari _source/Doc1_BAB1_Zotero_BASE.docx
 python test_live_end_to_end.py                                  # uji: 61 field dibaca & dirender ulang Zotero
 python test_live_end_to_end.py "http://www.zotero.org/styles/ieee"   # uji dengan gaya bawaan lain
 ```
@@ -112,8 +112,8 @@ jalankan skrip itu hanya dengan `--check`, atau pakai
 ### Item yang tidak dipakai
 
 Beri tag `exclude-daftar-pustaka` pada item di Zotero -> otomatis dilewati.
-Selama item belum diberi tag, `EXCLUDE_TITLE_KEYWORDS` di skrip acting
-sebagai cadangan.
+Filter pengecualian skrip menggunakan tag; item yang tidak dipakai pada proposal
+dikeluarkan dari koleksi `Sempro`.
 
 ### Data Zotero yang perlu dibetulkan
 
@@ -128,37 +128,34 @@ disarankan memperbaikinya di Zotero agar data sumbernya bersih.
 ## Pipeline gambar & wireframe
 
 ```powershell
-python ..\..\diagrams\build_uml_v2.py                     # 8 halaman UML + peta layar
-python ..\..\diagrams\build_wireframe_mobile.py --merge    # 8 layar wireframe tampilan mobile
-python ..\..\diagrams\build_wireframe_drawio.py --merge    # ringkasan + landing + 6 halaman panel admin
-python ..\..\diagrams\render_wireframes.py                 # render 16 PNG wireframe dari master
-python ..\..\diagrams\audit_layout.py                      # cek tumpang tindih & keluar bingkai
-python build_thesis_diagrams.py                              # render 4 konseptual + export 4 UML
-python replace_figures.py                                    # tanam 23 gambar ke DOCX (ukuran ikut menyesuaikan)
+python ..\..\diagrams\build_uml_v2.py                     # bangun tujuh halaman diagram teknis
+python ..\..\diagrams\render_wireframes.py                 # render 16 PNG dari halaman desain proyek dan Workflow
+python build_thesis_diagrams.py                              # render gambar konseptual + export diagram UML
+python replace_figures.py                                    # perbarui gambar yang tertanam di dokumen sumber
 python align_naskah_wireframe.py                             # selaraskan label naskah vs kode aplikasi
 python align_naskah_pencarian.py                             # selaraskan klaim pencarian vs kode (Beranda, PDFium, .ts)
 python sync_daftar_isi.py                                    # sinkron nomor halaman daftar isi
 python verify_naskah.py                                      # verifikasi akhir (halaman, gambar, daftar isi)
-& 'C:\Program Files\ArtCraft\WordCraft\wordcraft-cli.exe' convert "Doc1_BAB1_Zotero_IEEE.docx" "Doc1_BAB1_Zotero_IEEE.pdf" --update-fields
+& 'C:\Program Files\ArtCraft\WordCraft\wordcraft-cli.exe' convert "_source/Doc1_BAB1_Zotero_BASE.docx" "_source/Doc1_BAB1_Zotero_BASE.pdf" --update-fields
 ```
 
-Master drawio: `..\..\diagrams\Mobile-app-ebook.drawio` (24 halaman: 8 UML + 8 layar mobile +
-ringkasan + landing + 6 panel admin). Generator: `build_wireframe_mobile.py` (tampilan mobile) dan
-`build_wireframe_drawio.py` (panel admin + landing).
+Master Draw.io `../../diagrams/Mobile-app-ebook.drawio` berisi tujuh diagram teknis. Wireframe dirender dari desain yang dapat diedit di FigCraft: `Mobile - Aplikasi`, `Web - Landing Page`, `Web - Admin Dashboard`, serta ringkasan alur dari `Skripsi Project Workflow.figcraft`.
 
-### Aturan wireframe (13 Des 2026)
+### Aturan wireframe untuk tahap proposal
 
-1. **Label verbatim dari kode aplikasi** - `mobile-app/src/screens/*.tsx`, `src/admin-page/**`,
-   `src/landing-page/**`. Label yang tidak ada di kode tidak boleh muncul di gambar.
-2. **Gaya wireframe mentah** - kotak krem/netral; warna brand hanya untuk tombol utama, lencana,
-   dan sorotan kuning.
-3. **Tata letak mengikuti urutan komponen nyata** - kisi buku 2 kolom, bilah bawah 4 tab, panel
-   pencarian sebagai sheet, panel admin dengan sidebar gelap.
-4. **Ukuran kanvas dikunci** (mobile 1000x800, admin 1360x1110, ringkasan 1000x1330) supaya rasio
-   gambar di naskah tidak berubah saat gambar diperbarui.
-5. **Rancangan harus sinkron dengan implementasi** - saat fitur aplikasi berubah, wireframe dan
-   naskah (spesifikasi produk, definisi, kasus uji) diperbarui bersamaan.
+1. **Gunakan desain proyek yang terperinci** - layar mobile dari `Mobile - Aplikasi`, halaman
+   publik dari `Web - Landing Page`, dan panel admin dari `Web - Admin Dashboard`. `Skripsi Project
+   Workflow` menjadi acuan hubungan antarlayar dan ringkasan alur.
+2. **Jaga konsistensi visual proyek** - gunakan warna, tipografi, radius, dan jarak dari halaman
+   `00 · Sistem Desain`; jangan mengganti tampilan menjadi wireframe generik.
+3. **Isi dan label mengikuti kode yang berlaku** - cocokkan klaim layar dengan `mobile-app/src/**`,
+   `src/admin-page/**`, dan `src/landing-page/**`. Workflow boleh memuat rancangan lama, sehingga
+   detail teknisnya perlu diperiksa sebelum dipakai sebagai fakta implementasi.
+4. **Ukuran gambar mengikuti frame desain sumber** - layar mobile 390x844, layar web mengikuti
+   frame masing-masing, dan ringkasan alur mengikuti frame Workflow. Skrip menghitung ulang rasio
+   gambar saat menanamkannya ke naskah.
+5. **Selaraskan naskah dengan rancangan Sempro** - perbarui gambar dan deskripsi bila layar atau
+   fitur berubah. Kebutuhan operasional untuk rilis publik hanya dicantumkan jika menjadi bagian
+   ruang lingkup penelitian.
 
-**Penting**: WordCraft dan draw.io harus ditutup **tanpa menyimpan** sebelum
-pipeline dijalankan, lalu dibuka ulang - bila tidak, versi lama di memori akan
-menimpa hasil baru.
+**Penting**: sesudah `build_uml_v2.py` berjalan, muat ulang dokumen Draw.io yang sedang terbuka agar salinan lama di layar tidak tersimpan menimpa hasil baru. Render wireframe hanya membaca FigCraft.

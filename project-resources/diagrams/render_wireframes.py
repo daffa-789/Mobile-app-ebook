@@ -1,50 +1,54 @@
 # -*- coding: utf-8 -*-
-"""Render halaman wireframe dari master drawio menjadi PNG."""
+"""Export proposal screens from the project's detailed FigCraft designs."""
 import os
-import re
 import subprocess
-import sys
+from pathlib import Path
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-MASTER = os.path.join(HERE, "Mobile-app-ebook.drawio")
-OUTDIR = os.path.join(os.path.dirname(HERE), "documents", "thesis", "wireframes")
-DRAWIO = r"C:\Program Files\draw.io\draw.io.exe"
+HERE = Path(__file__).resolve().parent
+FIGCRAFT_DIR = HERE.parent / "figcraft"
+APP_MASTER = FIGCRAFT_DIR / "Design APP.figcraft"
+WORKFLOW_MASTER = FIGCRAFT_DIR / "Skripsi Project Workflow.figcraft"
+OUTDIR = HERE.parent / "documents" / "thesis" / "wireframes"
+FIGCRAFT = Path(os.environ.get("FIGCRAFT_CLI", r"E:\ArtCraft\FigCraft\figcraft-cli.exe"))
 
+# Source screens are the detailed project designs, not the earlier generic
+# low-fidelity drafts. Workflow pages supply the cross-screen overview and the
+# book-upload dialog. Search remains a project-code-based proposal screen.
 TARGETS = [
-    ("wf-mobile", "wf-mobile.png"),
-    ("wf-landing", "wf-landing.png"),
-    ("adm-dashboard", "wf-admin-dashboard.png"),
-    ("adm-buku", "wf-admin-buku.png"),
-    ("adm-pengguna", "wf-admin-pengguna.png"),
-    ("adm-agenda", "wf-admin-agenda.png"),
-    ("adm-log", "wf-admin-log.png"),
-    ("adm-dialog", "wf-admin-unggah.png"),
-    ("wf-m-beranda", "wf-m-beranda.png"),
-    ("wf-m-cari", "wf-m-cari.png"),
-    ("wf-m-pdf", "wf-m-pdf.png"),
-    ("wf-m-teks", "wf-m-teks.png"),
-    ("wf-m-kalender", "wf-m-kalender.png"),
-    ("wf-m-pro", "wf-m-pro.png"),
-    ("wf-m-profil", "wf-m-profil.png"),
-    ("wf-m-masuk", "wf-m-masuk.png"),
+    (WORKFLOW_MASTER, "05 · Flow Utama", "PAGE 05 · FLOW UTAMA", "wf-mobile.png"),
+    (APP_MASTER, "Web - Landing Page", "Landing Page Desktop (1440×2078)", "wf-landing.png"),
+    (APP_MASTER, "Web - Admin Dashboard", "Admin Dashboard (1440×960)", "wf-admin-dashboard.png"),
+    (APP_MASTER, "Web - Admin Dashboard", "Admin Manajemen Buku (1440×960)", "wf-admin-buku.png"),
+    (APP_MASTER, "Web - Admin Dashboard", "Admin Manajemen Pengguna (1440×960)", "wf-admin-pengguna.png"),
+    (APP_MASTER, "Web - Admin Dashboard", "Admin Agenda & Kegiatan (1440×1180)", "wf-admin-agenda.png"),
+    (APP_MASTER, "Web - Admin Dashboard", "Admin Log & Transaksi (1440×960)", "wf-admin-log.png"),
+    (WORKFLOW_MASTER, "08 · Admin Desktop", "modal tambah buku", "wf-admin-unggah.png"),
+    (APP_MASTER, "Mobile - Aplikasi", "Beranda", "wf-m-beranda.png"),
+    (APP_MASTER, "Aplikasi · Pencarian", None, "wf-m-cari.png"),
+    (APP_MASTER, "Mobile - Aplikasi", "Reader notice pratinjau PDF", "wf-m-pdf.png"),
+    (APP_MASTER, "Mobile - Aplikasi", "Reader teks | CONTOH DATA LOKAL", "wf-m-teks.png"),
+    (APP_MASTER, "Mobile - Aplikasi", "Kalender Agenda", "wf-m-kalender.png"),
+    (APP_MASTER, "Mobile - Aplikasi", "Pro non-aktif", "wf-m-pro.png"),
+    (APP_MASTER, "Mobile - Aplikasi", "Profil", "wf-m-profil.png"),
+    (APP_MASTER, "Mobile - Aplikasi", "Login", "wf-m-masuk.png"),
 ]
 
-src = open(MASTER, encoding="utf-8").read()
-order = re.findall(r'<diagram id="([^"]+)" name="([^"]+)"', src)
-index = {pid: i + 1 for i, (pid, name) in enumerate(order)}
-print("total halaman master:", len(order))
-missing = [pid for pid, _ in TARGETS if pid not in index]
-if missing:
-    print("HILANG:", missing)
-    sys.exit(1)
+for master in (APP_MASTER, WORKFLOW_MASTER):
+    if not master.is_file():
+        raise SystemExit(f"Berkas FigCraft tidak ditemukan: {master}")
+if not FIGCRAFT.is_file():
+    raise SystemExit(f"FigCraft CLI tidak ditemukan: {FIGCRAFT}; atur variabel FIGCRAFT_CLI")
 
-os.makedirs(OUTDIR, exist_ok=True)
-for pid, fname in TARGETS:
-    out = os.path.join(OUTDIR, fname)
-    cmd = [DRAWIO, "-x", "-f", "png", "--scale", "2", "-b", "20",
-           "--page-index", str(index[pid]), "-o", out, MASTER]
-    res = subprocess.run(cmd, capture_output=True, text=True)
-    size = os.path.getsize(out) if os.path.exists(out) else -1
-    print("%-14s ->%-24s idx %2d  %8d byte  rc=%s" % (pid, fname, index[pid], size, res.returncode))
-    if res.returncode != 0:
-        print((res.stdout or "")[-400:], (res.stderr or "")[-400:])
+OUTDIR.mkdir(parents=True, exist_ok=True)
+for master, page, node, filename in TARGETS:
+    output = OUTDIR / filename
+    if node:
+        command = [str(FIGCRAFT), "export", "--page", page, "--node", node,
+                   "--scale", "2", "--out", str(output), str(master)]
+    else:
+        command = [str(FIGCRAFT), "render", "--page", page, "--scale", "2",
+                   "--out", str(output), str(master)]
+    subprocess.run(command, check=True)
+    if not output.is_file() or output.stat().st_size == 0:
+        raise SystemExit(f"Hasil render tidak valid: {output}")
+    print(f"{page} / {node or 'halaman'} -> {output.name} ({output.stat().st_size} byte)")

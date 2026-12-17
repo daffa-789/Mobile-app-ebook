@@ -9,9 +9,11 @@ judul Gambar 3.11 disesuaikan dengan isi gambarnya.
 from docx import Document
 
 DOCX = (r"E:\Wahidiyah Book Mobile app\project-resources\documents\thesis"
-        + chr(92) + "Doc1_BAB1_Zotero_IEEE.docx")
+        + chr(92) + "_source" + chr(92) + "Doc1_BAB1_Zotero_BASE.docx")
 
 EDITS = [
+    ("Wireframe antarmuka aplikasi mobile",
+     "Rangkaian alur utama aplikasi Wahidiyah Book"),
     ("Wireframe tampilan layar pembaca dokumen dan Indeks Materi",
      "Wireframe tampilan layar pembaca dokumen DOCX dan TXT"),
     ("5. Aplikasi menampilkan tab Indeks Materi tiap buku berisi daftar istilah hasil "

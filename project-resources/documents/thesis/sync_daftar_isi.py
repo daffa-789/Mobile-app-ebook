@@ -17,8 +17,8 @@ from docx import Document
 from docx.oxml.ns import qn
 
 HERE = __import__("os").path.dirname(__import__("os").path.abspath(__file__))
-DOCX = HERE + chr(92) + "Doc1_BAB1_Zotero_IEEE.docx"
-PDF = HERE + chr(92) + "Doc1_BAB1_Zotero_IEEE.pdf"
+DOCX = HERE + chr(92) + "_source" + chr(92) + "Doc1_BAB1_Zotero_BASE.docx"
+PDF = HERE + chr(92) + "_source" + chr(92) + "Doc1_BAB1_Zotero_BASE.pdf"
 TAB = chr(9)
 
 

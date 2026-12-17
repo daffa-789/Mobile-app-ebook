@@ -88,10 +88,7 @@ export const ProScreen = ({ onOpenAuth }: ProScreenProps) => {
           setLocalQrUri(null);
           await refreshSession();
           await refreshSubscriptions();
-          Alert.alert(
-            'Pembayaran Berhasil!',
-            'Alhamdulillah, pembayaran langganan Pro Anda telah terverifikasi. Seluruh kitab kini terbuka penuh.',
-          );
+          Alert.alert('Pembayaran Berhasil', 'Pembayaran pro anda telah diaktifkan.');
         } else if (res?.status === 'expire' || res?.status === 'cancel' || res?.status === 'deny') {
           /* Status final dari server: QR sudah tidak bisa dibayar. Berhenti
            * polling supaya tidak relata ke gateway selamanya. */

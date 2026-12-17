@@ -15,6 +15,19 @@ type MembershipUser = {
   created_at?: string | null;
 };
 
+// Selisih tanggal kalender lokal (abaikan jam): masa aktif selalu ditambah
+// kelipatan tepat 24 jam dari momen beli, jadi selisih tanggalnya persis
+// durasi paket di hari pembelian — tidak meleset jadi 31 hanya karena jam
+// perangkat bergeser beberapa jam. Math.round menoleransi hari lokal 23/25
+// jam saat transisi DST.
+const calendarDaysBetween = (laterMs: number, earlierMs: number) => {
+  const startOfLocalDay = (ms: number) => {
+    const d = new Date(ms);
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  };
+  return Math.round((startOfLocalDay(laterMs) - startOfLocalDay(earlierMs)) / MS_PER_DAY);
+};
+
 export function getProDurationSummary({
   isPro,
   user,
@@ -61,7 +74,7 @@ export function getProDurationSummary({
   if (expiresAtMs !== null && Number.isFinite(expiresAtMs) && Number.isFinite(nowMs)) {
     expiresAtIso = new Date(expiresAtMs).toISOString();
     if (expiresAtMs > nowMs) {
-      remainingDays = Math.max(1, Math.ceil((expiresAtMs - nowMs) / MS_PER_DAY));
+      remainingDays = Math.max(1, calendarDaysBetween(expiresAtMs, nowMs));
     } else {
       remainingDays = 1;
     }

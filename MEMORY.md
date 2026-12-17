@@ -42,7 +42,11 @@ proyek, bukan kelalaian — jangan "diperbaiki" diam-diam tanpa konfirmasi pemil
   (`mobile-app/src/lib/proMembership.ts`, commit `803187c`, terbit via EAS Update
   channel `preview` runtime `0.2.2`). Masa aktif paket bulanan tepat 30 hari.
 - **FigCraft satu berkas**: `project-resources/figcraft/Skripsi Project Workflow.figcraft`
-  (32 halaman hasil gabungan). Penggabungan `Design APP.figcraft` selesai dan
+  (33 halaman hasil gabungan + halaman `Ref · Screenshot Asli` berisi 9 screenshot
+  asli sebagai acuan layar yang belum ada frame editable-nya: dialog Bantuan/Tentang/
+  Pembaruan-dev, profil tamu, beranda login, sheet masuk, login admin, dashboard admin
+  mobile; screenshot QRIS tidak disematkan karena memuat data transaksi).
+  Penggabungan `Design APP.figcraft` selesai dan
   terverifikasi per node 17 Des 2026 (22 halaman identik, 0 node hilang/berbeda);
   salinan pra-penggabungan kedua berkas ada di
   `project-resources/_archive/cleanup-2026-12-16/` — folder `figcraft/` hanya

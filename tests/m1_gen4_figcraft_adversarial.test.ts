@@ -6,7 +6,7 @@ import { execSync } from 'node:child_process';
 
 const ROOT_DIR = 'E:/Wahidiyah Book Mobile app';
 const FIGCRAFT_CLI = 'E:/ArtCraft/FigCraft/figcraft-cli.exe';
-const TARGET_FIGCRAFT = path.join(ROOT_DIR, 'project-resources', 'figcraft', 'Design APP.figcraft');
+const TARGET_FIGCRAFT = path.join(ROOT_DIR, 'project-resources', 'figcraft', 'Skripsi Project Workflow.figcraft');
 const EXPORTED_JSON = path.join(ROOT_DIR, 'dist/challenger_doc.json');
 
 type FigcraftNode = {
@@ -33,7 +33,7 @@ type FrameBox = {
 
 // Helper to convert fresh AST from .figcraft
 function loadDocumentAst(): FigcraftDocument {
-  assert.ok(fs.existsSync(TARGET_FIGCRAFT), `Design APP.figcraft must exist at ${TARGET_FIGCRAFT}`);
+  assert.ok(fs.existsSync(TARGET_FIGCRAFT), `Skripsi Project Workflow.figcraft must exist at ${TARGET_FIGCRAFT}`);
   assert.ok(fs.existsSync(FIGCRAFT_CLI), `FigCraft CLI must exist at ${FIGCRAFT_CLI}`);
 
   // Re-export freshly to guarantee no stale cache
@@ -42,7 +42,7 @@ function loadDocumentAst(): FigcraftDocument {
   return JSON.parse(raw) as FigcraftDocument;
 }
 
-test('Challenger M1.1: Empirical Stress-Test & Boundary Verification of Design APP.figcraft', async (t) => {
+test('Challenger M1.1: Empirical Stress-Test & Boundary Verification of Skripsi Project Workflow.figcraft', async (t) => {
   const doc = loadDocumentAst();
 
   await t.test('1. Document Global Integrity & Reference Consistency', () => {

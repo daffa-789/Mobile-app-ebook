@@ -79,7 +79,7 @@ Draf proposal Sempro (status rancangan) dan bahan pendukungnya berada di
 `project-resources/documents/thesis/`. Dokumen kerja utama adalah
 `Doc1_BAB1_Zotero_LIVE.docx`; sitasi dan daftar pustakanya memakai field Zotero
 yang dapat diperbarui melalui Zotero. Wireframe landing page, aplikasi mobile,
-dan panel admin dapat diedit di `project-resources/figcraft/Design APP.figcraft`.
+dan panel admin dapat diedit di `project-resources/figcraft/Skripsi Project Workflow.figcraft` (satu berkas gabungan).
 Diagram teknis UML, ERD, dan deployment berada di
 `project-resources/diagrams/Mobile-app-ebook.drawio`. Pipeline lokal dijelaskan
 di `project-resources/documents/thesis/README.md`.

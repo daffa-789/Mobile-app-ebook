@@ -3,7 +3,7 @@
 Berkas utama:
 - `Doc1_BAB1_Zotero_LIVE.docx` / `.pdf` - draf Sempro utama dengan field sitasi dan bibliografi Zotero yang gayanya dapat diubah.
 - `_source/Doc1_BAB1_Zotero_BASE.docx` - bahan sumber untuk membangun ulang draf LIVE; tidak dipakai sebagai naskah serah.
-- `wireframes/` - PNG untuk naskah; sumber edit utamanya ada di `../../figcraft/Design APP.figcraft` dan `../../figcraft/Skripsi Project Workflow.figcraft`.
+- `wireframes/` - PNG untuk naskah; sumber edit utamanya ada di `../../figcraft/Skripsi Project Workflow.figcraft` (satu berkas FigCraft gabungan).
 - `styles/` - berkas CSL alternatif untuk daftar pustaka.
 
 ## Acuan pedoman penulisan

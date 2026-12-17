@@ -42,8 +42,12 @@ proyek, bukan kelalaian — jangan "diperbaiki" diam-diam tanpa konfirmasi pemil
   (`mobile-app/src/lib/proMembership.ts`, commit `803187c`, terbit via EAS Update
   channel `preview` runtime `0.2.2`). Masa aktif paket bulanan tepat 30 hari.
 - **FigCraft satu berkas**: `project-resources/figcraft/Skripsi Project Workflow.figcraft`
-  (32 halaman hasil gabungan). `Design APP.figcraft` dipertahankan sebagai cadangan
-  pra-penggabungan; berkas pre-merge ada di `_archive/cleanup-2026-12-16/`.
+  (32 halaman hasil gabungan). Penggabungan `Design APP.figcraft` selesai dan
+  terverifikasi per node 17 Des 2026 (22 halaman identik, 0 node hilang/berbeda);
+  salinan pra-penggabungan kedua berkas ada di
+  `project-resources/_archive/cleanup-2026-12-16/` — folder `figcraft/` hanya
+  berisi satu berkas `.figcraft` aktif. Semua penunjuk (skrip render, tes
+  adversarial, README) diarahkan ke berkas gabungan ini.
 - **Screenshot referensi** ada di `project-resources/design-reference/` (ter-ignore Git,
   lokal saja). Folder itu berisi data asli (email/transaksi) — jangan dipublikasikan.
 - **Emulator standalone** (tanpa Android Studio) terpasang di

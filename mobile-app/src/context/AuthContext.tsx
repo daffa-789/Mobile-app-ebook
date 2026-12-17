@@ -18,6 +18,8 @@ export type AuthResult = {
   alreadyHandled?: boolean;
   user?: UserProfile;
   requiresVerification?: boolean;
+  /* 'demo' berarti kode OTP dibuat tetapi pengirimannya gagal. */
+  deliveredBy?: string;
   method?: string;
   identifier?: string;
   devOtp?: string;
@@ -340,10 +342,14 @@ export const AuthProvider = ({ children }: ProviderProps) => {
         }),
       });
 
-      // Server mengembalikan status 202 dengan requiresVerification: true
+      /* Endpoint /api/auth/register SELALU menerbitkan OTP (HTTP 202), dan akun
+       * baru dibuat di server hanya setelah kode diverifikasi. Status HTTP
+       * tidak ikut di body, jadi jangan bergantung padanya: alur wajib lanjut
+       * ke layar verifikasi, termasuk saat pengiriman email gagal. */
       return {
         success: true,
-        requiresVerification: Boolean(res.requiresVerification || res.status === 202),
+        requiresVerification: true,
+        deliveredBy: res.deliveredBy,
         method: res.method || 'email',
         identifier: res.identifier || email.trim(),
         devOtp: res.devOtp,

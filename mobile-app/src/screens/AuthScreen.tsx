@@ -138,22 +138,23 @@ export const AuthScreen = ({ initialTab = 'login', onAuthSuccess }: AuthScreenPr
       });
 
       if (res.success) {
-        if (res.requiresVerification) {
-          setVerificationState({
-            mode: 'register',
-            identifier: res.identifier || trimmedEmail,
-            method: res.method || 'email',
-            initialDevOtp: res.devOtp || '',
-          });
-          setViewMode('verification');
-        } else {
+        /* Akun belum dibuat di tahap ini: server baru menyisipkan baris
+         * pengguna setelah kode OTP diverifikasi. Jangan pernah mengklaim
+         * "Akun berhasil dibuat" di sini. */
+        if (res.deliveredBy === 'demo') {
           Alert.alert(
-            'Pendaftaran Berhasil',
-            res.message || 'Akun Anda berhasil didaftarkan! Silakan masuk.',
+            'Kode verifikasi dibuat',
+            res.message ||
+              'Pengiriman kode ke email gagal. Tekan Kirim Ulang Kode di layar berikutnya.',
           );
-          setActiveTab('login');
-          setNoticeMessage('Akun berhasil dibuat. Silakan masukkan password Anda untuk masuk.');
         }
+        setVerificationState({
+          mode: 'register',
+          identifier: res.identifier || trimmedEmail,
+          method: res.method || 'email',
+          initialDevOtp: res.devOtp || '',
+        });
+        setViewMode('verification');
       } else {
         setErrorMessage(res.error || 'Pendaftaran belum dapat diproses.');
       }

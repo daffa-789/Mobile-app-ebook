@@ -25,7 +25,10 @@ import {
  * jadi AuthScreen, pemilih akun Google, dan layar QRIS tetap bisa difoto.
  * Kita hanya MEMBLOKIR, tidak memasang deteksi screenshot, sehingga tidak
  * perlu config plugin maupun izin galeri. */
-import { usePreventScreenCapture } from 'expo-screen-capture';
+/* Cabang buka-flag-screenshot: proteksi screenshot SENGAJA dimatikan sementara
+ * agar pemilik dapat mengambil screenshot Reader/Pencarian untuk dokumentasi
+ * skripsi. JANGAN digabung ke main dan JANGAN dirilis; terbitkan ulang OTA
+ * dari main (flag aktif) setelah screenshot selesai. */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useBooks } from '../context/BookContext';
 import { apiRequest } from '../api/client.ts';
@@ -48,10 +51,8 @@ export const ReaderScreen = ({
   initialSearchQuery = '',
   initialPage = 1,
 }: ReaderScreenProps) => {
-  /* Dipanggil sebelum cabang `if (isPdf)`, sehingga buku DOCX/TXT yang kelak
-   * ditambahkan otomatis terlindungi tanpa perubahan kode. Kunci unik mencegah
-   * bentrok bila di kemudian hari ada guard lain di aplikasi. */
-  usePreventScreenCapture('wahidiyah-reader');
+  /* usePreventScreenCapture('wahidiyah-reader') dimatikan khusus di branch ini
+   * untuk keperluan screenshot dokumentasi; lihat catatan di import di atas. */
 
   const { isDownloaded, downloadBook, deleteDownloadedBook } = useBooks();
   const pdfRef = useRef<PdfViewRef | null>(null);

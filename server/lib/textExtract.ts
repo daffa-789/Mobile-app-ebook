@@ -15,7 +15,7 @@
  */
 
 import path from 'path';
-import { htmlToPlainText, splitInputPages } from '../../shared/textSearch.ts';
+import { countWords, htmlToPlainText, splitInputPages } from '../../shared/textSearch.ts';
 import { sanitizeHtml } from './sanitizeHtml.ts';
 import { createServiceError } from './errors.ts';
 import { loadPdfjs } from './pdfjsRuntime.ts';
@@ -63,9 +63,6 @@ export const isExtractableBook = (bookOrExt: string | BookContentFields) => {
       : extOfBook(bookOrExt);
   return EXTRACTABLE_EXTS.has(ext);
 };
-
-const countWords = (text: string) =>
-  String(text || '').trim() ? String(text).trim().split(/\s+/).length : 0;
 
 /* pdfjs menolak Buffer Node dengan "Please provide binary data as Uint8Array";
  * Buffer sebenarnya subclass Uint8Array, jadi salin dulu ke ArrayBuffer sendiri. */

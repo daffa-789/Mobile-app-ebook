@@ -10,7 +10,7 @@ const DEFAULT_CHARS_PER_PAGE = 1100;
 const MAX_MATCHES_PER_PAGE = 50;
 const MAX_TOTAL_MATCH_PAGES = 150;
 
-const countWords = (text: string) =>
+export const countWords = (text: string) =>
   String(text || '').trim() ? String(text).trim().split(/\s+/).length : 0;
 
 /**

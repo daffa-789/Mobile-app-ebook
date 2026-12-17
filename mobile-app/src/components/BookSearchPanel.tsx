@@ -232,7 +232,7 @@ export const BookSearchPanel = ({
                           }}
                         >
                           <Text style={s.smallGreenTxt}>Lompat Hal. {item.pageNumber}</Text>
-                        </TouchableOpacity>{' '}
+                        </TouchableOpacity>
                       </View>
                     </View>
                   ))}

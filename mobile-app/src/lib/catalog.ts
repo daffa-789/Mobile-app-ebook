@@ -72,7 +72,7 @@ export function normalizeBook(raw: unknown, index = 0): Book | null {
   const title = String(raw.title || 'Tanpa Judul');
   const author = String(raw.author || 'Penyiar Sholawat Wahidiyah');
   const category = String(raw.category || 'Kitab & Amalan');
-  const description = String(raw.description || 'Naskah bacaan resmi Wahidiyah Book.');
+  const description = String(raw.description || 'Naskah bacaan resmi Mobile-app-ebook.');
   const pagesCount = Number(raw.pages_count || raw.pages || 0);
   const isLocked = Boolean(raw.is_locked || raw.is_pro || raw.requires_pro);
 

@@ -30,7 +30,7 @@ export const HelpInfoSection = ({
   const showAbout = () =>
     Alert.alert(
       'Tentang Aplikasi',
-      `E-Book Wahidiyah v${APP_VERSION} (Alpha) — Perpustakaan Digital Sholawat Wahidiyah resmi untuk membaca lembaran Sholawat dan khazanah literatur Islam.`,
+      `Mobile-app-ebook v${APP_VERSION} (Alpha) — Perpustakaan Digital Sholawat Wahidiyah resmi untuk membaca lembaran Sholawat dan khazanah literatur Islam.`,
     );
 
   const updateRow = (

@@ -284,7 +284,7 @@ test('Challenger M1.1: Empirical Stress-Test & Boundary Verification of Skripsi 
   });
 
   await t.test(
-    '4. Mobile - Aplikasi (24 Frames) Dimensions, Spacing, and Non-Empty Children Test',
+    '4. Mobile - Aplikasi (46 Frames) Dimensions, Spacing, and Non-Empty Children Test',
     () => {
       const pageId = doc.pages.find((id) => doc.nodes[id]?.name === 'Mobile - Aplikasi');
       assert.ok(pageId, 'Page "Mobile - Aplikasi" must exist');
@@ -292,8 +292,8 @@ test('Challenger M1.1: Empirical Stress-Test & Boundary Verification of Skripsi 
       const page = doc.nodes[pageId];
       assert.strictEqual(
         page.children.length,
-        24,
-        `Expected exactly 24 frames on Mobile - Aplikasi, found ${page.children.length}`,
+        46,
+        `Expected exactly 46 frames on Mobile - Aplikasi, found ${page.children.length}`,
       );
 
       const frames: FrameBox[] = [];
@@ -332,7 +332,7 @@ test('Challenger M1.1: Empirical Stress-Test & Boundary Verification of Skripsi 
         });
       }
 
-      // Check pairwise AABB collision between the 24 frames
+      // Check pairwise AABB collision between the 46 frames
       const frameOverlaps = [];
       for (let i = 0; i < frames.length; i++) {
         for (let j = i + 1; j < frames.length; j++) {

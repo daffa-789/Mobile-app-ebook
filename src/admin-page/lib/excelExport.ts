@@ -1,6 +1,6 @@
 /**
  * Modul ekspor laporan spreadsheet Excel (.xlsx) interaktif untuk admin.
- * Memformat lembar kerja multi-halaman dengan styling tema brand Wahidiyah Book (hijau & cream),
+ * Memformat lembar kerja multi-halaman dengan styling tema brand Mobile-app-ebook (hijau & cream),
  * zebra-striping, format angka mata uang otomatis, dan penyesuaian lebar kolom responsif.
  *
  * Memakai `write-excel-file` (aktif dirawat 2026) menggantikan `exceljs` yang

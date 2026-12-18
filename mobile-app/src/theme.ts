@@ -1,5 +1,5 @@
 /**
- * Design Tokens Wahidiyah Book (Editorial Elegan).
+ * Design Tokens Mobile-app-ebook (Editorial Elegan).
  * Porting langsung dari component.json agar tampilan mobile-app 1:1 dengan web.
  */
 

@@ -41,19 +41,36 @@ proyek, bukan kelalaian — jangan "diperbaiki" diam-diam tanpa konfirmasi pemil
 - **Sisa hari Pro = selisih tanggal kalender**, bukan `ceil` selisih milidetik
   (`mobile-app/src/lib/proMembership.ts`, commit `803187c`, terbit via EAS Update
   channel `preview` runtime `0.2.2`). Masa aktif paket bulanan tepat 30 hari.
+- **Brand resmi = `Mobile-app-ebook`** (keputusan pemilik, 18 Des 2026): footer profil
+  tamu, dialog Tentang, fallback deskripsi katalog, komentar kode, README, dan seluruh
+  FigCraft (40 field / 54 kemunculan) sudah diseragamkan; "Wahidiyah Book" dan
+  "E-Book Wahidiyah" tidak dipakai lagi sebagai nama brand di UI/desain. Screenshot
+  lama yang menampilkan brand lama (profil tamu, dialog Tentang) perlu difoto ulang
+  setelah build/OTA berikutnya. Backup FigCraft sebelum ubah brand:
+  `_archive/cleanup-2026-12-16/Skripsi Project Workflow (sebelum brand 18-12-2026).figcraft`.
 - **FigCraft satu berkas**: `project-resources/figcraft/Skripsi Project Workflow.figcraft`
   (33 halaman hasil gabungan + halaman `Ref · Screenshot Asli` berisi 9 screenshot
-  asli sebagai acuan layar yang belum ada frame editable-nya: dialog Bantuan/Tentang/
-  Pembaruan-dev, profil tamu, beranda login, sheet masuk, login admin, dashboard admin
-  mobile; screenshot QRIS tidak disematkan karena memuat data transaksi).
+  asli; screenshot QRIS tidak disematkan karena memuat data transaksi).
   Penggabungan `Design APP.figcraft` selesai dan
   terverifikasi per node 17 Des 2026 (22 halaman identik, 0 node hilang/berbeda);
   salinan pra-penggabungan kedua berkas ada di
   `project-resources/_archive/cleanup-2026-12-16/` — folder `figcraft/` hanya
   berisi satu berkas `.figcraft` aktif. Semua penunjuk (skrip render, tes
   adversarial, README) diarahkan ke berkas gabungan ini.
+  Pada 18 Des 2026 dibangun 25 frame editable baru dari screenshot HP/emulator/admin
+  + kode proyek (`build_new_frames.py` di folder yang sama; backup pra-ubah di arsip
+  `Skripsi Project Workflow (sebelum frame-baru 18-12-2026).figcraft`): 22 frame di
+  `Mobile - Aplikasi` (total 46) — dialog versi/OTA/bantuan/tentang/dev, profil login,
+  sheet masuk/daftar, OTP register/reset, lupa kata sandi, pembayaran berhasil, reader
+  PDF + panel pencarian — dan 3 frame di `Web - Admin Dashboard` (total 8) — login
+  admin desktop/mobile + dashboard admin mobile. Label versi lama `v1.0.0` juga
+  diperbaiki menjadi `v0.2.2` (frame Profil lama + halaman workflow 03/07).
 - **Screenshot referensi** ada di `project-resources/design-reference/` (ter-ignore Git,
   lokal saja). Folder itu berisi data asli (email/transaksi) — jangan dipublikasikan.
+  Pada 18 Des 2026: 10 duplikat byte-identik dihapus, 57 berkas unik dinamai
+  `<KodeLayar>_<varian>__<sumber>.<ext>` — 40 mobile (24 `mobile-app/` + 16
+  `mobile-app/hp/` yang diratakan dari subfolder kategori) dan 17 web (9 admin +
+  8 landing). Peta nama lama → baru ada di `design-reference/SCREENSHOT_NAMING.md`.
 - **Emulator standalone** (tanpa Android Studio) terpasang di
   `%TEMP%\opencode\android-sdk` (AVD `wah`, Android 35 x86_64). Build lokal untuk
   emulator membutuhkan arsitektur x86_64 tambahan:
@@ -63,6 +80,9 @@ proyek, bukan kelalaian — jangan "diperbaiki" diam-diam tanpa konfirmasi pemil
   workflow dan menolak publish EAS Update) — generate ulang dengan `expo prebuild`
   bila perlu build emulator lagi.
 - **Reader anti-screenshot**: `ReaderScreen` memakai `usePreventScreenCapture`
-  (FLAG_SECURE) yang disengaja sebagai proteksi isi buku; layar Pembaca dan panel
-  Pencarian di dalamnya tidak bisa discreenshot native/emulator. Pakai aset web yang
-  sudah ada.
+  (FLAG_SECURE) sebagai proteksi isi buku. Pemilik menonaktifkan flag itu sementara
+  (18 Des 2026) sampai proyek FigCraft selesai dan mirip; kode di repo masih memasang
+  guard (`tests/reader_screen_capture_guard.test.ts` tetap mengunci). Tiga tangkapan
+  Reader jernih dari HP pemilik ada di `design-reference/screenshots/mobile-app/hp/`
+  (`ReaderScreen_pdf-hal3__hp.jpeg`, `ReaderScreen_pencarian-sheet__hp.jpeg`,
+  `ReaderScreen_sorotan-sampul__hp.jpeg`).

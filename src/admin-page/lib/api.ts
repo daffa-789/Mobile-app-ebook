@@ -1,5 +1,5 @@
 /**
- * Modul klien API dan manajemen sesi peramban untuk Admin Dashboard Wahidiyah Book.
+ * Modul klien API dan manajemen sesi peramban untuk Admin Dashboard Mobile-app-ebook.
  * Mengatur pembungkusan fetch (`apiJson`), fallback origin saat mode pengembangan,
  * penanganan galat jaringan, dan persistensi token sesi di `localStorage`.
  *

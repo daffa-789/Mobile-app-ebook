@@ -1,4 +1,4 @@
-# Wahidiyah Book
+# Mobile-app-ebook
 
 Perpustakaan digital Islami: katalog buku, pembaca PDF/DOCX, keanggotaan Pro,
 pembayaran QRIS Midtrans, panel admin, pengingat agenda, dan aplikasi Android.

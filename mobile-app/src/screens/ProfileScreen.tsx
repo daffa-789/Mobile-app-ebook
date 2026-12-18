@@ -138,7 +138,7 @@ export const ProfileScreen = ({ onOpenRiwayat, onOpenPro, onOpenAuth }: ProfileS
           isCheckingUpdate={isCheckingUpdate}
         />
 
-        <Text style={styles.guestFooter}>Wahidiyah Book • v{APP_VERSION} (Alpha)</Text>
+        <Text style={styles.guestFooter}>Mobile-app-ebook • v{APP_VERSION} (Alpha)</Text>
       </ScrollView>
     );
   }

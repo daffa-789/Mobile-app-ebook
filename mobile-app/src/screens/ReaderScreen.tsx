@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ElementRef } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -8,6 +8,8 @@ import {
   ScrollView,
   TouchableOpacity,
   SafeAreaView,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
 } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 /* Reader PDF native: berkas dirender di dalam aplikasi (bukan Chrome Custom
@@ -59,6 +61,14 @@ export const ReaderScreen = ({
    * PdfView memakai penomoran halaman 0-based dan `goToPage` diabaikan
    * sebelum dokumen selesai dimuat. */
   const pdfPendingPage = useRef(Math.max(1, Number(initialPage) || 1));
+
+  /* Pembaca teks menggulir terus seperti PdfView. Nomor halaman tetap dipakai
+   * untuk lompatan hasil pencarian, tetapi bukan lagi halaman yang "dibuka"
+   * satu per satu: posisi tiap potongan diukur sekali lewat onLayout lalu
+   * dipakai scrollTo saat pengguna memilih hasil pencarian. */
+  const textScrollRef = useRef<ElementRef<typeof ScrollView> | null>(null);
+  const textPageOffsets = useRef<number[]>([]);
+  const pendingTextPage = useRef(Math.max(1, Number(initialPage) || 1));
 
   const [pdfUrl, setPdfUrl] = useState<string | null>(null);
   const [pdfStatus, setPdfStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle');
@@ -237,7 +247,43 @@ export const ReaderScreen = ({
 
   const totalPages = pages.length > 0 ? pages.length : 1;
   const safeCurrentPage = Math.min(Math.max(1, currentPage), totalPages);
-  const currentContent = pages[safeCurrentPage - 1] || fullContentText || 'Naskah belum tersedia.';
+
+  /* Gulir ke potongan naskah yang dituju. Nomor tujuan sengaja tidak dijepit
+   * ke totalPages: saat naskah belum selesai dimuat, jumlah potongan masih 1.
+   * Setelah onLayout selesai, effect di bawah mengulang scroll ke nomor yang
+   * tersimpan di pendingTextPage. */
+  const scrollToTextPage = (target: number, animated = true) => {
+    const page = Math.max(1, Number(target) || 1);
+    pendingTextPage.current = page;
+    setCurrentPage(page);
+    const y = textPageOffsets.current[page - 1];
+    if (typeof y === 'number' && textScrollRef.current) {
+      textScrollRef.current.scrollTo({ y: Math.max(0, y - 8), animated });
+    }
+  };
+
+  useEffect(() => {
+    if (isPdf || isLoadingContent || pages.length === 0) return undefined;
+    textPageOffsets.current.length = pages.length;
+    const timer = setTimeout(() => {
+      const page = Math.max(1, pendingTextPage.current);
+      const y = textPageOffsets.current[page - 1];
+      if (typeof y === 'number') {
+        textScrollRef.current?.scrollTo({ y: Math.max(0, y - 8), animated: false });
+      }
+    }, 80);
+    return () => clearTimeout(timer);
+  }, [isPdf, isLoadingContent, pages.length, fontSize]);
+
+  const handleTextScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const y = event.nativeEvent.contentOffset.y + 48;
+    let page = 1;
+    for (let i = 0; i < textPageOffsets.current.length; i += 1) {
+      const offset = textPageOffsets.current[i];
+      if (typeof offset === 'number' && offset <= y) page = i + 1;
+    }
+    setCurrentPage(page);
+  };
 
   const openSearchPanel = () => {
     setSearchVisible(true);
@@ -255,11 +301,10 @@ export const ReaderScreen = ({
       setPdfCurrentPage(target);
       pdfRef.current?.goToPage(target - 1, { animated: true });
     } else {
-      /* Jangan dijepit ke totalPages di sini. Saat naskah belum selesai
-       * dimuat, totalPages masih 1 sehingga lompatan mendarat di halaman 1
-       * dan huruf yang dicari tidak pernah tersorot. Penjepitan yang benar
-       * terjadi saat render lewat safeCurrentPage. */
-      setCurrentPage(target);
+      /* Sama seperti cabang PDF: nomor tujuan disimpan apa adanya, lalu
+       * halaman tersebut digulir ke tampilan setelah potongan naskah selesai
+       * diukur. Kata kunci aktif tetap menyorot temuan di potongan tujuan. */
+      scrollToTextPage(target);
     }
   };
 
@@ -435,6 +480,9 @@ export const ReaderScreen = ({
         </View>
 
         <View style={styles.rightActions}>
+          <Text style={styles.textPagePill}>
+            Hal {safeCurrentPage}/{totalPages}
+          </Text>
           <TouchableOpacity
             onPress={() => openSearchPanel()}
             style={styles.searchIconBtn}
@@ -483,11 +531,14 @@ export const ReaderScreen = ({
         </View>
       ) : null}
 
-      {/* Reader Body Content */}
+      {/* Reader Body Content — gulir terus, tanpa tombol halaman */}
       <ScrollView
+        ref={textScrollRef}
         style={styles.contentScroll}
         contentContainerStyle={styles.contentInner}
         showsVerticalScrollIndicator={false}
+        onScroll={handleTextScroll}
+        scrollEventThrottle={100}
       >
         <View style={styles.pageCard}>
           <View style={styles.ornamentLine} />
@@ -501,7 +552,7 @@ export const ReaderScreen = ({
           ) : null}
 
           <View style={styles.pageHeaderRow}>
-            <Text style={styles.chapterHeader}>Bagian {safeCurrentPage}</Text>
+            <Text style={styles.chapterHeader}>Bagian 1</Text>
             {downloaded && (
               <View style={styles.offlineBadge}>
                 <Feather name="check" size={11} color="#14523A" />
@@ -515,9 +566,25 @@ export const ReaderScreen = ({
               <ActivityIndicator size="large" color="#14523A" />
               <Text style={styles.loadingText}>Menyiapkan lembaran naskah...</Text>
             </View>
+          ) : pages.length > 0 ? (
+            pages.map((pageText, index) => (
+              <View
+                key={index}
+                collapsable={false}
+                onLayout={(event) => {
+                  textPageOffsets.current[index] = event.nativeEvent.layout.y;
+                }}
+              >
+                <HighlightedText
+                  text={pageText}
+                  query={activeSearchQuery}
+                  style={[styles.bodyText, { fontSize, lineHeight: fontSize * 1.85 }]}
+                />
+              </View>
+            ))
           ) : (
             <HighlightedText
-              text={currentContent}
+              text={fullContentText || 'Naskah belum tersedia.'}
               query={activeSearchQuery}
               style={[styles.bodyText, { fontSize, lineHeight: fontSize * 1.85 }]}
             />
@@ -528,50 +595,6 @@ export const ReaderScreen = ({
           </View>
         </View>
       </ScrollView>
-
-      {/* Bottom Bar: Paging & Navigasi Halaman */}
-      <View style={styles.bottomBar}>
-        <TouchableOpacity
-          style={[styles.pageBtn, safeCurrentPage <= 1 && styles.pageBtnDisabled]}
-          disabled={safeCurrentPage <= 1}
-          onPress={() => setCurrentPage(Math.max(safeCurrentPage - 1, 1))}
-          activeOpacity={0.7}
-        >
-          <Feather
-            name="chevron-left"
-            size={16}
-            color={safeCurrentPage <= 1 ? '#A8A199' : '#1D1B17'}
-          />
-          <Text style={[styles.pageBtnText, safeCurrentPage <= 1 && styles.pageBtnTextDisabled]}>
-            Sebelumnya
-          </Text>
-        </TouchableOpacity>
-
-        <Text style={styles.pageIndicator}>
-          Hal {safeCurrentPage} / {totalPages}
-        </Text>
-
-        <TouchableOpacity
-          style={[styles.pageBtn, safeCurrentPage >= totalPages && styles.pageBtnDisabled]}
-          disabled={safeCurrentPage >= totalPages}
-          onPress={() => setCurrentPage((p) => Math.min(p + 1, totalPages))}
-          activeOpacity={0.7}
-        >
-          <Text
-            style={[
-              styles.pageBtnText,
-              safeCurrentPage >= totalPages && styles.pageBtnTextDisabled,
-            ]}
-          >
-            Berikutnya
-          </Text>
-          <Feather
-            name="chevron-right"
-            size={16}
-            color={safeCurrentPage >= totalPages ? '#A8A199' : '#1D1B17'}
-          />
-        </TouchableOpacity>
-      </View>
 
       <BookSearchPanel
         visible={searchVisible}
@@ -618,6 +641,15 @@ const styles = StyleSheet.create({
     backgroundColor: '#F5EFE6',
     paddingHorizontal: 8,
     paddingVertical: 5,
+    borderRadius: 8,
+  },
+  textPagePill: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#5A544C',
+    backgroundColor: '#F5EFE6',
+    paddingHorizontal: 8,
+    paddingVertical: 6,
     borderRadius: 8,
   },
   pdfActionBtn: {
@@ -886,40 +918,5 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: '#A8A199',
     letterSpacing: 0.5,
-  },
-  bottomBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    backgroundColor: '#FFFDF9',
-    borderTopWidth: 1,
-    borderTopColor: '#E4D9C6',
-  },
-  pageBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 10,
-    backgroundColor: '#F5EFE6',
-  },
-  pageBtnDisabled: {
-    opacity: 0.5,
-  },
-  pageBtnText: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: '#1D1B17',
-  },
-  pageBtnTextDisabled: {
-    color: '#A8A199',
-  },
-  pageIndicator: {
-    fontSize: 12,
-    fontWeight: '800',
-    color: '#5A544C',
   },
 });

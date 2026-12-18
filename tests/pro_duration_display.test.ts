@@ -57,14 +57,17 @@ test('Durasi masa langganan Pro mobile (sebelah Paket Bulanan)', async (t) => {
       assert.equal(summary20.badgeLabel, '20 hari lagi');
       assert.equal(summary20.remainingDays, 20);
 
+      /* Badge memakai selisih tanggal kalender lokal, bukan pembulatan jam:
+       * 14 hari lebih 2 jam dari pukul 11:00 tetap menunjukkan 14 hari agar
+       * tidak meleset menjadi 15 hanya karena waktu perangkat bergeser. */
       const fractionalExpiry = new Date(now + 14 * MS_PER_DAY + 2 * 60 * 60 * 1000).toISOString();
-      const summary15 = getProDurationSummary({
+      const summary14 = getProDurationSummary({
         isPro: true,
         user: { subscriptionExpiresAt: fractionalExpiry },
         now,
       });
-      assert.equal(summary15.badgeLabel, '15 hari lagi');
-      assert.equal(summary15.remainingDays, 15);
+      assert.equal(summary14.badgeLabel, '14 hari lagi');
+      assert.equal(summary14.remainingDays, 14);
 
       const finalHours = new Date(now + 30 * 1000).toISOString();
       const summaryLastDay = getProDurationSummary({

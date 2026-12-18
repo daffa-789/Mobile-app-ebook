@@ -45,13 +45,23 @@ test('lompatan halaman menyimpan nomor tujuan apa adanya', () => {
     !/setCurrentPage\(Math\.min\(/.test(block),
     'nomor tujuan tidak boleh dijepit ke totalPages: saat naskah belum dimuat, totalPages = 1',
   );
-  assert.match(block, /setCurrentPage\(target\)/);
+  assert.match(block, /scrollToTextPage\(target\)/);
+  const src = readerSrc();
+  assert.match(
+    src,
+    /pendingTextPage\.current = page/,
+    'nomor tujuan harus disimpan untuk scroll setelah potongan naskah diukur',
+  );
 });
 
-test('navigasi halaman memakai nomor yang sudah dijepit saat render', () => {
+test('pembaca teks menggulir terus tanpa bilah tombol halaman', () => {
   const src = readerSrc();
   assert.match(src, /safeCurrentPage = Math\.min\(Math\.max\(1, currentPage\), totalPages\)/);
-  assert.match(src, /onPress=\{\(\) => setCurrentPage\(Math\.max\(safeCurrentPage - 1, 1\)\)\}/);
+  assert.ok(!src.includes('Sebelumnya'), 'tombol Sebelumnya tidak boleh ada');
+  assert.ok(!src.includes('Berikutnya'), 'tombol Berikutnya tidak boleh ada');
+  assert.ok(!src.includes('bottomBar'), 'bilah bawah lama harus dibuang');
+  assert.match(src, /onScroll=\{handleTextScroll\}/, 'halaman aktif mengikuti posisi gulir');
+  assert.match(src, /scrollTo\(\{ y: Math\.max\(0, y - 8\), animated \}\)/);
 });
 
 test('kotak "Teks Terindeks" dihapus dari pembaca PDF', () => {
@@ -105,9 +115,9 @@ test('halaman tujuan lompatan memuat kata yang dicari dan tersorot kuning', () =
   );
 });
 
-test('pembaca teks menyorot halaman yang dibaca memakai kata kunci aktif', () => {
+test('pembaca teks menyorot potongan yang dibaca memakai kata kunci aktif', () => {
   const src = readerSrc();
-  assert.match(src, /text=\{currentContent\}/);
+  assert.match(src, /text=\{pageText\}/);
   assert.match(src, /query=\{activeSearchQuery\}/);
 });
 

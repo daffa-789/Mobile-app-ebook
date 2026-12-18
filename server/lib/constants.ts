@@ -1,27 +1,10 @@
 // server/lib/constants.js
 
-export const CONTENT_EXTENSIONS = new Set([
-  '.pdf',
-  '.txt',
-  '.doc',
-  '.docx',
-  '.rtf',
-  '.odt',
-  '.epub',
-  '.md',
-  '.csv',
-]);
+export const CONTENT_EXTENSIONS = new Set(['.pdf', '.docx']);
 
 export const CONTENT_MIME_BY_EXTENSION = {
   pdf: 'application/pdf',
-  txt: 'text/plain',
-  md: 'text/markdown',
-  csv: 'text/csv',
-  rtf: 'application/rtf',
-  doc: 'application/msword',
   docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-  odt: 'application/vnd.oasis.opendocument.text',
-  epub: 'application/epub+zip',
 };
 
 export const BOOK_FIELDS =

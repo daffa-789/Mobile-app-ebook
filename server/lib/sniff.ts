@@ -6,22 +6,6 @@
 
 import { fileTypeFromBuffer } from 'file-type';
 
-const looksLikeText = (buffer: Buffer) => {
-  const sample = buffer.subarray(0, 8192);
-  if (sample.includes(0)) return false;
-  try {
-    new TextDecoder('utf-8', { fatal: true }).decode(sample);
-    return true;
-  } catch {
-    for (const byte of sample) {
-      if (byte < 0x09 || (byte > 0x0d && byte < 0x20)) return false;
-    }
-    return true;
-  }
-};
-
-const ascii = (buffer: Buffer, start: number, end: number) => buffer.toString('latin1', start, end);
-
 /** Deteksi MIME gambar dari isi berkas lewat library, atau null bila bukan gambar. */
 export const sniffImageMime = async (buffer: Buffer) => {
   if (!buffer?.length) return null;
@@ -60,18 +44,8 @@ export const matchesContentExtension = async (buffer: Buffer, extension: string)
     case 'pdf':
       return sniffedExt === 'pdf';
     case 'docx':
-    case 'odt':
-    case 'epub':
-      /* Docx/odt/epub berbasis ZIP — file-type melaporkan ekstensi masing-masing. */
+      /* DOCX berbasis ZIP — file-type melaporkan ekstensi masing-masing. */
       return sniffedExt === 'zip' || sniffedExt === ext;
-    case 'doc':
-      return sniffedExt === 'cfb';
-    case 'rtf':
-      return sniffedExt === 'rtf' || ascii(buffer, 0, 5) === '{\\rtf';
-    case 'txt':
-    case 'md':
-    case 'csv':
-      return looksLikeText(buffer);
     default:
       return false;
   }

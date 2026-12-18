@@ -84,7 +84,7 @@ test('Sistem Pengindeksan Materi & Pencarian Teks Sorotan Kuning (Ringkas)', asy
   );
 
   await t.test(
-    '4. splitInputPages memisahkan penanda [HALAMAN N], form-feed, & paginateText TXT',
+    '4. splitInputPages memisahkan penanda [HALAMAN N], form-feed, & paginateText teks',
     () => {
       const marked = '[HALAMAN 1]\nIsi bab satu.\n[HALAMAN 2]\nBimbingan mujahadah Wahidiyah.';
       const byMarker = splitInputPages(marked);

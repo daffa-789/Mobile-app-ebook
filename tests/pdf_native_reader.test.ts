@@ -75,7 +75,7 @@ test('layar PDF tanpa judul, tombol unduh, dan kontrol ukuran huruf', () => {
   ]) {
     assert.ok(!branch.includes(forbidden), `${forbidden} tidak boleh muncul di layar PDF`);
   }
-  /* Pembaca teks (DOCX/TXT) tetap punya kontrol huruf — dipakai tes F27. */
+  /* Pembaca teks DOCX tetap punya kontrol huruf — dipakai tes F27. */
   assert.ok(readerSrc().includes('setFontSize'));
 });
 

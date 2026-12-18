@@ -58,7 +58,7 @@ EDITS = [
     ("Pencarian lintas koleksi", "Pencarian isi buku"),
     # 8. BAB III arsitektur - peran lapisan klien
     ("katalog dan pencarian isi lintas koleksi, pembaca buku PDF/DOCX/TXT",
-     "katalog dan pencarian isi buku, pembaca buku PDF/DOCX/TXT"),
+     "katalog dan pencarian isi buku, pembaca buku PDF/DOCX"),
     # 9. Tabel 3.1 - kasus uji 1
     ("Mencari frasa lintas Buku Wahidiyah di Beranda",
      "Mencari frasa di dalam buku yang dibuka dari katalog"),

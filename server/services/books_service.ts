@@ -21,7 +21,7 @@ import { BOOK_FIELDS, CONTENT_EXTENSIONS } from '../lib/constants.ts';
 import { bookInputSchema, parseBooleanFlag } from '../lib/validate.ts';
 import { sanitizeHtml } from '../lib/sanitizeHtml.ts';
 import { isExtractableBook } from '../lib/textExtract.ts';
-import { buildBookIndex, clearMemoryIndexCache, isPlainTextBook } from './indexing_service.ts';
+import { buildBookIndex, clearMemoryIndexCache } from './indexing_service.ts';
 import { logger } from '../logger.ts';
 import type { Database } from '../types/database.ts';
 import {
@@ -41,8 +41,7 @@ const UPLOAD_PATH_PATTERN = /^naskah\/[a-z0-9-]+\/[A-Za-z0-9._-]+$/;
 
 const MAX_CONTENT_MB = Math.round(CONTENT_MAX_BYTES / 1048576);
 
-const CONTENT_FORMAT_MESSAGE =
-  'Konten mendukung PDF, TXT, DOC/DOCX, RTF, ODT, EPUB, Markdown, atau CSV.';
+const CONTENT_FORMAT_MESSAGE = 'Konten hanya mendukung PDF atau DOCX.';
 
 type StoredContentFields = {
   content_url: string;
@@ -118,7 +117,7 @@ const storedContentFields = async (
   };
 
   /* Jumlah halaman dibaca dari berkasnya, bukan dari angka yang diketik di
-   * formulir. Hanya PDF yang bisa dihitung tanpa konversi; DOCX/TXT memakai
+   * formulir. Hanya PDF yang bisa dihitung tanpa konversi; DOCX memakai
    * angka input apa adanya karena "halaman" di sana bergantung tata letak.
    */
   if (extension === '.pdf' && size <= PDF_PAGE_PROBE_MAX_BYTES) {
@@ -325,7 +324,7 @@ export async function createBookWithContent({
   const ext = storedFields.content_extension;
   let indexWarning: string | null = null;
 
-  if (hasRawText || isPlainTextBook(ext) || isExtractableBook(ext)) {
+  if (hasRawText || isExtractableBook(ext)) {
     try {
       await buildBookIndex(id, hasRawText ? { rawText: indexText } : {});
     } catch (indexErr) {
@@ -350,8 +349,7 @@ export async function getThumbnailTarget(id: string) {
 }
 
 /* Memuat naskah dalam bentuk HTML siap tampil. DOCX dikonversi lalu
- * disanitasi; format teks dibungkus `<pre>`; format lain ditolak karena
- * penampil hanya mengenal PDF dan dokumen teks.
+ * disanitasi; format lain ditolak karena penampil hanya mengenal PDF dan DOCX.
  */
 export async function loadHtmlContent({ id, viewer }: { id: string; viewer: Viewer }) {
   const book = await loadBookRow(id, 'content_url, content_name, content_extension, is_locked');
@@ -371,7 +369,7 @@ export async function loadHtmlContent({ id, viewer }: { id: string; viewer: View
     .toLowerCase()
     .replace('.', '');
 
-  if (ext === 'docx' || ext === 'doc') {
+  if (ext === 'docx') {
     try {
       const conversion = await mammoth.convertToHtml({ buffer });
       return { html: sanitizeHtml(conversion.value), type: 'docx' };
@@ -380,15 +378,7 @@ export async function loadHtmlContent({ id, viewer }: { id: string; viewer: View
     }
   }
 
-  if (ext === 'txt' || ext === 'md' || ext === 'csv' || ext === 'rtf') {
-    const text = buffer.toString('utf-8');
-    return {
-      html: `<div style="white-space: pre-wrap; font-family: inherit;">${text.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</div>`,
-      type: ext,
-    };
-  }
-
-  throw createServiceError('Format bukan dokumen naskah/Word', { statusCode: 400 });
+  throw createServiceError('Format bukan DOCX', { statusCode: 400 });
 }
 
 /* PDF boleh tampil langsung di penampil; jenis lain dipaksa unduh supaya
@@ -482,7 +472,7 @@ export async function updateBook({
   const nextExt = updatePayload.content_extension || '';
   let indexWarning: string | null = null;
 
-  if (hasRawText || (contentPath && (isPlainTextBook(nextExt) || isExtractableBook(nextExt)))) {
+  if (hasRawText || (contentPath && isExtractableBook(nextExt))) {
     clearMemoryIndexCache(id);
     try {
       await buildBookIndex(id, hasRawText ? { rawText: indexText } : {});

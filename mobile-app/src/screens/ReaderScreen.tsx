@@ -22,7 +22,7 @@ import {
   type PdfViewRef,
 } from 'react-native-pdf-jsi';
 /* Proteksi isi buku: FLAG_SECURE hanya selama layar pembaca terbuka, untuk
- * SEMUA format naskah (PDF sekarang, DOCX/TXT kelak). Hook resmi menyalakan
+ * SEMUA format naskah (PDF dan DOCX). Hook resmi menyalakan
  * pencegahan saat komponen dipasang dan melepasnya otomatis saat unmount,
  * jadi AuthScreen, pemilih akun Google, dan layar QRIS tetap bisa difoto.
  * Kita hanya MEMBLOKIR, tidak memasang deteksi screenshot, sehingga tidak
@@ -50,8 +50,8 @@ export const ReaderScreen = ({
   initialSearchQuery = '',
   initialPage = 1,
 }: ReaderScreenProps) => {
-  /* Dipanggil sebelum cabang `if (isPdf)`, sehingga buku DOCX/TXT yang kelak
-   * ditambahkan otomatis terlindungi tanpa perubahan kode. Kunci unik mencegah
+  /* Dipanggil sebelum cabang `if (isPdf)`, sehingga buku DOCX otomatis
+   * terlindungi tanpa perubahan kode. Kunci unik mencegah
    * bentrok bila di kemudian hari ada guard lain di aplikasi. */
   usePreventScreenCapture('wahidiyah-reader');
 

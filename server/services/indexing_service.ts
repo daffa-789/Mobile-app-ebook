@@ -1,8 +1,8 @@
 /**
  * Service Layer — Pengindeksan Materi & Pencarian Teks Dalam Buku (Ringkas).
  *
- * Sumber teks, berurutan: masukan Admin (`rawText`/`pages`), berkas teks polos
- * (TXT/MD/CSV/RTF), lalu ekstraksi otomatis PDF/DOCX dari Storage. Ekstraksi
+ * Sumber teks, berurutan: masukan Admin (`rawText`/`pages`), lalu ekstraksi
+ * otomatis PDF/DOCX dari Storage. Ekstraksi
  * biner berada di `server/lib/textExtract.js` agar pustaka berat tetap dimuat
  * secara dinamis.
  */
@@ -22,7 +22,6 @@ import {
   tokenizePageText,
 } from '../../shared/textSearch.ts';
 
-const PLAIN_TEXT_EXTS = new Set(['txt', 'md', 'csv', 'rtf']);
 const MAX_CACHE_BOOKS = 15;
 type BookRow = Database['public']['Tables']['books']['Row'];
 type IndexedBook = Pick<
@@ -119,17 +118,6 @@ async function loadBookForIndex(bookId: string): Promise<IndexedBook> {
   return data;
 }
 
-const extOf = (book: Pick<IndexedBook, 'content_name' | 'content_extension'>): string =>
-  extOfBook(book);
-
-export const isPlainTextBook = (
-  bookOrExt: string | Pick<IndexedBook, 'content_name' | 'content_extension'>,
-): boolean => {
-  const ext =
-    typeof bookOrExt === 'string' ? bookOrExt.toLowerCase().replace(/^\./, '') : extOf(bookOrExt);
-  return PLAIN_TEXT_EXTS.has(ext);
-};
-
 async function persistIndexToDb(
   bookId: string,
   pages: PageText[],
@@ -172,8 +160,7 @@ const buildInFlight = new Map<string, Promise<IndexBuildResult>>();
 /**
  * Membangun indeks materi buku. Sumber teks, berurutan:
  * 1. `pages`/`rawText` dari Admin (koreksi manual, atau PDF hasil pindai),
- * 2. isi berkas teks polos (TXT/MD/CSV/RTF) di Storage,
- * 3. ekstraksi otomatis PDF/DOCX dari Storage.
+ * 2. ekstraksi otomatis PDF/DOCX dari Storage.
  *
  * Pemanggilan ganda untuk buku yang sama dalam satu instance digabung agar
  * ekstraksi berat tidak berjalan dua kali.
@@ -214,10 +201,6 @@ async function buildBookIndexOnce(
   } else if (typeof rawText === 'string' && rawText.trim()) {
     pages = splitInputPages(rawText);
     source = 'admin-text';
-  } else if (book.content_url && isPlainTextBook(book)) {
-    const buffer = await readContentBuffer(book.content_url);
-    pages = splitInputPages(buffer.toString('utf-8'));
-    source = 'plain-text';
   } else if (book.content_url && isExtractableBook(book)) {
     const buffer = await readContentBuffer(book.content_url);
     pages = await extractBookPages(book, buffer);
@@ -306,7 +289,7 @@ async function ensureBookPages(book: IndexedBook): Promise<LoadedPages> {
   }
   if (error && !isMissingTableError(error)) throw error;
 
-  if (book.content_url && (isPlainTextBook(book) || isExtractableBook(book))) {
+  if (book.content_url && isExtractableBook(book)) {
     try {
       const built = await buildBookIndex(book.id);
       const after = memoryCache.get(book.id);

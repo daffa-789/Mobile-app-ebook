@@ -13,9 +13,9 @@ DOCX = (r"E:\Wahidiyah Book Mobile app\project-resources\documents\thesis"
 
 EDITS = [
     ("Wireframe antarmuka aplikasi mobile",
-     "Rangkaian alur utama aplikasi Wahidiyah Book"),
+     "Rangkaian alur utama aplikasi e-book Wahidiyah"),
     ("Wireframe tampilan layar pembaca dokumen dan Indeks Materi",
-     "Wireframe tampilan layar pembaca dokumen DOCX dan TXT"),
+     "Wireframe tampilan layar pembaca dokumen DOCX"),
     ("5. Aplikasi menampilkan tab Indeks Materi tiap buku berisi daftar istilah hasil "
      "pengindeksan beserta penanda nomor halaman yang dapat diketuk langsung menuju "
      "halaman terkait.",

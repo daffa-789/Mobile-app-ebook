@@ -214,15 +214,13 @@ export const BookModal = ({
               </span>
               <div>
                 <p className="text-sm font-bold text-ink-800">Naskah buku</p>
-                <p className="text-[11px] text-ink-500">
-                  Seret dokumen ke sini (PDF, DOCX, TXT, EPUB).
-                </p>
+                <p className="text-[11px] text-ink-500">Seret dokumen ke sini (PDF, DOCX).</p>
               </div>
             </div>
             <input
               required={!editingBookId && !bookForm.content_name}
               type="file"
-              accept=".pdf,.txt,.doc,.docx,.rtf,.odt,.epub,.md,.csv"
+              accept=".pdf,.docx"
               aria-label="Pilih naskah buku"
               className="mt-3 block w-full text-xs text-ink-500 file:mr-3 file:rounded-xl file:border-0 file:bg-brand-700 file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-cream-50 hover:file:bg-brand-800 cursor-pointer"
               onChange={(event) =>
@@ -263,22 +261,6 @@ export const BookModal = ({
           <div className="rounded-2xl border border-cream-200 bg-cream-50 p-3.5 space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className={typography.fieldLabelSoft}>Teks indeks tambahan (opsional)</span>
-              <label className="cursor-pointer rounded-lg bg-brand-100 px-2.5 py-1 text-[11px] font-bold text-brand-800 hover:bg-brand-200">
-                Muat dari .txt
-                <input
-                  type="file"
-                  accept=".txt,.md,.csv"
-                  className="hidden"
-                  onChange={async (event) => {
-                    const file = event.target.files?.[0];
-                    if (file) {
-                      const txt = await file.text();
-                      setBookForm((form) => ({ ...form, index_text: txt }));
-                    }
-                    event.target.value = '';
-                  }}
-                />
-              </label>
             </div>
             <p className="text-[11px] text-ink-500">
               PDF dan DOCX diekstraksi otomatis saat buku disimpan. Kolom ini hanya perlu diisi bila

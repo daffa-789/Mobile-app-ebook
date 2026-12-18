@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Generator draw.io v2 untuk paket UML Wahidiyah Book.
+Generator draw.io v2 untuk paket UML Mobile-app-ebook.
 
 Generator aktif untuk tujuh diagram teknis. Wireframe dikelola terpisah di FigCraft.
 Setiap konektor memiliki source/target nyata; dimensi bentuk dihitung dari teks,
@@ -285,7 +285,7 @@ E = {"L": (0.0, 0.5), "R": (1.0, 0.5), "T": (0.5, 0.0), "B": (0.5, 1.0)}
 def page_use_case():
     W = 1360
     p = Page("use-case-diagram", "Use Case Diagram")
-    y0 = p.title("Use Case Diagram (Rancangan) — Wahidiyah Book",
+    y0 = p.title("Use Case Diagram (Rancangan) — Mobile-app-ebook",
                  "Enam aktor (4 manusia, 2 sistem) · empat modul sistem · 19 use case · "
                  "asosiasi tanpa mata panah, «include»/«extend» putus-putus, generalisasi segitiga kosong — UML 2.5.1. Rancangan proposal: Gambar 3.3.",
                  w=W)
@@ -319,7 +319,7 @@ def page_use_case():
         ("uc05", "UC-05: Masuk ke aplikasi", g2, 1, BLUE_SOFT, BLUE),
         ("uc06", "UC-06: Mereset kata sandi via WhatsApp", g2, 2, BLUE_SOFT, BLUE),
         ("uc11", "UC-11: Mengelola profil dan kata sandi", g2, 3, BLUE_SOFT, BLUE),
-        ("uc07", "UC-07: Membaca buku (PDF/DOCX/TXT)", g3, 0, AMBER_SOFT, AMBER),
+        ("uc07", "UC-07: Membaca buku (PDF/DOCX)", g3, 0, AMBER_SOFT, AMBER),
         ("uc17", "UC-17: Mencari kata & sorotan kuning dalam buku", g3, 1, AMBER_SOFT, AMBER),
         ("uc18", "UC-18: Melihat daftar indeks materi", g3, 2, AMBER_SOFT, AMBER),
         ("uc08", "UC-08: Berlangganan Pro via QRIS", g3, 3, AMBER_SOFT, AMBER),
@@ -463,7 +463,7 @@ def page_activity():
         [("A5", 1, "act", "Menampilkan penawaran Pro")],
         [("B3", 2, "act", "Memeriksa ketersediaan book_pages")],
         [("B4", 2, "dec", "Indeks halaman ada?")],
-        [("M1", 3, "act", "Menyiapkan sumber teks PDF/DOCX/TXT"),
+        [("M1", 3, "act", "Menyiapkan sumber teks PDF/DOCX"),
          ("DB1", 4, "data", "Membaca objek berkas dari bucket")],
         [("M2", 3, "act", "Mengekstrak teks & memecah halaman (mammoth / pdfjs)")],
         [("M3", 3, "act", "Menghitung token, frekuensi, dan posisi"),
@@ -610,7 +610,7 @@ def page_activity():
     p.edge("", st_flow() + port((0.0, 0.5), (0.0, 0.5)), "A9", "A3", [(GXL1 + 14, mid("A9")[1]), (GXL1 + 14, mid("A3")[1])])
 
     p.note("Pengindeksan mengekstraksi teks PDF/DOCX secara otomatis (pdfjs per halaman, mammoth untuk DOCX) "
-           "atau memakai teks admin/TXT, memecahnya ke book_pages, menokenisasi ke book_index, lalu mencocokkan "
+           "atau memakai teks tempelan admin, memecahnya ke book_pages, menokenisasi ke book_index, lalu mencocokkan "
            "kata maupun kalimat lintas baris untuk menghasilkan cuplikan sorotan kuning (#FDE047) dan lompat halaman. "
            "PDF pindai tanpa lapisan teks dikembalikan 422 dan teksnya ditempel admin.",
            w=W, y=bottom + 22)
@@ -757,7 +757,7 @@ def page_sequence_indexing():
         ("APP", "P", "Menampilkan penawaran langganan Pro", "sync"),
         ("API", "DB", "SELECT page_number, content_text FROM book_pages", "sync"),
         ("DB", "API", "Baris teks per halaman", "reply"),
-        ("API", "ST", "Unduh berkas buku (PDF/DOCX/TXT)", "sync"),
+        ("API", "ST", "Unduh berkas buku (PDF/DOCX)", "sync"),
         ("ST", "API", "Buffer berkas", "reply"),
         ("API", "API", "extractBookPages() + tokenizePageText()", "sync"),
         ("API", "DB", "INSERT book_pages & book_index", "sync"),
@@ -789,7 +789,7 @@ def page_sequence_indexing():
         frags,
         acts,
         "Pengindeksan mengekstraksi teks PDF/DOCX secara otomatis (pdfjs per halaman, mammoth untuk DOCX) "
-        "atau memakai teks admin/TXT melalui splitInputPages(), dengan tetap menjaga paywall buku Pro melalui "
+        "atau memakai teks tempelan admin melalui splitInputPages(), dengan tetap menjaga paywall buku Pro melalui "
         "assertViewerCanRead(). PDF pindai tanpa lapisan teks dikembalikan 422 dan teksnya ditempel admin. "
         "Hasil berupa daftar halaman, cuplikan kuning, serta pageText agar pembaca dapat langsung melompat "
         "ke halaman tujuan.",
@@ -881,14 +881,14 @@ def page_sequence_reading():
     frags = [
         ("alt", "Buku terkunci dan pengguna bukan Pro", 3, 4, 1),
         ("else", "Pengguna berhak membaca", 5, 12, 1),
-        ("opt", "Berkas buku berformat DOCX atau TXT", 10, 11, 2),
+        ("opt", "Berkas buku berformat DOCX", 10, 11, 2),
     ]
     acts = [("APP", 0, 1), ("API", 1, 7), ("ST", 5, 6), ("APP", 8, 9),
             ("API", 10, 11), ("APP", 12, 12)]
     return sequence_page(
         "sequence-diagram-—-pembacaan", "Sequence Diagram — Pembacaan",
         "Sequence Diagram — Pembacaan Buku Terproteksi",
-        "Empat lifeline · alt (buku terkunci / berhak membaca), opt (berkas DOCX-TXT), "
+        "Empat lifeline · alt (buku terkunci / berhak membaca), opt (berkas DOCX), "
         "signed URL TTL 300 detik — UML 2.5.1",
         ["P", "APP", "API", "ST"], msgs, frags, acts,
         "Tautan berkas tidak pernah permanen: signed URL berumur 300 detik diterbitkan hanya setelah hak akses "
@@ -1347,7 +1347,7 @@ def page_erd():
 def page_deployment():
     W = 1330
     p = Page("deployment-diagram", "Deployment Diagram")
-    p.title("Deployment Diagram (Rancangan) — Wahidiyah Book",
+    p.title("Deployment Diagram (Rancangan) — Mobile-app-ebook",
             "«device» · «execution environment» · «node» · «artifact» · React Native + Express + Supabase. Rancangan proposal: Gambar 3.9.",
             w=W)
 

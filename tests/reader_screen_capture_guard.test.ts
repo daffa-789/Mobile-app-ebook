@@ -3,8 +3,8 @@
  *
  * `expo-screen-capture` menyalakan FLAG_SECURE hanya selama layar pembaca
  * terbuka. Keputusan pemilik: guard dipasang di level `ReaderScreen`, bukan
- * hanya cabang PDF, supaya format naskah yang ditambahkan kelak (DOCX/TXT)
- * otomatis terlindungi tanpa perubahan kode. Layar lain — AuthScreen, pemilih
+ * hanya cabang PDF, supaya pembaca DOCX otomatis terlindungi tanpa perubahan
+ * kode. Layar lain — AuthScreen, pemilih
  * akun Google, QRIS, Profil — sengaja tetap bisa difoto.
  *
  * Kita hanya MEMBLOKIR tangkapan layar. Tidak ada `addScreenshotListener`,
@@ -76,7 +76,7 @@ test('guard menyala di seluruh ReaderScreen, sebelum cabang khusus PDF', () => {
   assert.ok(pdfBranch > 0, 'cabang render PDF harus tetap ada');
   assert.ok(
     hookCall < pdfBranch,
-    'guard harus dipasang sebelum cabang isPdf supaya DOCX/TXT ikut terlindungi',
+    'guard harus dipasang sebelum cabang isPdf supaya DOCX ikut terlindungi',
   );
   assert.ok(
     !src.includes('preventScreenCaptureAsync('),

@@ -41,7 +41,7 @@ type PdfTextPosition = {
   height: number;
 };
 
-const EXTRACTABLE_EXTS = new Set(['pdf', 'docx', 'doc']);
+const EXTRACTABLE_EXTS = new Set(['pdf', 'docx']);
 export const MAX_EXTRACT_BYTES = 25 * 1024 * 1024;
 const MAX_PDF_PAGES = 300;
 /* Batas teks hasil ekstraksi. Berkas .docx adalah ZIP: 25 MB terkompresi
@@ -273,6 +273,6 @@ async function extractDocxPages(buffer: Buffer) {
 export async function extractBookPages(book: BookContentFields, buffer: Buffer) {
   const ext = extOfBook(book);
   if (ext === 'pdf') return extractPdfPages(buffer);
-  if (ext === 'docx' || ext === 'doc') return extractDocxPages(buffer);
+  if (ext === 'docx') return extractDocxPages(buffer);
   return [];
 }

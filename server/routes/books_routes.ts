@@ -167,7 +167,7 @@ booksRouter.get(
   }),
 );
 
-// GET /api/books/:id/html — Konversi konten dokumen (DOCX/TXT) menjadi HTML untuk pembaca
+// GET /api/books/:id/html — Konversi konten dokumen DOCX menjadi HTML untuk pembaca
 booksRouter.get(
   '/books/:id/html',
   requireAuth,

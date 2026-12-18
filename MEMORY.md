@@ -153,3 +153,29 @@ proyek, bukan kelalaian — jangan "diperbaiki" diam-diam tanpa konfirmasi pemil
   per daftar (entri/halaman tetap benar) — keterbatasan WordCraft, bukan Word.
   Zotero sempat 503 "Integration transaction is already in progress" → restart
   Zotero menyelesaikan.
+- **Cek ulang pembaca DOCX/PDF (19 Des 2026, sesi lanjutan Muse):** format buku
+  dipersempit ke PDF/DOCX saja di kode (keputusan pemilik: "txt gak usah", auto-indeks
+  PDF/DOCX tetap). Server: `CONTENT_EXTENSIONS`/`CONTENT_MIME_BY_EXTENSION` hanya
+  pdf+docx (`server/lib/constants.ts`), sniff hanya pdf/docx, `EXTRACTABLE_EXTS`
+  tanpa `doc`, cabang plain-text TXT/MD/CSV/RTF di `indexing_service` dihapus,
+  `loadHtmlContent` hanya DOCX; admin: accept `.pdf,.docx`, label "(PDF, DOCX)",
+  tombol "Muat dari .txt" dihapus (textarea tempel teks tetap). Diagram UML
+  (`build_uml_v2.py`→drawio→PNG thesis) dan sumber mermaid: semua label
+  PDF/DOCX/TXT → PDF/DOCX, judul "— Wahidiyah Book" → "— Mobile-app-ebook";
+  gambar diganti di BASE+LIVE (LIVE via ganti media per berkas, BUKAN rebuild dari
+  BASE — teks LIVE lebih baru dari BASE pada beberapa paragraf), PDF dibangun
+  ulang (LIVE 63 hlm/25 gambar, BASE 64/25; E2E Zotero 60 field 0 alert; daftar
+  gambar cocok: nomor daftar = halaman fisik − 9). FigCraft: bilah
+  Sebelumnya/Berikutnya frame Reader teks dihapus (kerja sesi sebelumnya yang
+  belum ter-commit), pill "Tempel teks" admin dihapus, dan ikon 🔍 frame DOCX
+  diperbaiki urutan layernya (sebelumnya tertutup pill Cari; kini bar atas DOCX
+  sama persis SS PDF: Kembali · Hal x/y · 🔍Cari — isi tetap kartu teks DOCX).
+  Dua frame reader dipertahankan (PDF Gambar 3.10, DOCX Gambar 3.11) karena kode
+  memang dua cabang. Sisa lama yang tidak disentuh: skrip patch sekali-pakai
+  historis (`build_sempro.py`, `align_batasan_masalah_autoindex.py`,
+  `update_naskah_sus_dan_reader.py`) masih memuat pola TXT di string lama/dicari —
+  ketiganya gagal-aman (SystemExit) bila dijalankan pada BASE kini; `parity.py`
+  seksi deployment+wireframe memang sudah rusak dari HEAD (drawio tak punya
+  kata Peramban/Next.js dan halaman Wireframe). File sumber lokal yang
+  ter-ignore Git (`uml-mermaid/*.md`, PNG fig thesis, BASE) ikut diperbarui di
+  disk tetapi hanya artefak tracked yang ter-commit.

@@ -64,6 +64,27 @@ test('hanya memblokir: tanpa config plugin, tanpa izin galeri, tanpa deteksi', (
 
 test('guard menyala di seluruh ReaderScreen, sebelum cabang khusus PDF', () => {
   const src = reader();
+
+  /* Mode screenshot dokumentasi (branch buka-flag-screenshot): FLAG_SECURE
+   * sengaja dilepas sementara. Pastikan tidak ada sisa impor/hook setengah jalan. */
+  const flagOffMarker =
+    'Cabang buka-flag-screenshot: proteksi screenshot SENGAJA dimatikan sementara';
+  if (src.includes(flagOffMarker)) {
+    assert.ok(
+      !/import\s+\{[^}]*usePreventScreenCapture[^}]*\}\s+from\s+'expo-screen-capture';/.test(src),
+      'mode screenshot: impor expo-screen-capture harus ikut dilepas',
+    );
+    assert.ok(
+      !src.includes("usePreventScreenCapture('wahidiyah-reader');"),
+      'mode screenshot: hook FLAG_SECURE tidak boleh dipanggil',
+    );
+    assert.ok(
+      !src.includes('preventScreenCaptureAsync('),
+      'jangan reimplementasi pencegahan manual rawan cleanup',
+    );
+    return;
+  }
+
   assert.match(
     src,
     /import \{ usePreventScreenCapture \} from 'expo-screen-capture';/,

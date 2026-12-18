@@ -326,7 +326,7 @@ test('Challenger M1.1: Empirical Stress-Test & Boundary Verification of Skripsi 
   });
 
   await t.test(
-    '4. Mobile - Aplikasi (42 Frames) Dimensions, Spacing, and Non-Empty Children Test',
+    '4. Mobile - Aplikasi (41 Frames) Dimensions, Spacing, and Non-Empty Children Test',
     () => {
       const pageId = doc.pages.find((id) => doc.nodes[id]?.name === 'Mobile - Aplikasi');
       assert.ok(pageId, 'Page "Mobile - Aplikasi" must exist');
@@ -335,8 +335,8 @@ test('Challenger M1.1: Empirical Stress-Test & Boundary Verification of Skripsi 
       const frameIds = page.children.filter((cid: string) => doc.nodes[cid]?.type === 'frame');
       assert.strictEqual(
         frameIds.length,
-        42,
-        `Expected exactly 42 frames on Mobile - Aplikasi, found ${frameIds.length}`,
+        41,
+        `Expected exactly 41 frames on Mobile - Aplikasi, found ${frameIds.length}`,
       );
       const labelIds = page.children.filter((cid: string) => doc.nodes[cid]?.type === 'text');
       assert.strictEqual(

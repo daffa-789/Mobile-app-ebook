@@ -15,7 +15,7 @@ EDITS = [
     ("Wireframe antarmuka aplikasi mobile",
      "Rangkaian alur utama aplikasi e-book Wahidiyah"),
     ("Wireframe tampilan layar pembaca dokumen dan Indeks Materi",
-     "Wireframe tampilan layar pembaca dokumen DOCX"),
+     "Wireframe tampilan mobile reader"),
     ("5. Aplikasi menampilkan tab Indeks Materi tiap buku berisi daftar istilah hasil "
      "pengindeksan beserta penanda nomor halaman yang dapat diketuk langsung menuju "
      "halaman terkait.",

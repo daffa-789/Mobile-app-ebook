@@ -170,8 +170,22 @@ proyek, bukan kelalaian — jangan "diperbaiki" diam-diam tanpa konfirmasi pemil
   belum ter-commit), pill "Tempel teks" admin dihapus, dan ikon 🔍 frame DOCX
   diperbaiki urutan layernya (sebelumnya tertutup pill Cari; kini bar atas DOCX
   sama persis SS PDF: Kembali · Hal x/y · 🔍Cari — isi tetap kartu teks DOCX).
-  Dua frame reader dipertahankan (PDF Gambar 3.10, DOCX Gambar 3.11) karena kode
-  memang dua cabang. Sisa lama yang tidak disentuh: skrip patch sekali-pakai
+  **Keputusan final (pemilik): satu gambar reader saja** — frame
+  `Reader teks | CONTOH DATA LOKAL` dihapus dari FigCraft (baris Reader
+  digeser kiri, pitch 430) dan `wf-m-teks.png` dihapus, termasuk dari
+  `render_wireframes.py`; tes adversarial diperbarui (41 frame). Gambar 3.11
+  (DOCX) dibuang dari DOCX/PDF, caption Gambar 3.10 diganti
+  **"Wireframe tampilan mobile reader"**, dan referensi badan
+  "Gambar 3.7 sampai Gambar 3.21" menjadi 3.20. Nomor gambar turun otomatis
+  lewat refresh field WordCraft (`--update-fields`): Kalender 3.11, Pro 3.12,
+  Profil 3.13, masuk 3.14, panel admin 3.15, Manajemen Buku 3.16,
+  Manajemen Pengguna 3.17, Agenda 3.18, Log 3.19, Dialog unggah 3.20; daftar
+  gambar + nomor halamannya ikut diperbarui (terverifikasi: nomor daftar =
+  nomor cetak pada caption). LIVE 63 halaman / 24 gambar, E2E Zotero 60 field
+  0 alert. Soal kode: pengalaman baca inti (gulir terus, panel cari, sorotan,
+  lompat halaman, proteksi layar) sama untuk PDF dan DOCX; bedanya bar atas
+  cabang DOCX masih punya judul/unduh/A-/A+ yang tidak ada di PDF. Sisa lama
+  yang tidak disentuh: skrip patch sekali-pakai
   historis (`build_sempro.py`, `align_batasan_masalah_autoindex.py`,
   `update_naskah_sus_dan_reader.py`) masih memuat pola TXT di string lama/dicari —
   ketiganya gagal-aman (SystemExit) bila dijalankan pada BASE kini; `parity.py`

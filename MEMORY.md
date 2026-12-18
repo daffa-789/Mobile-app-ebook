@@ -51,6 +51,41 @@ proyek, bukan kelalaian — jangan "diperbaiki" diam-diam tanpa konfirmasi pemil
 - **FigCraft satu berkas**: `project-resources/figcraft/Skripsi Project Workflow.figcraft`
   (33 halaman hasil gabungan + halaman `Ref · Screenshot Asli` berisi 9 screenshot
   asli; screenshot QRIS tidak disematkan karena memuat data transaksi).
+  **Sesi lanjutan 18 Des 2026 (15:30–16:00):** seluruh frame lama dibangun ulang
+  dari kode + screenshot aktual (bukan wireframe) lewat skrip `figkit.py`,
+  `build_landing_actual.py`, `build_admin_actual.py`, `build_mobile_actual.py`:
+  `Web - Landing Page` (2 frame: 1440×3353 & 390×4164, mockup ponsel memakai
+  `public/mobile_screenshots/1_beranda.png`), 5 frame admin lama + login desktop
+  (1440×1000, data tabel ditranskripsi dari screenshot Production), dan 24 frame
+  legacy `Mobile - Aplikasi` (390×844). Backup:
+  `_archive/cleanup-2026-12-16/Skripsi Project Workflow (sebelum rebuild kode+ss 18-12-2026).figcraft`.
+  Palet `00 · Sistem Desain` cocok 100% dengan `component.json` + `theme.ts`;
+  label sumber diperbarui ke `tailwind.config.ts`/`theme.ts`/18 Des 2026.
+  Tes adversarial FigCraft 9/9 lulus; render 3 halaman sukses.
+  17 halaman draf wireframe (`Wireframe ·`/`Aplikasi ·`/`Admin ·`) **dihapus**
+  18 Des 2026 pukul 16:05 (33 → 16 halaman; backup
+  `Skripsi Project Workflow (sebelum hapus wireframe 18-12-2026).figcraft`).
+  `render_wireframes.py` sudah diselaraskan (16 PNG diperbarui); tes 9/9 tetap lulus.
+  **Perapian total 18 Des 2026 (16:20–16:50):** 10 halaman workflow lama
+  (`00 · Cover & Arsitektur` s.d. `09 · Admin Mobile`) dihapus → master kini
+  **6 halaman** (Sistem Desain, Mobile - Komponen 96, Mobile - Aplikasi 42 frame
+  dalam 5 baris kategori berlabel, Landing 2, Admin 9 termasuk `Admin Tambah Buku
+  (1440×1000)`, Ref 4 screenshot). Duplikat auth dihapus, frame auth dibangun ulang
+  dari `AuthModal/AuthScreen/VerificationScreen/ForgotPasswordView`, sampul buku
+  asli `books/ready-to-upload/*/sampul.jpg` dipakai di Beranda & Admin Buku, OTP
+  error box 58px (tidak overflow), harga Pro & badge log & snippet Reader
+  diperbaiki. Skrip generator dipindah ke `_archive/cleanup-2026-12-16/
+  figcraft-generators/` (usang); `.figcraft-work/` dihapus; 10 screenshot lama
+  dihapus dari `design-reference` (47 tersisa). Backup: `Skripsi Project Workflow
+  (sebelum rapikan 18-12-2026).figcraft`. `render_wireframes.py` kini tanpa halaman
+  workflow (`wf-mobile.png` komposisi Beranda→Kalender→Reader PDF 3/20,
+  `wf-admin-unggah.png` = frame Admin Tambah Buku). Tes adversarial diperbarui
+  (42 frame, 5 label) — 9/9 lulus; `Doc1_BAB1_Zotero_LIVE.docx/.pdf` belum
+  dibangun ulang dengan gambar baru. 16:52: frame `Landing Page Desktop`
+  ditambah 3 mockup tab (Pembaca PDF, Kalender, Profil) jadi 4 mockup berlabel;
+  info master 3694 node / 12 gambar. 16:55: semua sampul & mockup preview
+  diubah jadi shape/teks editable; raster tersisa 5 (ikon Google + 4 Ref),
+  info 4128 node / 5 gambar.
   Penggabungan `Design APP.figcraft` selesai dan
   terverifikasi per node 17 Des 2026 (22 halaman identik, 0 node hilang/berbeda);
   salinan pra-penggabungan kedua berkas ada di

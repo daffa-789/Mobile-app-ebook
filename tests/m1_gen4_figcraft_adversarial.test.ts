@@ -6,7 +6,12 @@ import { execSync } from 'node:child_process';
 
 const ROOT_DIR = 'E:/Wahidiyah Book Mobile app';
 const FIGCRAFT_CLI = 'E:/ArtCraft/FigCraft/figcraft-cli.exe';
-const TARGET_FIGCRAFT = path.join(ROOT_DIR, 'project-resources', 'figcraft', 'Skripsi Project Workflow.figcraft');
+const TARGET_FIGCRAFT = path.join(
+  ROOT_DIR,
+  'project-resources',
+  'figcraft',
+  'Skripsi Project Workflow.figcraft',
+);
 const EXPORTED_JSON = path.join(ROOT_DIR, 'dist/challenger_doc.json');
 
 type FigcraftNode = {
@@ -33,7 +38,10 @@ type FrameBox = {
 
 // Helper to convert fresh AST from .figcraft
 function loadDocumentAst(): FigcraftDocument {
-  assert.ok(fs.existsSync(TARGET_FIGCRAFT), `Skripsi Project Workflow.figcraft must exist at ${TARGET_FIGCRAFT}`);
+  assert.ok(
+    fs.existsSync(TARGET_FIGCRAFT),
+    `Skripsi Project Workflow.figcraft must exist at ${TARGET_FIGCRAFT}`,
+  );
   assert.ok(fs.existsSync(FIGCRAFT_CLI), `FigCraft CLI must exist at ${FIGCRAFT_CLI}`);
 
   // Re-export freshly to guarantee no stale cache
@@ -241,9 +249,15 @@ test('Challenger M1.1: Empirical Stress-Test & Boundary Verification of Skripsi 
       'Login error validasi',
       'Daftar akun',
       'Lupa kata sandi',
-      'OTP pendaftaran',
-      'OTP error',
-      'OTP reset sandi',
+      'Lupa kata sandi (terisi 082377464017)',
+      'Verifikasi Akun (kosong 52 detik)',
+      'Verifikasi Akun (terisi 316890)',
+      'Verifikasi Akun (error)',
+      'Atur Ulang Kata Sandi (kosong 52 detik)',
+      'Atur Ulang Kata Sandi (terisi 930337)',
+      'Verifikasi Berhasil',
+      'Auth + Pendaftaran Berhasil (email gagal)',
+      'Masuk + Kata Sandi Berhasil Diperbarui',
     ];
 
     for (const authName of expectedAuthFrames) {
@@ -253,51 +267,86 @@ test('Challenger M1.1: Empirical Stress-Test & Boundary Verification of Skripsi 
       );
     }
 
-    // 3. Verify redundant auth sheet frames are removed
-    const redundantModalFrames = ['Auth sheet login', 'Auth sheet register'];
+    // 3. Verify redundant/duplicate auth sheet frames are removed
+    const redundantModalFrames = [
+      'Auth sheet login',
+      'Auth sheet register',
+      'Sheet Masuk',
+      'Sheet Daftar Akun',
+      'OTP pendaftaran',
+      'OTP error',
+      'OTP reset sandi',
+    ];
     for (const modalName of redundantModalFrames) {
       assert.ok(
         !appChildNames.includes(modalName),
-        `Redundant modal frame "${modalName}" must be removed from canvas`,
+        `Redundant/duplicate frame "${modalName}" must be removed from canvas`,
       );
     }
 
-    // 4. Proximity / Connectivity check to Profile / Guest Mode
-    const profileId = appPage.children.find((cid: string) => doc.nodes[cid]?.name === 'Profil');
-    assert.ok(profileId, 'Profil frame must exist on "Mobile - Aplikasi"');
-    const profileNode = doc.nodes[profileId];
-    const profX = profileNode.transform ? profileNode.transform[4] : 0;
-    const profY = profileNode.transform ? profileNode.transform[5] : 0;
-
-    const authEntryId = appPage.children.find((cid: string) => doc.nodes[cid]?.name === 'Login');
-    assert.ok(authEntryId, 'Login frame must exist on "Mobile - Aplikasi"');
-    const authEntryNode = doc.nodes[authEntryId];
-    const authX = authEntryNode.transform ? authEntryNode.transform[4] : 0;
-    const authY = authEntryNode.transform ? authEntryNode.transform[5] : 0;
-
-    const dx = Math.abs(authX - profX);
-    const dy = Math.abs(authY - profY);
-    assert.ok(
-      dx <= 430 && dy === 0,
-      `Login frame must be connected immediately adjacent to Profile / Guest Mode (dx: ${dx}px, dy: ${dy}px)`,
+    // 4. Verify frames are grouped into labelled category rows:
+    //    each frame shares a row (same y) with its category label and rows are
+    //    stacked vertically with consistent 430px horizontal pitch.
+    const labels = appPage.children
+      .map((cid: string) => doc.nodes[cid])
+      .filter((n: FigcraftNode) => n?.type === 'text' && String(n.name).startsWith('Kategori · '));
+    assert.strictEqual(labels.length, 5, 'Mobile - Aplikasi must have 5 category labels');
+    const rowYs = new Set<number>();
+    for (const label of labels) {
+      const ly = label.transform ? label.transform[5] : 0;
+      const rowFrames = appPage.children
+        .map((cid: string) => doc.nodes[cid])
+        .filter(
+          (n: FigcraftNode) =>
+            n?.type === 'frame' && Math.abs((n.transform?.[5] ?? 0) - (ly + 44)) < 0.5,
+        )
+        .sort(
+          (a: FigcraftNode, b: FigcraftNode) => (a.transform?.[4] ?? 0) - (b.transform?.[4] ?? 0),
+        );
+      assert.ok(rowFrames.length >= 1, `Category "${label.name}" must contain at least one frame`);
+      rowFrames.forEach((f: FigcraftNode, i: number) => {
+        assert.strictEqual(
+          f.transform[4],
+          i * 430,
+          `Frame "${f.name}" must sit at column ${i} (x=${i * 430})`,
+        );
+        assert.strictEqual(
+          f.transform[5],
+          ly + 44,
+          `Frame "${f.name}" must sit in the "${label.name}" row`,
+        );
+      });
+      rowYs.add(ly);
+    }
+    assert.strictEqual(
+      rowYs.size,
+      5,
+      'Each category row must be stacked at its own vertical offset',
     );
   });
 
   await t.test(
-    '4. Mobile - Aplikasi (46 Frames) Dimensions, Spacing, and Non-Empty Children Test',
+    '4. Mobile - Aplikasi (42 Frames) Dimensions, Spacing, and Non-Empty Children Test',
     () => {
       const pageId = doc.pages.find((id) => doc.nodes[id]?.name === 'Mobile - Aplikasi');
       assert.ok(pageId, 'Page "Mobile - Aplikasi" must exist');
 
       const page = doc.nodes[pageId];
+      const frameIds = page.children.filter((cid: string) => doc.nodes[cid]?.type === 'frame');
       assert.strictEqual(
-        page.children.length,
-        46,
-        `Expected exactly 46 frames on Mobile - Aplikasi, found ${page.children.length}`,
+        frameIds.length,
+        42,
+        `Expected exactly 42 frames on Mobile - Aplikasi, found ${frameIds.length}`,
+      );
+      const labelIds = page.children.filter((cid: string) => doc.nodes[cid]?.type === 'text');
+      assert.strictEqual(
+        labelIds.length,
+        5,
+        'Expected exactly 5 category labels on Mobile - Aplikasi',
       );
 
       const frames: FrameBox[] = [];
-      for (const childId of page.children) {
+      for (const childId of frameIds) {
         const node = doc.nodes[childId];
         assert.ok(node, `Frame node ${childId} must exist`);
         assert.strictEqual(node.type.toLowerCase(), 'frame', `Node ${childId} must be frame`);

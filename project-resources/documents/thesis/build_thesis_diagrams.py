@@ -282,7 +282,7 @@ def diagram_arsitektur():
 
     # lapisan klien
     layer_client = d.band(60, 96, 1049, 150, "LAPISAN KLIEN  ·  Aplikasi Android (React Native + Hermes V1)", fill="#FFFFFF")
-    d.box(80, 132, 240, 92, "<b>Katalog &amp; Cari Isi</b><br><font style='font-size:11px'>judul, agenda, cuplikan</font>")
+    d.box(80, 132, 240, 92, "<b>Katalog &amp; Cari Teks</b><br><font style='font-size:11px'>kata/kalimat isi buku</font>")
     d.box(336, 132, 240, 92, "<b>Pembaca Buku</b><br><font style='font-size:11px'>PDF native / DOCX / TXT</font>")
     d.box(592, 132, 240, 92, "<b>Pencarian &amp; Sorotan</b><br><font style='font-size:11px'>kata/kalimat → sorotan kuning</font>", fill=AMBER_SOFT, stroke=AMBER, bold=False)
     d.box(848, 132, 240, 92, "<b>Daftar Hasil</b><br><font style='font-size:11px'>nomor halaman &amp; chip cocok</font>")
@@ -296,10 +296,10 @@ def diagram_arsitektur():
           "<b>API Express (/api/*)</b><br><font style='font-size:11px'>/api/books/search · /search<br>/index · /content-url</font>",
           fill=TEAL_SOFT, stroke=TEAL)
     d.box(590, 328, 235, 120,
-          "<b>Middleware, QRIS &amp; WA</b><br><font style='font-size:11px'>JWT, hak baca Pro,<br>Midtrans QRIS &amp; OTP WA</font>",
+          "<b>Middleware, QRIS &amp; OTP</b><br><font style='font-size:11px'>JWT, hak baca Pro,<br>Midtrans QRIS &amp; OTP email/WA</font>",
           fill=TEAL_SOFT, stroke=TEAL)
     d.box(845, 328, 235, 120,
-          "<b>Panel Admin (/ &amp; /admin)</b><br><font style='font-size:11px'>landing page, unggah buku,<br>bangun ulang indeks</font>",
+          "<b>Panel Admin (/admin)</b><br><font style='font-size:11px'>unggah buku,<br>bangun ulang indeks</font>",
           fill=TEAL_SOFT, stroke=TEAL)
 
     # lapisan data
@@ -321,8 +321,8 @@ def diagram_arsitektur():
     d.edge(layer_app, layer_data, "SQL / Storage API", exit=(0.5, 1), entry=(0.5, 0), color=TEAL)
 
     d.note(60, 714, 1049, 46,
-           "Alur: Reader/Admin meminta via API Express → splitInputPages menyusun indeks dari teks admin/TXT ke book_pages "
-           "&amp; book_index → kueri dikembalikan beserta sorotan kuning (#FDE047). pdfjs-dist &amp; mammoth dipakai hanya untuk "
+           "Alur: Reader/Admin meminta via API Express → splitInputPages menyusun indeks dari teks admin/berkas ke book_pages "
+           "&amp; book_index → kueri dikembalikan beserta sorotan kuning. pdfjs-dist &amp; mammoth dipakai hanya untuk "
            "hitung halaman PDF &amp; konversi DOCX pembaca.",
            size=11)
     return d
@@ -630,12 +630,12 @@ def diagram_overview():
     # fitur
     d.band(50, 556, 520, 200, "FITUR UTAMA", fill="#FFFFFF", stroke=BLUE)
     d.note(66, 586, 488, 160,
-           "• <b>Katalog &amp; Cari Isi</b> — cari judul buku atau isi buku dari beranda<br>"
+           "• <b>Katalog &amp; Cari Teks</b> — cari kata/kalimat isi buku dari beranda<br>"
            "• <b>Pembaca Buku</b> — PDF native, DOCX, dan TXT dengan anti-screenshot<br>"
-           "• <b>Pencarian &amp; Sorotan Kuning</b> — temuan ditandai #FDE047 &amp; lompat halaman<br>"
+           "• <b>Pencarian &amp; Sorotan Kuning</b> — temuan ditandai kuning &amp; lompat halaman<br>"
            "• <b>Daftar Hasil Pencarian</b> — nomor halaman dan chip jumlah cocok yang dapat diketuk<br>"
            "• <b>Panel Admin</b> — unggah buku &amp; bangun ulang indeks otomatis<br>"
-           "• <b>Ekosistem Pendukung</b> — login email/Google, agenda, QRIS Pro, OTP WA",
+           "• <b>Ekosistem Pendukung</b> — login email/Google, langganan Pro, agenda, OTP email/WA",
            size=11, valign="top")
 
     # pengujian

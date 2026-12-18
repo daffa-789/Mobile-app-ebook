@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720">
+<rect width="1200" height="720" fill="#FFFFFF"/>
+<text x="600" y="44" text-anchor="middle" font-family="Arial, sans-serif" font-size="26" font-weight="bold" fill="#1F3140">Arsitektur Aplikasi Mobile e-book Wahidiyah</text>
+<text x="600" y="72" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#5A6672">React Native Android + Panel Admin + Express API (Indeks Ringkas) + Supabase</text>
+
+<rect x="440" y="96" width="320" height="58" rx="10" fill="#E8F0F8" stroke="#2E5C8A" stroke-width="2"/>
+<text x="600" y="131" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#1F3140">Pembaca (Android) &amp; Admin (Web)</text>
+<line x1="600" y1="156" x2="600" y2="188" stroke="#2E5C8A" stroke-width="2.5"/>
+<polygon points="600,200 593,186 607,186" fill="#2E5C8A"/>
+
+<rect x="110" y="202" width="660" height="166" rx="14" fill="#F7FAFD" stroke="#2E5C8A" stroke-width="2"/>
+<text x="440" y="232" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="bold" fill="#1F3140">Aplikasi Mobile e-book (React Native Android)</text>
+<rect x="135" y="258" width="190" height="86" rx="9" fill="#FFFFFF" stroke="#7A9CC0" stroke-width="1.5"/>
+<text x="230" y="294" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#1F3140">Katalog &amp; Cari Teks</text>
+<text x="230" y="318" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#5A6672">kata/kalimat isi buku</text>
+<rect x="345" y="258" width="190" height="86" rx="9" fill="#FEF3C7" stroke="#B45309" stroke-width="2"/>
+<text x="440" y="294" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#1F3140">Sorotan Kuning</text>
+<text x="440" y="318" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#92400E">cari kata/kalimat &amp; lompat hal</text>
+<rect x="555" y="258" width="190" height="86" rx="9" fill="#FFFFFF" stroke="#7A9CC0" stroke-width="1.5"/>
+<text x="650" y="294" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#1F3140">Reader &amp; Indeks</text>
+<text x="650" y="318" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#5A6672">PDF, DOCX, TXT, daftar istilah</text>
+
+<rect x="810" y="202" width="290" height="166" rx="14" fill="#F0FDFA" stroke="#0F766E" stroke-width="2"/>
+<text x="955" y="238" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#1F3140">Panel Admin (/ &amp; /admin)</text>
+<text x="955" y="276" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" fill="#0F766E">Kelola katalog &amp; indeks</text>
+<text x="955" y="302" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" fill="#1F3140">Panel unggah buku Wahidiyah</text>
+<text x="955" y="328" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" fill="#1F3140">Isi teks indeks &amp; bangun ulang indeks</text>
+
+<line x1="440" y1="368" x2="440" y2="424" stroke="#2E5C8A" stroke-width="2.5"/>
+<polygon points="440,436 433,422 447,422" fill="#2E5C8A"/>
+<text x="345" y="408" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" fill="#5A6672">GET /api/books/search · /:id/search</text>
+
+<line x1="955" y1="368" x2="955" y2="424" stroke="#0F766E" stroke-width="2.5"/>
+<polygon points="955,436 948,422 962,422" fill="#0F766E"/>
+<text x="865" y="408" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" fill="#0F766E">POST /books &amp; /index</text>
+
+<rect x="160" y="438" width="880" height="92" rx="12" fill="#DCEBF8" stroke="#2E5C8A" stroke-width="2"/>
+<text x="600" y="472" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="bold" fill="#1F3140">Backend API Express (/api/*) &amp; Layanan Terintegrasi</text>
+<text x="600" y="502" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" fill="#1F3140">splitInputPages (Admin/berkas) · tokenisasi book_index · searchPages() · Auth JWT · QRIS Midtrans · OTP email/WA</text>
+
+<line x1="360" y1="530" x2="360" y2="574" stroke="#2E5C8A" stroke-width="2.5"/>
+<polygon points="360,586 353,572 367,572" fill="#2E5C8A"/>
+<line x1="840" y1="530" x2="840" y2="574" stroke="#2E5C8A" stroke-width="2.5"/>
+<polygon points="840,586 833,572 847,572" fill="#2E5C8A"/>
+
+<rect x="160" y="588" width="400" height="86" rx="10" fill="#FEF7E0" stroke="#B45309" stroke-width="2"/>
+<text x="360" y="622" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="bold" fill="#1F3140">PostgreSQL (Supabase)</text>
+<text x="360" y="648" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" fill="#92400E">book_pages (GIN FTS) · book_index · books · users · qris</text>
+
+<rect x="640" y="588" width="400" height="86" rx="10" fill="#E8F0F8" stroke="#2E5C8A" stroke-width="2"/>
+<text x="840" y="622" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="bold" fill="#1F3140">Supabase Storage (Bucket Privat)</text>
+<text x="840" y="648" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" fill="#5A6672">Buku Kuliah Wahidiyah (PDF/DOCX)</text>
+</svg>

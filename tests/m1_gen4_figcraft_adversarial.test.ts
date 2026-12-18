@@ -77,15 +77,15 @@ test('Challenger M1.1: Empirical Stress-Test & Boundary Verification of Skripsi 
     );
   });
 
-  await t.test('2. Mobile - Komponen (96 Components) Empirical Stress & AABB Overlap Test', () => {
+  await t.test('2. Mobile - Komponen (95 Components) Empirical Stress & AABB Overlap Test', () => {
     const pageId = doc.pages.find((id) => doc.nodes[id]?.name === 'Mobile - Komponen');
     assert.ok(pageId, 'Page "Mobile - Komponen" must exist in document');
 
     const page = doc.nodes[pageId];
     assert.strictEqual(
       page.children.length,
-      96,
-      `Expected exactly 96 components on Mobile - Komponen, found ${page.children.length}`,
+      95,
+      `Expected exactly 95 components on Mobile - Komponen, found ${page.children.length}`,
     );
 
     const components = [];
@@ -224,7 +224,7 @@ test('Challenger M1.1: Empirical Stress-Test & Boundary Verification of Skripsi 
     assert.strictEqual(
       overlaps.length,
       0,
-      `Detected ${overlaps.length} pairwise AABB overlaps among 96 components on Mobile - Komponen!`,
+      `Detected ${overlaps.length} pairwise AABB overlaps among 95 components on Mobile - Komponen!`,
     );
   });
 
@@ -458,16 +458,16 @@ test('Challenger M1.1: Empirical Stress-Test & Boundary Verification of Skripsi 
     }
 
     const adminPage = doc.nodes[adminPageId];
-    // Desain admin kini punya beberapa frame (Dashboard, Buku, Pengguna,
-    // Agenda, Log). Jumlahnya boleh bertambah; yang diuji adalah struktur
-    // setiap frame, bukan angka tetap yang usang.
-    assert.ok(
-      adminPage.children.length >= 1,
-      'Web - Admin Dashboard must contain at least one frame',
-    );
-    for (const childId of adminPage.children) {
-      const adminFrame = doc.nodes[childId];
-      assert.ok(adminFrame, `Admin frame ${childId} must exist in doc.nodes`);
+    // Admin disusun vertikal per kategori: label teks + frame.
+    const adminLabels = adminPage.children
+      .map((cid: string) => doc.nodes[cid])
+      .filter((n: FigcraftNode) => n?.type === 'text' && String(n.name).startsWith('Kategori · '));
+    assert.strictEqual(adminLabels.length, 5, 'Web - Admin Dashboard must have 5 category labels');
+    const adminFrames = adminPage.children
+      .map((cid: string) => doc.nodes[cid])
+      .filter((n: FigcraftNode) => n?.type === 'frame');
+    assert.strictEqual(adminFrames.length, 8, 'Web - Admin Dashboard must have 8 frames');
+    for (const adminFrame of adminFrames) {
       assert.ok(
         typeof adminFrame.width === 'number' &&
           adminFrame.width > 0 &&
@@ -482,6 +482,13 @@ test('Challenger M1.1: Empirical Stress-Test & Boundary Verification of Skripsi 
       console.log(
         `[CHALLENGER] Web Admin Frame: "${adminFrame.name}" (${adminFrame.width}x${adminFrame.height}), children: ${adminFrame.children.length}`,
       );
+    }
+    for (const label of adminLabels) {
+      const ly = label.transform ? label.transform[5] : 0;
+      const rowFrames = adminFrames.filter(
+        (n: FigcraftNode) => Math.abs((n.transform?.[5] ?? 0) - (ly + 44)) < 0.5,
+      );
+      assert.ok(rowFrames.length >= 1, `Category "${label.name}" must contain at least one frame`);
     }
   });
 

@@ -283,14 +283,14 @@ def diagram_arsitektur():
     # lapisan klien
     layer_client = d.band(60, 96, 1049, 150, "LAPISAN KLIEN  ·  Aplikasi Android (React Native + Hermes V1)", fill="#FFFFFF")
     d.box(80, 132, 240, 92, "<b>Katalog &amp; Cari Teks</b><br><font style='font-size:11px'>kata/kalimat isi buku</font>")
-    d.box(336, 132, 240, 92, "<b>Pembaca Buku</b><br><font style='font-size:11px'>PDF native / DOCX / TXT</font>")
+    d.box(336, 132, 240, 92, "<b>Pembaca Buku</b><br><font style='font-size:11px'>PDF native / DOCX</font>")
     d.box(592, 132, 240, 92, "<b>Pencarian &amp; Sorotan</b><br><font style='font-size:11px'>kata/kalimat → sorotan kuning</font>", fill=AMBER_SOFT, stroke=AMBER, bold=False)
     d.box(848, 132, 240, 92, "<b>Daftar Hasil</b><br><font style='font-size:11px'>nomor halaman &amp; chip cocok</font>")
 
     # lapisan aplikasi
     layer_app = d.band(60, 292, 1049, 176, "LAPISAN APLIKASI  ·  Express API &amp; Panel Admin", fill="#FFFFFF", stroke=TEAL)
     d.box(80, 328, 235, 120,
-          "<b>Pemroses Teks Ringkas</b><br><font style='font-size:11px'>splitInputPages &amp; token<br>masukan Admin / berkas TXT</font>",
+          "<b>Pemroses Teks Ringkas</b><br><font style='font-size:11px'>splitInputPages &amp; token<br>masukan Admin</font>",
           fill=TEAL_SOFT, stroke=TEAL)
     d.box(335, 328, 235, 120,
           "<b>API Express (/api/*)</b><br><font style='font-size:11px'>/api/books/search · /search<br>/index · /content-url</font>",
@@ -308,7 +308,7 @@ def diagram_arsitektur():
           "<b>PostgreSQL</b><br><font style='font-size:11px'>users · books · events<br>book_pages · book_index</font>",
           fill=AMBER_SOFT, stroke=AMBER)
     d.box(344, 550, 240, 120,
-          "<b>Storage (Privat)</b><br><font style='font-size:11px'>buku PDF/DOCX/TXT<br>sampul buku Wahidiyah</font>",
+          "<b>Storage (Privat)</b><br><font style='font-size:11px'>buku PDF/DOCX<br>sampul buku Wahidiyah</font>",
           fill=AMBER_SOFT, stroke=AMBER)
     d.box(608, 550, 240, 120,
           "<b>Auth &amp; Langganan</b><br><font style='font-size:11px'>email, Google, peran admin<br>subscriptions · transactions</font>",
@@ -598,14 +598,14 @@ def diagram_overview():
            "<b>Aplikasi Mobile e-book Wahidiyah (Android)</b><br><br>"
            "• Pencarian kata/kalimat lintas halaman<br>"
            "• Sorotan kuning (#FDE047) &amp; lompat halaman<br>"
-           "• Indeks materi otomatis untuk PDF/DOCX/TXT",
+           "• Indeks materi otomatis untuk PDF/DOCX",
            size=11, valign="top")
 
     # teknologi
     d.band(770, 96, 349, 210, "TEKNOLOGI AKTIF", fill="#FFFFFF", stroke=BLUE)
     d.note(786, 126, 317, 170,
            "• <b>React Native (Expo)</b> — APK Android native<br>"
-           "• <b>Express + Indexer Ringkas</b> — masukan admin/TXT &amp; cari isi<br>"
+           "• <b>Express + Indexer Ringkas</b> — masukan admin &amp; cari isi<br>"
            "• <b>Supabase</b> — book_pages, book_index, Auth, Storage<br>"
            "• <b>Panel Admin</b> — landing page &amp; panel admin (/admin)<br>"
            "• <b>QRIS Midtrans &amp; WhatsApp</b> — ekosistem layanan aktif",
@@ -631,7 +631,7 @@ def diagram_overview():
     d.band(50, 556, 520, 200, "FITUR UTAMA", fill="#FFFFFF", stroke=BLUE)
     d.note(66, 586, 488, 160,
            "• <b>Katalog &amp; Cari Teks</b> — cari kata/kalimat isi buku dari beranda<br>"
-           "• <b>Pembaca Buku</b> — PDF native, DOCX, dan TXT dengan anti-screenshot<br>"
+           "• <b>Pembaca Buku</b> — PDF native dan DOCX dengan anti-screenshot<br>"
            "• <b>Pencarian &amp; Sorotan Kuning</b> — temuan ditandai kuning &amp; lompat halaman<br>"
            "• <b>Daftar Hasil Pencarian</b> — nomor halaman dan chip jumlah cocok yang dapat diketuk<br>"
            "• <b>Panel Admin</b> — unggah buku &amp; bangun ulang indeks otomatis<br>"
@@ -665,7 +665,7 @@ def diagram_kerangka():
     d.note(66, 146, 268, 330,
            "<b>Koleksi buku Wahidiyah</b><br><br>"
            "• Buku resmi (Kuliah Wahidiyah, Upgrading, Mujahadah, Sholawat)<br><br>"
-           "• Format PDF, DOCX, dan TXT berlapisan teks hingga 100+ halaman<br><br>"
+           "• Format PDF dan DOCX berlapisan teks hingga 100+ halaman<br><br>"
            "• Telah memperoleh izin distribusi digital pengelola",
            size=11, valign="top")
 
@@ -673,7 +673,7 @@ def diagram_kerangka():
     d.note(446, 146, 288, 60,
            "<b>Sistem e-book Wahidiyah (Android + API)</b>", size=12, valign="top")
     for i, (t, sub) in enumerate([
-        ("Pemecahan halaman", "splitInputPages dari teks admin / TXT"),
+        ("Pemecahan halaman", "splitInputPages dari teks admin"),
         ("Pengindeksan materi", "token, frekuensi & posisi (book_index)"),
         ("Pencarian & sorotan", "pencocokan kata/kalimat (#FDE047)"),
         ("Navigasi Reader", "lompat langsung ke halaman tujuan"),
@@ -720,7 +720,7 @@ def diagram_alur(bw=False):
 
     labels = [
         ("Buku resmi Wahidiyah", "Kuliah Wahidiyah, Bahan Upgrading,<br>Panduan Mujahadah (100+ hal)"),
-        ("Indeks teks ringkas", "teks admin/TXT dipecah ke<br>book_pages &amp; book_index"),
+        ("Indeks teks ringkas", "teks admin dipecah ke<br>book_pages &amp; book_index"),
         ("Aplikasi Android", "React Native + Panel Admin<br>dan ekosistem QRIS/WA"),
         ("Pembaca di Reader", "ketik kata/kalimat → sorotan<br>kuning &amp; lompat halaman"),
     ]

@@ -93,3 +93,7 @@ proyek, bukan kelalaian — jangan "diperbaiki" diam-diam tanpa konfirmasi pemil
   mode screenshot sementara terverifikasi (6/6 lulus). Branch ini khusus build/OTA
   screenshot Reader/Pencarian; **jangan di-merge ke `main`**. Setelah screenshot selesai,
   kembali publish OTA dari `main` yang flag-nya aktif.
+  OTA preview terbit 18 Des 2026 dari branch ini: group `02d2515f-0162-4813-8522-5be51ea4358d`,
+  Android update `01a287ee-a9ba-7d3e-9981-8a76a4d7335c`, runtime 0.2.2, commit `ea605b1`
+  — memuat brand baru + flag Reader mati. Publish dengan
+  `EXPO_PUBLIC_API_URL=https://mobile-app-ebook.vercel.app/api eas update --environment preview --branch preview --platform android --non-interactive`.

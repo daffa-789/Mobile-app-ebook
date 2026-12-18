@@ -141,7 +141,7 @@ proyek, bukan kelalaian — jangan "diperbaiki" diam-diam tanpa konfirmasi pemil
   dibangun ulang 19 Des: 68 halaman, 23 gambar (15 wireframe 18 Des + 8 diagram),
   60 field sitasi + 1 field bibliografi, `verify_naskah.py` lulus (72 entri daftar,
   0 selisih), `test_live_end_to_end.py` 61 field / 95 langkah / 26 render / 0 alert
-  (APA). Sisa 18 Des di-commit `62d66b9`; commit naskah menyusul.
+  (APA). Sisa 18 Des di-commit `62d66b9`; commit naskah `a193ef3` (keduanya sudah di-push ke origin/main).
   **Belum**: label diagram `build_thesis_diagrams.py` (Gambar 3.2 arsitektur,
   kerangka konseptual, gambaran umum) masih menyebut "teks admin/TXT".
   Zotero sempat 503 "Integration transaction is already in progress" → restart

@@ -132,3 +132,17 @@ proyek, bukan kelalaian — jangan "diperbaiki" diam-diam tanpa konfirmasi pemil
   Android update `01a287ee-a9ba-7d3e-9981-8a76a4d7335c`, runtime 0.2.2, commit `ea605b1`
   — memuat brand baru + flag Reader mati. Publish dengan
   `EXPO_PUBLIC_API_URL=https://mobile-app-ebook.vercel.app/api eas update --environment preview --branch preview --platform android --non-interactive`.
+- **Naskah 19 Des 2026**: subbab BAB I G diubah dari "Asumsi dan Keterbatasan
+  Penelitian" menjadi **"G. Batasan Masalah"** (asumsi diringkas di paragraf
+  pembuka; 6 butir batasan, termasuk batas auto-index 25 MB/300 halaman dan PDF
+  pindai yang tetap manual). Klaim indeks PDF/DOCX diselaraskan dengan auto-index
+  (9 Des) di spesifikasi no. 6, BAB II, BAB III, Tabel 1.1, Tabel 3.1, dan TOC
+  lewat skrip baru `align_batasan_masalah_autoindex.py`. `Doc1_BAB1_Zotero_LIVE.docx/.pdf`
+  dibangun ulang 19 Des: 68 halaman, 23 gambar (15 wireframe 18 Des + 8 diagram),
+  60 field sitasi + 1 field bibliografi, `verify_naskah.py` lulus (72 entri daftar,
+  0 selisih), `test_live_end_to_end.py` 61 field / 95 langkah / 26 render / 0 alert
+  (APA). Sisa 18 Des di-commit `62d66b9`; commit naskah menyusul.
+  **Belum**: label diagram `build_thesis_diagrams.py` (Gambar 3.2 arsitektur,
+  kerangka konseptual, gambaran umum) masih menyebut "teks admin/TXT".
+  Zotero sempat 503 "Integration transaction is already in progress" → restart
+  Zotero menyelesaikan.

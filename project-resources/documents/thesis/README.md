@@ -134,9 +134,13 @@ python build_thesis_diagrams.py                              # render gambar kon
 python replace_figures.py                                    # perbarui gambar yang tertanam di dokumen sumber
 python align_naskah_wireframe.py                             # selaraskan label naskah vs kode aplikasi
 python align_naskah_pencarian.py                             # selaraskan klaim pencarian vs kode (Beranda, PDFium, .ts)
+python align_batasan_masalah_autoindex.py                    # selaraskan subbab G (Batasan Masalah) + klaim indeks otomatis PDF/DOCX
 python sync_daftar_isi.py                                    # sinkron nomor halaman daftar isi
 python verify_naskah.py                                      # verifikasi akhir (halaman, gambar, daftar isi)
 & 'C:\Program Files\ArtCraft\WordCraft\wordcraft-cli.exe' convert "_source/Doc1_BAB1_Zotero_BASE.docx" "_source/Doc1_BAB1_Zotero_BASE.pdf" --update-fields
+python build_live_zotero_fields.py                           # bangun Doc1_BAB1_Zotero_LIVE.docx (Zotero harus hidup)
+& 'C:\Program Files\ArtCraft\WordCraft\wordcraft-cli.exe' convert "Doc1_BAB1_Zotero_LIVE.docx" "Doc1_BAB1_Zotero_LIVE.pdf"
+python test_live_end_to_end.py                               # uji render ulang 61 field lewat Zotero lokal
 ```
 
 Master Draw.io `../../diagrams/Mobile-app-ebook.drawio` berisi tujuh diagram teknis. Wireframe dirender dari desain yang dapat diedit di FigCraft: `Mobile - Aplikasi`, `Web - Landing Page`, `Web - Admin Dashboard`, serta ringkasan alur dari `Skripsi Project Workflow.figcraft`.

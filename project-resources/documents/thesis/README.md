@@ -100,6 +100,18 @@ python test_live_end_to_end.py                                  # uji: 60 field 
 python test_live_end_to_end.py "http://www.zotero.org/styles/ieee"   # uji dengan gaya bawaan lain
 ```
 
+Sejak 19 Des 2026, 26 caption badan memakai gaya `Caption` + field
+`SEQ` (awalan bab tetap literal, reset `\r 1` per bab) dan 26 entri
+`DAFTAR TABEL`/`DAFTAR GAMBAR` berada di dalam field
+`TOC \c "Tabel"` / `TOC \c "Gambar"`. Skrip `convert_caption_fields.py`
+membuat struktur itu tanpa mengubah teks tampil, `sectPr`, atau field Zotero;
+`sync_daftar_gambar_tabel.py --check` tetap dipakai sebagai pemeriksa
+nomor halaman independen. Catatan: `wordcraft-cli convert --update-fields`
+menyusun ulang batas field TOC menjadi satu paragraf placeholder dan
+menyisipkan satu paragraf kosong per daftar di WordCraft; entri dan nomor
+halaman tetap benar, tetapi tampilan setelah refresh di WordCraft tidak
+persis identik dengan kondisi awal.
+
 Catatan: `ZOTERO_PREF_1`/`ZOTERO_PREF_2` di `docProps/custom.xml` menyimpan
 id gaya + session Zotero (dipotong 255 karakter per properti, sama seperti
 format resmi plugin Word). Gaya bawaan versi live = **gaya bawaan Zotero**

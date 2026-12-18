@@ -144,5 +144,12 @@ proyek, bukan kelalaian — jangan "diperbaiki" diam-diam tanpa konfirmasi pemil
   (APA). Sisa 18 Des di-commit `62d66b9`; commit naskah `a193ef3` (keduanya sudah di-push ke origin/main).
   **Belum**: label diagram `build_thesis_diagrams.py` (Gambar 3.2 arsitektur,
   kerangka konseptual, gambaran umum) masih menyebut "teks admin/TXT".
+  19 Des 03:55: 26 caption + 26 entri daftar dikonversi ke field Word native
+  (`Caption` + `SEQ`, `TOC \c "Gambar"/"Tabel"`) lewat
+  `thesis/convert_caption_fields.py` (Strategi B); backup
+  `_archive/konversi_caption_20261219_034256/`. Teks tampil, `sectPr`, 60 field
+  Zotero, dan PDF (63/25, hash identik) tidak berubah; E2E 0 alert, sync 26/26/0.
+  Catatan: refresh `wordcraft-cli --update-fields` menyisipkan 1 paragraf kosong
+  per daftar (entri/halaman tetap benar) — keterbatasan WordCraft, bukan Word.
   Zotero sempat 503 "Integration transaction is already in progress" → restart
   Zotero menyelesaikan.

@@ -1,13 +1,15 @@
 # -*- coding: utf-8 -*-
-"""Sinkronkan nomor halaman DAFTAR TABEL / DAFTAR GAMBAR dengan PDF aktual.
+r"""Sinkronkan nomor halaman DAFTAR TABEL / DAFTAR GAMBAR dengan PDF aktual.
 
 Cara kerja:
   1. Baca caption di badan DOCX (paragraf diawali "Gambar x.y " / "Tabel x.y ").
   2. Cari caption itu di PDF hasil konversi, mulai dari halaman BAB I.
   3. Tulis nomor halaman cetak yang benar ke entri daftar (teks biasa + tab).
 
-Ini kebalikan dari fitur Word "Insert Caption + Insert Table of Figures":
-caption di naskah ini masih teks biasa, jadi daftar disinkronkan lewat skrip.
+Sejak 19 Des 2026 caption dan daftar sudah memakai field Word native
+(SEQ + TOC \c "Gambar"/"Tabel") lewat `convert_caption_fields.py`. Skrip ini
+tetap dipakai sebagai pemeriksa independen: ia membaca teks caption hasil
+field dan nomor halaman di PDF, lalu membandingkannya dengan entri daftar.
 Jalankan setelah PDF LIVE dibangun ulang.
 
 Pakai (dari folder thesis):

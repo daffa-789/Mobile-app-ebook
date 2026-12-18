@@ -28,7 +28,7 @@ TARGETS = [
     (MASTER, "Web - Admin Dashboard", "Admin Tambah Buku (1440×1000)", "wf-admin-unggah.png"),
     (MASTER, "Mobile - Aplikasi", "Beranda", "wf-m-beranda.png"),
     (MASTER, "Mobile - Aplikasi", 'Reader + BookSearchPanel hasil "Mujahadah"', "wf-m-cari.png"),
-    (MASTER, "Mobile - Aplikasi", "Reader PDF memuat", "wf-m-pdf.png"),
+    (MASTER, "Mobile - Aplikasi", "Reader PDF cover (sorotan Mujahadah)", "wf-m-pdf.png"),
     (MASTER, "Mobile - Aplikasi", "Reader teks | CONTOH DATA LOKAL", "wf-m-teks.png"),
     (MASTER, "Mobile - Aplikasi", "Kalender Agenda", "wf-m-kalender.png"),
     (MASTER, "Mobile - Aplikasi", "Pro non-aktif", "wf-m-pro.png"),

@@ -529,10 +529,10 @@ def diagram_metodologi():
     steps = [
         ("1", "Analisis Kebutuhan", "Observasi koleksi,\nwawancara pengelola"),
         ("2", "Desain Sistem", "Arsitektur React Native,\nERD, use case, UI"),
-        ("3", "Implementasi", "Penulisan kode,\nindeks, integrasi"),
-        ("4", "Pengujian Black Box", "Uji tiap fungsi,\nvalidasi keluaran"),
-        ("5", "Evaluasi Usability", "SUS 10 butir,\n30 responden"),
-        ("6", "Analisis Hasil", "Rekap uji, skor SUS,\npembahasan"),
+        ("3", "Rancangan Antarmuka", "Wireframe mobile,\nlanding, panel admin"),
+        ("4", "Implementasi", "Penulisan kode,\nindeks, integrasi"),
+        ("5", "Evaluasi Usability", "Kuesioner SUS 10 butir,\n30 responden"),
+        ("6", "Analisis Hasil", "Rekap skor SUS,\npembahasan"),
         ("7", "Kesimpulan", "Jawaban rumusan\nmasalah dan saran"),
     ]
 
@@ -568,8 +568,9 @@ def diagram_metodologi():
         d.edge(ids[i], ids[i + 1])
 
     d.note(60, 570, 1049, 60,
-           "Setiap tahap menghasilkan luaran yang menjadi masukan tahap berikutnya. Tahap 4 dan 5 dilakukan setelah "
-           "aplikasi dapat dijalankan, sedangkan tahap 6 menarik kesimpulan dari data pengujian dan kuesioner.",
+           "Setiap tahap menghasilkan luaran bagi tahap berikutnya. Evaluasi usability dengan kuesioner SUS "
+           "(tahap 5) dilakukan setelah aplikasi berjalan, lalu tahap 6 menganalisis skor SUS sebelum "
+           "kesimpulan tahap 7.",
            size=11)
     return d
 
@@ -612,7 +613,7 @@ def diagram_overview():
 
     # metodologi
     d.band(50, 330, 1069, 176, "ALUR METODOLOGI (WATERFALL 7 TAHAP)", fill="#FFFFFF", stroke=AMBER)
-    labels = ["Analisis\nKebutuhan", "Desain\nSistem", "Implementasi\n(Coding)", "Pengujian\n(Black Box)",
+    labels = ["Analisis\nKebutuhan", "Desain\nSistem", "Rancangan\nAntarmuka", "Implementasi\n(Coding)",
               "Evaluasi\nUsability (SUS)", "Analisis\nHasil", "Kesimpulan"]
     x = 66
     prev = None
@@ -640,10 +641,10 @@ def diagram_overview():
     # pengujian
     d.band(590, 556, 529, 200, "PENGUJIAN &amp; EVALUASI", fill="#FFFFFF", stroke=GREY)
     d.note(606, 586, 497, 160,
-           "• <b>Black box testing</b> — menguji kesesuaian keluaran setiap fungsi<br>"
-           "• <b>System Usability Scale</b> — kuesioner 10 butir skala Likert<br>"
-           "• <b>Responden</b> — pengelola koleksi, mahasiswa, dan jamaah<br>"
-           "• <b>Luaran</b> — aplikasi teruji fungsional dan skor usability",
+           "• <b>Kuesioner SUS</b> — 10 pernyataan skala Likert 1–5<br>"
+           "• <b>Responden</b> — 30 pengelola koleksi, mahasiswa, dan jamaah<br>"
+           "• <b>Penskoran</b> — skor rata-rata 0–100, kategori Baik ≥ 68<br>"
+           "• <b>Luaran</b> — skor usability dan rekomendasi perbaikan",
            size=11, valign="top")
 
     d.note(50, 770, 1069, 26,
@@ -684,8 +685,8 @@ def diagram_kerangka():
     out = d.band(830, 110, 290, 380, "LUARAN", fill="#FFFFFF", stroke=AMBER)
     d.note(846, 146, 258, 330,
            "• Cuplikan ber-sorotan kuning beserta nomor halaman asal<br><br>"
-           "• Persentase kasus uji black box yang lolos<br><br>"
-           "• Skor System Usability Scale (0–100)<br><br>"
+           "• Skor rata-rata System Usability Scale (0–100) dari kuesioner<br><br>"
+           "• Kategori usability dan rekomendasi perbaikan<br><br>"
            "• Kesimpulan kelayakan fitur pencarian &amp; pengindeksan",
            size=11, valign="top")
 
@@ -694,15 +695,15 @@ def diagram_kerangka():
 
     ev = d.box(430, 560, 690, 76,
                "<b>Evaluasi dan iterasi</b><br><font style='font-size:11px'>"
-               "Black box testing menguji kesesuaian fungsi; SUS mengukur persepsi kemudahan. "
-               "Temuan yang belum lolos diperbaiki pada tahap implementasi.</font>",
+               "Kuesioner SUS mengukur persepsi kemudahan pengguna. "
+               "Temuan dengan skor rendah diperbaiki pada tahap implementasi.</font>",
                fill=GREY_SOFT, stroke=GREY, size=12)
     d.edge(ev, proc, "", exit=(0.5, 0), entry=(0.5, 1), dash=1, color=GREY, width=1.5)
 
     d.note(50, 670, 1069, 60,
            "Kerangka ini menempatkan koleksi buku sebagai masukan, aplikasi React Native sebagai alat pengolah yang "
-           "membangun indeks dan menyediakan pencarian, serta hasil pengujian dan skor SUS sebagai luaran yang "
-           "menentukan kesimpulan penelitian.", size=11)
+           "membangun indeks dan menyediakan pencarian, serta skor SUS sebagai luaran yang menentukan kesimpulan "
+           "penelitian.", size=11)
     return d
 
 

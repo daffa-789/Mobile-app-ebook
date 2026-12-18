@@ -4,6 +4,7 @@ Berkas utama:
 - `Doc1_BAB1_Zotero_LIVE.docx` / `.pdf` - draf Sempro utama dengan field sitasi dan bibliografi Zotero yang gayanya dapat diubah.
 - `_source/Doc1_BAB1_Zotero_BASE.docx` - bahan sumber untuk membangun ulang draf LIVE; tidak dipakai sebagai naskah serah.
 - `wireframes/` - PNG untuk naskah; sumber edit utamanya ada di `../../figcraft/Skripsi Project Workflow.figcraft` (satu berkas FigCraft gabungan).
+- `Kuesioner_SUS_Mobile-app-ebook.docx` - kuesioner SUS terpisah (petunjuk, skala 1–5, identitas opsional, 10 pernyataan, saran, catatan penskoran) untuk membuat Google Form; dibangun ulang dengan `python build_kuesioner_sus.py`.
 - `styles/` - berkas CSL alternatif untuk daftar pustaka.
 
 ## Acuan pedoman penulisan
@@ -135,6 +136,7 @@ python replace_figures.py                                    # perbarui gambar y
 python align_naskah_wireframe.py                             # selaraskan label naskah vs kode aplikasi
 python align_naskah_pencarian.py                             # selaraskan klaim pencarian vs kode (Beranda, PDFium, .ts)
 python align_batasan_masalah_autoindex.py                    # selaraskan subbab G (Batasan Masalah) + klaim indeks otomatis PDF/DOCX
+python seragamkan_halaman_word.py                            # semua section jadi A4 potret + gambar lebar diskalakan ke lebar teks
 python sync_daftar_isi.py                                    # sinkron nomor halaman daftar isi
 python verify_naskah.py                                      # verifikasi akhir (halaman, gambar, daftar isi)
 & 'C:\Program Files\ArtCraft\WordCraft\wordcraft-cli.exe' convert "_source/Doc1_BAB1_Zotero_BASE.docx" "_source/Doc1_BAB1_Zotero_BASE.pdf" --update-fields

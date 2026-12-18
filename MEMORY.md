@@ -79,10 +79,17 @@ proyek, bukan kelalaian — jangan "diperbaiki" diam-diam tanpa konfirmasi pemil
   hasil prebuild **dihapus setelah build** (keberadaannya membuat EAS mendeteksi bare
   workflow dan menolak publish EAS Update) — generate ulang dengan `expo prebuild`
   bila perlu build emulator lagi.
-- **Reader anti-screenshot**: `ReaderScreen` memakai `usePreventScreenCapture`
-  (FLAG_SECURE) sebagai proteksi isi buku. Pemilik menonaktifkan flag itu sementara
-  (18 Des 2026) sampai proyek FigCraft selesai dan mirip; kode di repo masih memasang
-  guard (`tests/reader_screen_capture_guard.test.ts` tetap mengunci). Tiga tangkapan
-  Reader jernih dari HP pemilik ada di `design-reference/screenshots/mobile-app/hp/`
+- **Reader anti-screenshot**: `ReaderScreen` di `main` memakai `usePreventScreenCapture`
+  (FLAG_SECURE) sebagai proteksi isi buku; `tests/reader_screen_capture_guard.test.ts`
+  mengunci guard itu. Untuk screenshot dokumentasi, pemilik memakai branch
+  `buka-flag-screenshot` yang mematikan hook sementara (jangan digabung ke `main`).
+  Tiga tangkapan Reader jernih dari HP pemilik ada di
+  `design-reference/screenshots/mobile-app/hp/`
   (`ReaderScreen_pdf-hal3__hp.jpeg`, `ReaderScreen_pencarian-sheet__hp.jpeg`,
   `ReaderScreen_sorotan-sampul__hp.jpeg`).
+- **Branch `buka-flag-screenshot`** (18 Des 2026): sudah digabung dengan `main` terbaru
+  lalu dipecah jadi dua commit di atas `608a11d` — `a60fa48` mematikan
+  `usePreventScreenCapture` di `ReaderScreen`, `ea605b1` menyesuaikan tes guard supaya
+  mode screenshot sementara terverifikasi (6/6 lulus). Branch ini khusus build/OTA
+  screenshot Reader/Pencarian; **jangan di-merge ke `main`**. Setelah screenshot selesai,
+  kembali publish OTA dari `main` yang flag-nya aktif.

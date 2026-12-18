@@ -94,7 +94,7 @@ Sebelum draf diserahkan, cocokkan metadata dan gaya sitasi LIVE dengan keputusan
 
 ```powershell
 python build_live_zotero_fields.py     # buat ulang draf LIVE dari _source/Doc1_BAB1_Zotero_BASE.docx
-python test_live_end_to_end.py                                  # uji: 61 field dibaca & dirender ulang Zotero
+python test_live_end_to_end.py                                  # uji: 60 field dibaca & dirender ulang Zotero
 python test_live_end_to_end.py "http://www.zotero.org/styles/ieee"   # uji dengan gaya bawaan lain
 ```
 
@@ -136,13 +136,15 @@ python replace_figures.py                                    # perbarui gambar y
 python align_naskah_wireframe.py                             # selaraskan label naskah vs kode aplikasi
 python align_naskah_pencarian.py                             # selaraskan klaim pencarian vs kode (Beranda, PDFium, .ts)
 python align_batasan_masalah_autoindex.py                    # selaraskan subbab G (Batasan Masalah) + klaim indeks otomatis PDF/DOCX
+python tambah_kajian_stack.py                                # tambah subbab 3–5 Kajian Teoretis (Next.js, Express+TypeScript, Supabase)
+python buang_bagian_tidak_perlu.py                           # buang H. Jadwal Penelitian + kajian black box yang tak lagi dipakai
 python seragamkan_halaman_word.py                            # semua section jadi A4 potret + gambar lebar diskalakan ke lebar teks
 python sync_daftar_isi.py                                    # sinkron nomor halaman daftar isi
 python verify_naskah.py                                      # verifikasi akhir (halaman, gambar, daftar isi)
 & 'C:\Program Files\ArtCraft\WordCraft\wordcraft-cli.exe' convert "_source/Doc1_BAB1_Zotero_BASE.docx" "_source/Doc1_BAB1_Zotero_BASE.pdf" --update-fields
 python build_live_zotero_fields.py                           # bangun Doc1_BAB1_Zotero_LIVE.docx (Zotero harus hidup)
 & 'C:\Program Files\ArtCraft\WordCraft\wordcraft-cli.exe' convert "Doc1_BAB1_Zotero_LIVE.docx" "Doc1_BAB1_Zotero_LIVE.pdf"
-python test_live_end_to_end.py                               # uji render ulang 61 field lewat Zotero lokal
+python test_live_end_to_end.py                               # uji render ulang 60 field lewat Zotero lokal
 ```
 
 Master Draw.io `../../diagrams/Mobile-app-ebook.drawio` berisi tujuh diagram teknis. Wireframe dirender dari desain yang dapat diedit di FigCraft: `Mobile - Aplikasi`, `Web - Landing Page`, `Web - Admin Dashboard`, serta ringkasan alur dari `Skripsi Project Workflow.figcraft`.

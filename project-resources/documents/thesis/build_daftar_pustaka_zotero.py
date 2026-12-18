@@ -67,6 +67,27 @@ def api_get(url):
         return json.loads(resp.read().decode("utf-8"))
 
 
+# API lokal Zotero 7 menolak limit besar (>= 300) dengan HTTP 500, jadi
+# seluruh daftar item diambil per halaman 200 supaya tidak ada item terlewat.
+API_PAGE = 200
+
+
+def api_get_all(path):
+    """Ambil seluruh item dari endpoint daftar Zotero lewat paginasi."""
+    sep = "&" if "?" in path else "?"
+    out = []
+    start = 0
+    while True:
+        page = api_get("%s%slimit=%d&start=%d&format=json" % (path, sep, API_PAGE, start))
+        if not page:
+            break
+        out += page
+        if len(page) < API_PAGE:
+            break
+        start += API_PAGE
+    return out
+
+
 STOPWORDS = {"dan", "dkk", "dkk.", "et", "al", "al.", "&", "kelompok",
               "bersama", "a", "an", "the"}
 
@@ -221,7 +242,7 @@ def fetch_items(collections=None):
         raise SystemExit("Koleksi Zotero tidak ditemukan: " + ", ".join(wanted))
     raw = []
     for key in picked:
-        raw += api_get(ZOTERO_API + "/collections/%s/items?limit=300&format=json" % key)
+        raw += api_get_all(ZOTERO_API + "/collections/%s/items" % key)
     items = []
     seen = set()
     for it in raw:
@@ -526,7 +547,7 @@ def main():
     items = fetch_items(cols)
     print("  item jurnal dari koleksi: %d" % len(items))
     if not args.tanpa_sitasi:
-        library = api_get(ZOTERO_API + "/items?limit=400&format=json")
+        library = api_get_all(ZOTERO_API + "/items")
         hits, sur, unmatched = cited_items(DOCX, library)
         punya = {i["key"] for i in items}
         sidik = {fingerprint(i["data"].get("title") or "", year_of(i)) for i in items}

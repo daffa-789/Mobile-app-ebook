@@ -93,7 +93,7 @@ def numeric_ids(keys):
 
 def build_item_map():
     """(penulis pertama, tahun) -> key item Zotero (item Sempro diutamakan)."""
-    library = B.api_get(B.ZOTERO_API + "/items?limit=400&format=json")
+    library = B.api_get_all(B.ZOTERO_API + "/items")
     sempro = set(i["key"] for i in B.fetch_items(["Sempro"]))
     table = {}
     for it in library:

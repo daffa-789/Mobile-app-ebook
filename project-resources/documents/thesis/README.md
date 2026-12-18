@@ -23,6 +23,8 @@ Zotero, lalu jalankan ulang skrip - naskah ikut berubah.
 python build_daftar_pustaka_zotero.py            # tulis DOCX + PDF + daftar isi
 python build_daftar_pustaka_zotero.py --check    # hanya bandingkan, tak menulis
 python sync_daftar_isi.py                        # sinkron nomor halaman daftar isi
+"$TENCENT_DOCX_PYTHON" sync_daftar_gambar_tabel.py --check   # cek daftar tabel/gambar vs PDF (tanpa menulis)
+"$TENCENT_DOCX_PYTHON" sync_daftar_gambar_tabel.py            # tulis nomor halaman daftar tabel/gambar
 ```
 
 ### Mengganti gaya style (satu perintah)
@@ -140,6 +142,7 @@ python tambah_kajian_stack.py                                # tambah subbab 3â€
 python buang_bagian_tidak_perlu.py                           # buang H. Jadwal Penelitian + kajian black box yang tak lagi dipakai
 python seragamkan_halaman_word.py                            # semua section jadi A4 potret + gambar lebar diskalakan ke lebar teks
 python sync_daftar_isi.py                                    # sinkron nomor halaman daftar isi
+"$TENCENT_DOCX_PYTHON" sync_daftar_gambar_tabel.py --check    # cek daftar tabel/gambar vs PDF LIVE
 python verify_naskah.py                                      # verifikasi akhir (halaman, gambar, daftar isi)
 & 'C:\Program Files\ArtCraft\WordCraft\wordcraft-cli.exe' convert "_source/Doc1_BAB1_Zotero_BASE.docx" "_source/Doc1_BAB1_Zotero_BASE.pdf" --update-fields
 python build_live_zotero_fields.py                           # bangun Doc1_BAB1_Zotero_LIVE.docx (Zotero harus hidup)

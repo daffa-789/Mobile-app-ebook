@@ -1,6 +1,6 @@
 /**
  * @file tests/e2e/run_all.ts
- * @description Master E2E Test Suite Runner for the Wahidiyah Book monorepo project.
+ * @description Master E2E Test Suite Runner for the Mobile-app-ebook monorepo project.
  * Discovers and executes all 4 test tiers, aggregates metrics, and enforces 100% pass threshold.
  */
 

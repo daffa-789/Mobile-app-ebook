@@ -126,10 +126,17 @@ test('Sistem Pengindeksan Materi & Pencarian Teks Sorotan Kuning (Ringkas)', asy
     assert.ok(booksServiceSrc.includes('isExtractableBook'), 'Unggahan memicu indeks otomatis');
     assert.ok(booksServiceSrc.includes('mammoth'), 'Pembaca DOCX bawaan tetap memakai mammoth');
 
-    const { isExtractableBook, joinPdfTextItems } = await import('../server/lib/textExtract.ts');
+    const { isExtractableBook, joinPdfTextItems, assertExtractSize, MAX_EXTRACT_BYTES } =
+      await import('../server/lib/textExtract.ts');
     assert.equal(isExtractableBook('pdf'), true);
     assert.equal(isExtractableBook({ content_name: 'naskah.docx' }), true);
     assert.equal(isExtractableBook('txt'), false);
+    assert.doesNotThrow(() => assertExtractSize(MAX_EXTRACT_BYTES), 'tepat 25 MB masih diterima');
+    assert.throws(
+      () => assertExtractSize(MAX_EXTRACT_BYTES + 1),
+      /terlalu besar/,
+      'batas 25 MB berlaku sama untuk PDF dan DOCX',
+    );
     assert.equal(
       joinPdfTextItems([
         { str: 'Mujahadah' },

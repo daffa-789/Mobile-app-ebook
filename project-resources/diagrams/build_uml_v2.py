@@ -286,7 +286,7 @@ def page_use_case():
     W = 1360
     p = Page("use-case-diagram", "Use Case Diagram")
     y0 = p.title("Use Case Diagram (Rancangan) — Mobile-app-ebook",
-                 "Enam aktor (4 manusia, 2 sistem) · empat modul sistem · 19 use case · "
+                 "Enam aktor (4 manusia, 2 sistem) · empat modul sistem · 18 use case · "
                  "asosiasi tanpa mata panah, «include»/«extend» putus-putus, generalisasi segitiga kosong — UML 2.5.1. Rancangan proposal: Gambar 3.3.",
                  w=W)
 
@@ -321,7 +321,6 @@ def page_use_case():
         ("uc11", "UC-11: Mengelola profil dan kata sandi", g2, 3, BLUE_SOFT, BLUE),
         ("uc07", "UC-07: Membaca buku (PDF/DOCX)", g3, 0, AMBER_SOFT, AMBER),
         ("uc17", "UC-17: Mencari kata & sorotan kuning dalam buku", g3, 1, AMBER_SOFT, AMBER),
-        ("uc18", "UC-18: Melihat daftar indeks materi", g3, 2, AMBER_SOFT, AMBER),
         ("uc08", "UC-08: Berlangganan Pro via QRIS", g3, 3, AMBER_SOFT, AMBER),
         ("uc09", "UC-09: Memeriksa status pembayaran", g3, 4, AMBER_SOFT, AMBER),
         ("uc10", "UC-10: Melihat riwayat langganan", g3, 5, AMBER_SOFT, AMBER),
@@ -369,13 +368,12 @@ def page_use_case():
         y = geo[cid][1] + 24
         assoc(a_peng, cid, 0.5, [(264, 476), (264, y)])
 
-    # Pengguna -> UC-07/17/18/08/10 (kolom B) lewat celah G1/G2 (y=382..422) + koridor antar-kolom
+    # Pengguna -> UC-07/17/08/10 (kolom B) lewat celah G1/G2 (y=382..422) + koridor antar-kolom
     for cid, ch, vx in (
         ("uc07", 382, 724),
         ("uc17", 392, 738),
-        ("uc18", 402, 752),
-        ("uc08", 412, 766),
-        ("uc10", 422, 780),
+        ("uc08", 402, 752),
+        ("uc10", 412, 766),
     ):
         y = geo[cid][1] + 24
         assoc(a_peng, cid, 0.5, [(264, 476), (264, ch), (vx, ch), (vx, y)])
@@ -422,8 +420,7 @@ def page_use_case():
 
     p.note("Generalisasi aktor: Pengguna Terdaftar mewarisi seluruh use case Tamu, Pelanggan Pro mewarisi "
            "seluruh use case Pengguna Terdaftar. Admin berdiri sendiri untuk mengelola buku, membangun indeks "
-           "materi (UC-19), dan memantau transaksi. Pembaca juga dapat membuka daftar indeks materi (UC-18) "
-           "pada modul Baca, Cari & Pro. Fitur inti pencarian kata & sorotan kuning (UC-17) memperluas "
+           "materi (UC-19), dan memantau transaksi. Fitur inti pencarian kata & sorotan kuning (UC-17) memperluas "
            "pembacaan buku (UC-07).",
            w=W, y=1022)
     p.W, p.H = W, 1110
@@ -1167,10 +1164,10 @@ ERD = {
         ("cover_url", "text", "data URL atau signed URL"),
         ("content_url", "text", "storage://buku/berkas/..."),
         ("content_name", "varchar", ""),
-        ("content_extension", "varchar", "pdf | docx | txt"),
+        ("content_extension", "varchar", "pdf | docx"),
         ("content_mime", "varchar", ""),
         ("content_size", "bigint", "byte"),
-        ("content_type", "varchar", "pdf | docx | txt"),
+        ("content_type", "varchar", "pdf | docx"),
         ("created_at", "timestamptz", ""),
         ("updated_at", "timestamptz", ""),
     ],

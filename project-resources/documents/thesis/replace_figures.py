@@ -41,7 +41,6 @@ MAP = {
     "word/media/image17.png": ("wf-m-beranda.png", True),
     "word/media/image18.png": ("wf-m-cari.png", True),
     "word/media/image19.png": ("wf-m-pdf.png", True),
-    "word/media/image20.png": ("wf-m-teks.png", True),
     "word/media/image21.png": ("wf-m-kalender.png", True),
     "word/media/image22.png": ("wf-m-pro.png", True),
     "word/media/image23.png": ("wf-m-profil.png", True),

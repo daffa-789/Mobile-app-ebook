@@ -165,6 +165,16 @@ export function joinPdfTextItems(items: unknown): string {
     .trim();
 }
 
+/** Tolak berkas yang melewati batas auto-indeks; dipakai jalur PDF dan DOCX. */
+export function assertExtractSize(byteLength: number) {
+  if (byteLength > MAX_EXTRACT_BYTES) {
+    throw createServiceError(
+      `Berkas terlalu besar untuk indeks otomatis (maks ${Math.round(MAX_EXTRACT_BYTES / 1048576)} MB).`,
+      { statusCode: 422 },
+    );
+  }
+}
+
 /** Ekstrak teks per halaman PDF. Halaman kosong tetap disertakan agar nomor halaman akurat. */
 async function extractPdfPages(
   buffer: Buffer | Uint8Array | ArrayBuffer | null | undefined,
@@ -172,12 +182,7 @@ async function extractPdfPages(
 ) {
   const bytes = toPlainBytes(buffer);
   if (!bytes || !bytes.byteLength) return [];
-  if (bytes.byteLength > MAX_EXTRACT_BYTES) {
-    throw createServiceError(
-      `Berkas terlalu besar untuk indeks otomatis (maks ${Math.round(MAX_EXTRACT_BYTES / 1048576)} MB).`,
-      { statusCode: 422 },
-    );
-  }
+  assertExtractSize(bytes.byteLength);
 
   let loadingTask;
   try {
@@ -243,6 +248,7 @@ export /**
  * halaman tanpa kata itu, dan sorotan kuning tidak pernah terlihat.
  */
 async function extractDocxPages(buffer: Buffer) {
+  assertExtractSize(buffer.byteLength);
   let rawText = '';
   try {
     const mammothModule = await import('mammoth');

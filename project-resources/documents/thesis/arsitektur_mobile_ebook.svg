@@ -18,7 +18,7 @@
 <text x="440" y="318" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#92400E">cari kata/kalimat &amp; lompat hal</text>
 <rect x="555" y="258" width="190" height="86" rx="9" fill="#FFFFFF" stroke="#7A9CC0" stroke-width="1.5"/>
 <text x="650" y="294" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#1F3140">Reader &amp; Indeks</text>
-<text x="650" y="318" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#5A6672">PDF, DOCX, daftar istilah</text>
+<text x="650" y="318" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#5A6672">PDF, DOCX, cari &amp; sorot</text>
 
 <rect x="810" y="202" width="290" height="166" rx="14" fill="#F0FDFA" stroke="#0F766E" stroke-width="2"/>
 <text x="955" y="238" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#1F3140">Panel Admin (/ &amp; /admin)</text>

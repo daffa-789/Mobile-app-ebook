@@ -1,5 +1,5 @@
 /**
- * Runner Mode Pengembangan (Dev Environment) — Wahidiyah Book.
+ * Runner Mode Pengembangan (Dev Environment) — Mobile-app-ebook.
  *
  * Rombak 29 Nov 2026: frontend kini satu aplikasi Next.js (App Router) di
  * root repo — landing page + admin dashboard sekaligus. `npm run dev`

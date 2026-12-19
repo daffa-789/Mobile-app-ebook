@@ -193,3 +193,33 @@ proyek, bukan kelalaian — jangan "diperbaiki" diam-diam tanpa konfirmasi pemil
   kata Peramban/Next.js dan halaman Wireframe). File sumber lokal yang
   ter-ignore Git (`uml-mermaid/*.md`, PNG fig thesis, BASE) ikut diperbarui di
   disk tetapi hanya artefak tracked yang ter-commit.
+- **Audit konsistensi menyeluruh 19 Des 2026 (sesi Muse):** dua laporan disimpan
+  di `project-resources/documents/thesis/AUDIT_NASKAH_2026-12-19.md` dan
+  `AUDIT_FIGCRAFT_2026-12-19.md` (ditulis agen latar; rincian bukti file:line di
+  sana). Perbaikan yang diterapkan:
+  - **Naskah:** DAFTAR ISI LIVE disinkronkan ulang (17 entri basi; skrip
+    `sync_daftar_isi.py` lama hanya untuk BASE dan melewati angka Romawi);
+    label ERD `pdf | docx | txt` → `pdf | docx` (drawio + mermaid);
+    "Pencarian memakai indeks book_pages dan book_index" → teks halaman
+    book_pages + peran book_index; UC-18 dihapus dari diagram/teks (18 use
+    case; UI daftar istilah memang sudah tidak ada); klaim OTA diperjelas
+    (perubahan modul native butuh APK, update JS tetap OTA); "jumlah halaman"
+    di katalog dipindah ke panel pengelola; label Gambar 1.1 "daftar istilah"
+    → "cari & sorot".
+  - **Kode:** ekstraksi DOCX kini ikut menegakkan batas 25 MB
+    (`assertExtractSize` dipakai PDF+DOCX; sebelumnya hanya PDF) sesuai
+    keputusan 25 MB di MEMORY; ada asersi tes di
+    `tests/book_indexing_and_search.test.ts`. Auto-indeks PDF/DOCX tidak
+    berubah.
+  - **FigCraft:** 11 teks pasti salah diperbaiki (Rojabiyah, koordinat GPS,
+    hint indeks Tambah Buku, judul alert "Kode verifikasi dibuat", dialog
+    pembayaran Pro, teks riwayat kosong, dialog logout, dua label tipografi
+    Sistem Desain). Belum diperbaiki (butuh redesign, bukan ganti teks):
+    komponen QRIS usang `Saya Sudah Bayar`/`Batalkan / Buat Kode Baru`, mockup
+    landing page yang tidak mereproduksi screenshot nyata, radius web
+    tailwind vs component.json, dan klaim fitur landing (Hijriyah, notifikasi,
+    bookmark, mode malam, progres) yang tidak ada di kode.
+  - **Privasi (perlu keputusan):** `.figcraft` dilacak Git dan memuat email/
+    nomor ponsel nyata, sedangkan halaman Sistem Desain menulis "fixture
+    lokal, bukan data pribadi"; repo disebut publik. Ganti dengan data
+    sintetis atau koreksi disklaimernya.

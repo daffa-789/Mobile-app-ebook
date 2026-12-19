@@ -1,6 +1,6 @@
 /**
  * @file tests/e2e/helpers/testHelpers.ts
- * @description Assertion, mock, and test reporting utilities for the Wahidiyah Book E2E test suite.
+ * @description Assertion, mock, and test reporting utilities for the Mobile-app-ebook E2E test suite.
  */
 
 import fs from 'fs';

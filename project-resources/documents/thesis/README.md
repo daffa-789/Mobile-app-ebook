@@ -22,7 +22,8 @@ Zotero, lalu jalankan ulang skrip - naskah ikut berubah.
 ```powershell
 python build_daftar_pustaka_zotero.py            # tulis DOCX + PDF + daftar isi
 python build_daftar_pustaka_zotero.py --check    # hanya bandingkan, tak menulis
-python sync_daftar_isi.py                        # sinkron nomor halaman daftar isi
+python sync_daftar_isi.py --check                 # cek nomor halaman daftar isi LIVE (tanpa menulis)
+python sync_daftar_isi.py                         # sinkron nomor halaman daftar isi LIVE
 "$TENCENT_DOCX_PYTHON" sync_daftar_gambar_tabel.py --check   # cek daftar tabel/gambar vs PDF (tanpa menulis)
 "$TENCENT_DOCX_PYTHON" sync_daftar_gambar_tabel.py            # tulis nomor halaman daftar tabel/gambar
 ```
@@ -153,12 +154,13 @@ python align_batasan_masalah_autoindex.py                    # selaraskan subbab
 python tambah_kajian_stack.py                                # tambah subbab 3–5 Kajian Teoretis (Next.js, Express+TypeScript, Supabase)
 python buang_bagian_tidak_perlu.py                           # buang H. Jadwal Penelitian + kajian black box yang tak lagi dipakai
 python seragamkan_halaman_word.py                            # semua section jadi A4 potret + gambar lebar diskalakan ke lebar teks
-python sync_daftar_isi.py                                    # sinkron nomor halaman daftar isi
-"$TENCENT_DOCX_PYTHON" sync_daftar_gambar_tabel.py --check    # cek daftar tabel/gambar vs PDF LIVE
-python verify_naskah.py                                      # verifikasi akhir (halaman, gambar, daftar isi)
 & 'C:\Program Files\ArtCraft\WordCraft\wordcraft-cli.exe' convert "_source/Doc1_BAB1_Zotero_BASE.docx" "_source/Doc1_BAB1_Zotero_BASE.pdf" --update-fields
 python build_live_zotero_fields.py                           # bangun Doc1_BAB1_Zotero_LIVE.docx (Zotero harus hidup)
+"$TENCENT_DOCX_PYTHON" convert_caption_fields.py --in "Doc1_BAB1_Zotero_LIVE.docx" --out "Doc1_BAB1_Zotero_LIVE.docx"  # caption + daftar jadi field native
 & 'C:\Program Files\ArtCraft\WordCraft\wordcraft-cli.exe' convert "Doc1_BAB1_Zotero_LIVE.docx" "Doc1_BAB1_Zotero_LIVE.pdf"
+python sync_daftar_isi.py --check                            # cek nomor halaman daftar isi LIVE vs PDF LIVE
+"$TENCENT_DOCX_PYTHON" sync_daftar_gambar_tabel.py --check    # cek daftar tabel/gambar vs PDF LIVE
+python verify_naskah.py                                      # verifikasi akhir (halaman, gambar, daftar isi)
 python test_live_end_to_end.py                               # uji render ulang 60 field lewat Zotero lokal
 ```
 

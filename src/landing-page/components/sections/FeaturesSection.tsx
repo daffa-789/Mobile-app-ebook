@@ -4,50 +4,50 @@ export const FeaturesSection = () => {
   const features = [
     {
       icon: BookOpen,
-      title: 'Koleksi Kitab Sholawat',
-      badge: 'Lengkap & Sahih',
+      title: 'Koleksi Kitab & Buku Digital',
+      badge: 'Terverifikasi Admin',
       description:
-        'Akses Lembaran Sholawat Wahidiyah berharokat rapi, Panduan Mujahadah (Rubu’ussanah, Nisfussanah, Kubro), Terjemah Hadits Arbain, dan literatur resmi Yayasan Perjuangan Wahidiyah.',
+        'Akses katalog resmi naskah PDF dan DOCX dalam satu aplikasi Android, lengkap dengan penanda akses Gratis maupun Pro yang dikelola langsung melalui panel admin web.',
       points: [
-        'Teks Arab jernih berharokat lengkap',
-        'Terjemahan bahasa Indonesia baku',
-        'Faidah & adab pengamalan terinci',
+        'Mendukung format naskah PDF dan DOCX resmi',
+        'Katalog terkurasi dengan sampul & deskripsi jelas',
+        'Kontrol akses Gratis dan Pro terintegrasi',
       ],
     },
     {
       icon: FileText,
-      title: 'Pembaca PDF Nyaman & Ramah Mata',
+      title: 'Pembaca PDF/DOCX & Pencarian Teks',
       badge: 'Optimal di Layar',
       description:
-        'Dirancang khusus untuk membaca lama tanpa melelahkan mata. Pembaca dokumen dengan continuous scrolling, bookmark cerdas, zoom fleksibel, dan mode malam/krem pelindung mata.',
+        'Pembaca dokumen native dengan gulir vertikal kontinu, perbesaran zoom fleksibel (1–5×), pencarian kata di dalam buku ber-sorotan kuning (#FDE047), serta proteksi anti-screenshot.',
       points: [
-        'Navigasi daftar isi & lompat bab cepat',
-        'Tampilan adaptif vertikal & horizontal',
-        'Penyimpan halaman bacaan terakhir',
+        'Render PDF native (PDFium) & teks DOCX kontinu',
+        'Cari kata dalam buku & lompat langsung ke halaman',
+        'Proteksi tangkapan layar (FLAG_SECURE) di Reader',
       ],
     },
     {
       icon: Calendar,
-      title: 'Agenda & Kalender Amaliyah',
-      badge: 'Pengingat Otomatis',
+      title: 'Agenda & Kalender Mujahadah',
+      badge: 'Jadwal Terpadu',
       description:
-        'Jadwal terpadu peringatan amaliyah, Mujahadah Daerah, Mujahadah Kubro, serta panduan amaliyah yaumiyyah dengan sistem notifikasi pengingat waktu ibadah.',
+        'Kalender Masehi bulanan terintegrasi dengan jadwal resmi kegiatan Mujahadah, Kubro, dan Pengajian, lengkap dengan filter kategori serta tautan rute peta.',
       points: [
-        'Kalender Hijriyah & Masehi tersinkron',
-        'Detail waktu dan lokasi mujahadah resmi',
-        'Pengingat amaliyah harian & mingguan',
+        'Tampilan kalender bulanan dengan penanda agenda',
+        'Filter Semua, Kubro, Mujahadah, dan Pengajian',
+        'Detail waktu, lokasi & tautan rute Maps',
       ],
     },
     {
       icon: Zap,
-      title: 'Mode Luring (Offline) & Ringan',
+      title: 'Simpan Offline DOCX & Ringan',
       badge: 'Hemat Kuota',
       description:
-        'Unduh kitab sekali dan nikmati bacaan di mana saja tanpa memerlukan koneksi internet aktif. Dirancang sangat hemat baterai dan ringan di berbagai tipe Android.',
+        'Simpan naskah teks DOCX di penyimpanan aplikasi agar tetap dapat dibaca tanpa koneksi internet aktif. Dirancang ringan dan bebas iklan untuk Android 7 ke atas.',
       points: [
-        'Tersimpan aman di penyimpanan internal',
-        'Performa responsif pada RAM 2GB+',
-        'Nol iklan pengganggu saat beramaliyah',
+        'Simpan offline teks DOCX & atur ukuran huruf (A−/A+)',
+        'Ringan untuk perangkat Android 7+ (API 24)',
+        'Bebas iklan pengganggu saat beramaliyah',
       ],
     },
   ];

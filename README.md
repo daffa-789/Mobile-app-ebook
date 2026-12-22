@@ -1,7 +1,7 @@
 # Mobile-app-ebook
 
 Perpustakaan digital Islami: katalog buku, pembaca PDF/DOCX, keanggotaan Pro,
-pembayaran QRIS Midtrans, panel admin, pengingat agenda, dan aplikasi Android.
+pembayaran QRIS Midtrans, panel admin, kalender agenda, dan aplikasi Android.
 
 ## Menjalankan
 
@@ -31,7 +31,7 @@ dijalankan ulang pada database lama.
 
 - `npm run dev` — jalankan aplikasi terpadu (Express + Next.js).
 - `npm run typecheck` — cek tipe TypeScript.
-- `npm run test:unit` — jalankan 206 test unit (`tests/*.ts`).
+- `npm run test:unit` — jalankan 236 test unit (`tests/*.ts`).
 - `npm run format:check` — periksa kepatuhan format Prettier.
 - `npm run check` — format + typecheck + health check konfigurasi.
 - `npm run check:full` — `check` ditambah build produksi.
@@ -69,7 +69,7 @@ dibaca akun Pro aktif atau admin.
 
 ## Pengujian
 
-`npm run test:unit` menjalankan 206 test tanpa butuh kredensial eksternal.
+`npm run test:unit` menjalankan 236 test tanpa butuh kredensial eksternal.
 Test e2e (`npm run test:e2e`) memakai project Supabase terpisah agar tidak
 menyentuh data produksi.
 

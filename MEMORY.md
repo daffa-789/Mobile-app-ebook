@@ -223,3 +223,41 @@ proyek, bukan kelalaian — jangan "diperbaiki" diam-diam tanpa konfirmasi pemil
     nomor ponsel nyata, sedangkan halaman Sistem Desain menulis "fixture
     lokal, bukan data pribadi"; repo disebut publik. Ganti dengan data
     sintetis atau koreksi disklaimernya.
+- **Penyelesaian lanjutan 21 Des 2026:**
+  - **EAS Update `preview` terkunci kembali dari `main`:** runtime `0.2.2`,
+    Android, group `9859c9d1-9280-4693-9d45-bcb34a0afe0c`, update
+    `01a29979-2129-7514-b639-de68d4383dcf` (`usePreventScreenCapture` /
+    `FLAG_SECURE` aktif kembali di ReaderScreen).
+  - **Kode, format & dokumentasi:** bug `WIB WIB` di `LogsTab.tsx` diperbaiki;
+    `tsconfig.json` dirapikan Prettier; radius `xl/2xl/3xl` di `component.json`
+    diselaraskan ke `tailwind.config.ts` (`8/10/12px`); klaim fitur non-kode di
+    `FeaturesSection.tsx` diganti fitur aktual; `README.md` (`206` → `236` tes,
+    `pengingat agenda` → `kalender agenda`) dan `PANDUAN-UPLOAD-ADMIN.md`
+    (jumlah halaman PDF `3/20/62`, Al-Hikam ditandai opsional) diperbarui.
+  - **FigCraft:** data pribadi (42 kemunculan email/nomor HP/nama) disanitasi ke
+    fixture sintetis (`Pembaca Contoh`, `Budi Santoso`, `Akun Uji`,
+    `@example.com`, `081200000001`/`6281200000001`), 2 komponen QRIS usang
+    dihapus (`95` → `93`), `WIB WIB` & klaim landing page diperbarui, frame
+    `Pro memeriksa status` diganti `Pro membuat tagihan (loading)`. Tes
+    `m1_gen4_figcraft_adversarial.test.ts` diperbarui (9/9 lulus). Wireframe
+    di-render ulang via `render_wireframes.py`.
+  - **Diagram & Naskah (Pedoman Penulisan Skripsi UNIWA 2023 + Zotero + WordCraft):**
+    judul item Zotero `7WPMDFWC` diperbaiki langsung via Zotero MCP (hapus
+    `"Rancang"` ganda); `build_thesis_diagrams.py` diperbarui dari teks admin
+    lama ke auto-index PDF/DOCX ≤25 MB lalu media `image3/image5` serta
+    wireframe admin tersanitasi (`image19/image21/image23`) diganti di
+    `Doc1_BAB1_Zotero_LIVE.docx`. Sesuai Pedoman 2023: urutan lembaga sampul &
+    judul dalam dibalik (`Prodi → Fakultas → Universitas → 2026`), `NIDN` →
+    `NIY`, judul `Tabel 1.1/2.1/3.1` dicetak tebal (`Tabel 1.1` utuh 1
+    halaman), `Heading 1/2/3` native (TNR 12 pt hitam bold, `<w:br/>` pada
+    `BAB I–III`), `DAFTAR ISI` menjadi field native `TOC \o "1-3"` (1 halaman
+    `vii`), `DAFTAR PUSTAKA` dimulai di halaman baru berisi 16 entri APA 7th
+    segar dari Zotero live (59 `ZOTERO_ITEM` + 1 `ZOTERO_BIBL` tetap hidup),
+    `wordcraft-cli validate` Pass (`62` halaman, `24` gambar).
+    Diverifikasi ulang terhadap **Pedoman KTI UNIWA 2025/2026** (SK Rektor
+    126/Uniwa/SK-R/VIII/2025, 20 Agu 2025): format halaman, TNR 12 pt/spasi 2,
+    urutan lembaga sampul, `NIY`, judul tabel tebal & utuh, `Heading 1–3` +
+    `TOC` otomatis, bahasa pasif, rujukan 10 tahun terakhir (2022–2026), serta
+    referensi otomatis APA tetap sesuai; catatan administratif baru 2025/2026
+    (revisi 3 bulan, 3 bendel proposal, min. 10 bimbingan, jurnal `TFLASH`,
+    Bab V *Simpulan, Implikasi dan Rekomendasi*) berlaku pada tahap skripsi.

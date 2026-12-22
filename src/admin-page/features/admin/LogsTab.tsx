@@ -25,9 +25,7 @@ type AdminLog = {
 };
 const formatWIB = (isoStr: string | null | undefined) => {
   if (!isoStr) return '-';
-  const formatted = formatWIBShared(isoStr, { withTime: true, withSeconds: true });
-
-  return formatted === '-' || formatted === String(isoStr) ? formatted : `${formatted} WIB`;
+  return formatWIBShared(isoStr, { withTime: true, withSeconds: true });
 };
 
 export const LogsTab = ({ sessionToken }: { sessionToken: string | null }) => {

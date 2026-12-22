@@ -321,9 +321,9 @@ def diagram_arsitektur():
     d.edge(layer_app, layer_data, "SQL / Storage API", exit=(0.5, 1), entry=(0.5, 0), color=TEAL)
 
     d.note(60, 714, 1049, 46,
-           "Alur: Reader/Admin meminta via API Express → splitInputPages menyusun indeks dari teks admin/berkas ke book_pages "
-           "&amp; book_index → kueri dikembalikan beserta sorotan kuning. pdfjs-dist &amp; mammoth dipakai hanya untuk "
-           "hitung halaman PDF &amp; konversi DOCX pembaca.",
+           "Alur: Admin mengunggah PDF/DOCX → auto-index (maks. 25 MB, 300 hlm PDF) mengekstrak teks via pdfjs-dist &amp; "
+           "mammoth ke book_pages &amp; book_index (tempel teks admin untuk koreksi/PDF pindai) → pencarian membaca "
+           "book_pages &amp; menampilkan sorotan kuning (#FDE047).",
            size=11)
     return d
 
@@ -673,7 +673,7 @@ def diagram_kerangka():
     d.note(446, 146, 288, 60,
            "<b>Sistem e-book Wahidiyah (Android + API)</b>", size=12, valign="top")
     for i, (t, sub) in enumerate([
-        ("Pemecahan halaman", "splitInputPages dari teks admin"),
+        ("Ekstraksi & indeks", "auto-index PDF/DOCX (maks. 25 MB)<br>koreksi manual PDF pindai"),
         ("Pengindeksan materi", "token, frekuensi & posisi (book_index)"),
         ("Pencarian & sorotan", "pencocokan kata/kalimat (#FDE047)"),
         ("Navigasi Reader", "lompat langsung ke halaman tujuan"),
@@ -720,7 +720,7 @@ def diagram_alur(bw=False):
 
     labels = [
         ("Buku resmi Wahidiyah", "Kuliah Wahidiyah, Bahan Upgrading,<br>Panduan Mujahadah (100+ hal)"),
-        ("Indeks teks ringkas", "teks admin dipecah ke<br>book_pages &amp; book_index"),
+        ("Auto-index PDF/DOCX", "pdfjs-dist &amp; mammoth (≤25 MB)<br>ke book_pages &amp; book_index"),
         ("Aplikasi Android", "React Native + Panel Admin<br>dan ekosistem QRIS/WA"),
         ("Pembaca di Reader", "ketik kata/kalimat → sorotan<br>kuning &amp; lompat halaman"),
     ]

@@ -77,15 +77,15 @@ test('Challenger M1.1: Empirical Stress-Test & Boundary Verification of Skripsi 
     );
   });
 
-  await t.test('2. Mobile - Komponen (95 Components) Empirical Stress & AABB Overlap Test', () => {
+  await t.test('2. Mobile - Komponen (93 Components) Empirical Stress & AABB Overlap Test', () => {
     const pageId = doc.pages.find((id) => doc.nodes[id]?.name === 'Mobile - Komponen');
     assert.ok(pageId, 'Page "Mobile - Komponen" must exist in document');
 
     const page = doc.nodes[pageId];
     assert.strictEqual(
       page.children.length,
-      95,
-      `Expected exactly 95 components on Mobile - Komponen, found ${page.children.length}`,
+      93,
+      `Expected exactly 93 components on Mobile - Komponen, found ${page.children.length}`,
     );
 
     const components = [];
@@ -249,7 +249,7 @@ test('Challenger M1.1: Empirical Stress-Test & Boundary Verification of Skripsi 
       'Login error validasi',
       'Daftar akun',
       'Lupa kata sandi',
-      'Lupa kata sandi (terisi 082377464017)',
+      'Lupa kata sandi (terisi 081200000001)',
       'Verifikasi Akun (kosong 52 detik)',
       'Verifikasi Akun (terisi 316890)',
       'Verifikasi Akun (error)',

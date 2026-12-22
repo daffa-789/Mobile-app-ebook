@@ -92,9 +92,9 @@
       "sm": "4px",
       "md": "6px",
       "lg": "8px",
-      "xl": "10px",
-      "2xl": "12px",
-      "3xl": "14px",
+      "xl": "8px",
+      "2xl": "10px",
+      "3xl": "12px",
       "full": "9999px"
     },
     "componentRadius": {

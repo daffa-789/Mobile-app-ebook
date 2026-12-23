@@ -822,8 +822,9 @@ def build_thesis_pngs():
         page_map = [
             (1, "fig_use_case.png"),
             (2, "fig_activity_pencarian.png"),
-            (3, "fig_sequence_pencarian.png"),
-            (6, "fig_erd.png"),
+            (3, "fig_activity_pengindeksan.png"),
+            (4, "fig_sequence_pencarian.png"),
+            (7, "fig_erd.png"),
         ]
         for idx, png_name in page_map:
             out_png = os.path.join(HERE, png_name)

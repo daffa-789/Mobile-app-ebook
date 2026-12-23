@@ -35,6 +35,19 @@ proyek, bukan kelalaian — jangan "diperbaiki" diam-diam tanpa konfirmasi pemil
 
 ## Keputusan teknis lain yang sudah final
 
+- **Use case = tiga aktor saja (keputusan pemilik, 23 Des 2026):** Pengguna
+  (tamu maupun akun terdaftar), Pengguna Pro, Admin/Pengelola. Google Identity
+  dan Midtrans Core API adalah sistem eksternal yang tidak digambar sebagai
+  aktor; perannya dirujuk di UC-05/UC-08 dan catatan diagram. Activity diagram
+  dipecah dua: pencarian teks (`Activity Diagram`, 3 swimlane) dan pengindeksan
+  buku (`Activity Diagram — Pengindeksan`, 3 swimlane). `Mobile-app-ebook.drawio`
+  kini 8 halaman (use case, 2 activity, 2 sequence, class, ERD, deployment);
+  sumber mermaid dan `mermaid-v12.html` ikut diperbarui. Naskah LIVE
+  (`Doc1_BAB1_Zotero_LIVE.docx/.pdf`) memuat keduanya sebagai Gambar 3.5 dan 3.6
+  (sequence menjadi 3.7, wireframe 3.8–3.21); nomor caption memakai field SEQ
+  dan DAFTAR GAMBAR/TOC diperbarui lewat WordCraft `references.updateToc` /
+  `references.updateFigures`, lalu DAFTAR ISI disinkronkan ulang.
+
 - **Node = 26.** `.nvmrc` berisi `26.14.0` (sama dengan laptop pemilik); field
   `engines.node` di `package.json` sengaja **dihapus** agar Vercel tidak memberi
   peringatan override. Setting Node di dashboard Vercel juga 26.x. Jangan turunkan ke 24.

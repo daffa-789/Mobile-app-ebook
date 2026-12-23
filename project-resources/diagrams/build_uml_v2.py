@@ -2,12 +2,12 @@
 """
 Generator draw.io v2 untuk paket UML Mobile-app-ebook.
 
-Generator aktif untuk tujuh diagram teknis. Wireframe dikelola terpisah di FigCraft.
+Generator aktif untuk delapan diagram teknis. Wireframe dikelola terpisah di FigCraft.
 Setiap konektor memiliki source/target nyata; dimensi bentuk dihitung dari teks,
 dan tata letak memakai grid dengan koridor untuk garis.
 
 Jalankan:  python build_uml_v2.py
-Hasil   :  Mobile-app-ebook.drawio  (7 halaman UML)
+Hasil   :  Mobile-app-ebook.drawio  (8 halaman UML)
 """
 
 import os
@@ -286,7 +286,7 @@ def page_use_case():
     W = 1360
     p = Page("use-case-diagram", "Use Case Diagram")
     y0 = p.title("Use Case Diagram (Rancangan) — Mobile-app-ebook",
-                 "Enam aktor (4 manusia, 2 sistem) · empat modul sistem · 18 use case · "
+                 "Tiga aktor (Pengguna, Pengguna Pro, Admin/Pengelola) · empat modul sistem · 18 use case · "
                  "asosiasi tanpa mata panah, «include»/«extend» putus-putus, generalisasi segitiga kosong — UML 2.5.1. Rancangan proposal: Gambar 3.3.",
                  w=W)
 
@@ -329,7 +329,7 @@ def page_use_case():
         ("uc13", "UC-13: Mengelola agenda kegiatan", g4, 2, TEAL_SOFT, TEAL),
         ("uc14", "UC-14: Memverifikasi transaksi", g4, 3, TEAL_SOFT, TEAL),
         ("uc15", "UC-15: Memantau statistik dan log", g4, 4, TEAL_SOFT, TEAL),
-        ("uc16", "UC-16: Menerima notifikasi pembayaran", g4, 5, TEAL_SOFT, TEAL),
+        ("uc16", "UC-16: Menindaklanjuti notifikasi pembayaran", g4, 5, TEAL_SOFT, TEAL),
     ]
     geo = {}
     for cid, text, g, i, fill, stroke in UC:
@@ -339,64 +339,43 @@ def page_use_case():
         geo[cid] = (x, y, EW, 48)
 
     # ---------------- aktor
-    a_tamu = p.actor("Tamu", 64, 190)
-    a_peng = p.actor("Pengguna Terdaftar", 64, 450)
-    a_pro = p.actor("Pelanggan Pro", 64, 720)
-    a_goog = p.actor("Google Identity", 64, 610, hollow=True, fill="#FFFFFF", stroke=GREY)
+    a_peng = p.actor("Pengguna", 64, 420)
+    a_pro = p.actor("Pengguna Pro", 64, 720)
     a_adm = p.actor("Admin / Pengelola", 1268, 660)
-    a_mt = p.actor("Midtrans Core API", 1268, 900, hollow=True, fill="#FFFFFF", stroke=GREY)
 
-    # generalisasi aktor: Tamu <- Pengguna <- Pro (koridor x=14 bebas label aktor)
+    # generalisasi aktor: Pro mewarisi seluruh use case Pengguna (koridor x=14)
     p.edge("", st_gen(GREY) + port((0.0, 0.5), (0.0, 0.5)) + "endSize=10;",
-           a_peng, a_tamu, [(14, 476), (14, 216)])
-    p.edge("", st_gen(GREY) + port((0.0, 0.5), (0.0, 0.5)) + "endSize=10;",
-           a_pro, a_peng, [(14, 746), (14, 476)])
+           a_pro, a_peng, [(14, 746), (14, 446)])
 
     # ---------------- asosiasi (tanpa mata panah)
     def assoc(a, uc, entry=0.5, pts=None):
         p.edge("", st_plain() + port(E["R"], (0.0, entry)), a, uc, pts)
 
-    # Tamu: UC-01, UC-03, UC-04, UC-05 lewat koridor x=244
-    assoc(a_tamu, "uc01", 0.42, [(244, 216), (244, geo["uc01"][1] + 20)])
+    # Pengguna: UC-01..06 dan UC-11 (kolom A) lewat koridor x=244/264
+    assoc(a_peng, "uc01", 0.42, [(244, 446), (244, geo["uc01"][1] + 20)])
     for cid in ("uc03", "uc04", "uc05"):
         y = geo[cid][1] + 24
-        assoc(a_tamu, cid, 0.38 if cid == "uc05" else 0.5, [(244, 216), (244, y)])
-
-    # Pengguna: UC-02, UC-06, UC-11 lewat koridor x=264
-    assoc(a_peng, "uc02", 0.5, [(264, 476), (264, geo["uc02"][1] + 24)])
-    for cid in ("uc06", "uc11"):
+        assoc(a_peng, cid, 0.5, [(244, 446), (244, y)])
+    for cid in ("uc02", "uc06", "uc11"):
         y = geo[cid][1] + 24
-        assoc(a_peng, cid, 0.5, [(264, 476), (264, y)])
+        assoc(a_peng, cid, 0.5, [(264, 446), (264, y)])
 
-    # Pengguna -> UC-07/17/08/10 (kolom B) lewat celah G1/G2 (y=382..422) + koridor antar-kolom
-    for cid, ch, vx in (
-        ("uc07", 382, 724),
-        ("uc17", 392, 738),
-        ("uc08", 402, 752),
-        ("uc10", 412, 766),
+    # Pengguna Pro: UC-07/17/08/10 (kolom B atas) lewat celah G1/G2 + koridor antar-kolom
+    for cid, gy, vx in (
+        ("uc07", 400, 724),
+        ("uc17", 412, 736),
+        ("uc08", 424, 748),
+        ("uc10", 436, 760),
     ):
         y = geo[cid][1] + 24
-        assoc(a_peng, cid, 0.5, [(264, 476), (264, ch), (vx, ch), (vx, y)])
+        p.edge("", st_plain() + port(E["R"], (0.0, 0.5)),
+               a_pro, cid, [(292, 746), (292, gy), (vx, gy), (vx, y)])
 
-    # Pro -> UC-07 & UC-17
-    p.edge("", st_plain() + port(E["R"], (0.0, 0.7)),
-           a_pro, "uc07", [(292, 746), (292, 434), (792, 434), (792, geo["uc07"][1] + 34)])
-    p.edge("", st_plain() + port(E["R"], (0.0, 0.7)),
-           a_pro, "uc17", [(292, 746), (292, 434), (792, 434), (792, geo["uc17"][1] + 34)])
-
-    # Google -> UC-05
-    p.edge("", st_plain() + port(E["R"], (0.0, 0.65)),
-           a_goog, "uc05", [(310, 636), (310, geo["uc05"][1] + 31)])
-
-    # Admin -> UC-12, UC-19, UC-13, UC-14, UC-15
-    for cid in ("uc12", "uc19", "uc13", "uc14", "uc15"):
+    # Admin -> UC-12, UC-19, UC-13, UC-14, UC-15, UC-16
+    for cid in ("uc12", "uc19", "uc13", "uc14", "uc15", "uc16"):
         y = geo[cid][1] + 24
         p.edge("", st_plain() + port(E["L"], (1.0, 0.5)),
                a_adm, cid, [(1230, 686), (1230, y)])
-
-    # Midtrans -> UC-16
-    p.edge("", st_plain() + port(E["L"], (1.0, 0.5)),
-           a_mt, "uc16", [(1245, 926), (1245, geo["uc16"][1] + 24)])
 
     # ---------------- «include» / «extend»
     def rel(src, tgt, gutter, kind, ly=None):
@@ -418,10 +397,12 @@ def page_use_case():
     rel("uc12", "uc19", 1144, "include", ly=642)
     rel("uc16", "uc14", 1166, "include", ly=852)
 
-    p.note("Generalisasi aktor: Pengguna Terdaftar mewarisi seluruh use case Tamu, Pelanggan Pro mewarisi "
-           "seluruh use case Pengguna Terdaftar. Admin berdiri sendiri untuk mengelola buku, membangun indeks "
-           "materi (UC-19), dan memantau transaksi. Fitur inti pencarian kata & sorotan kuning (UC-17) memperluas "
-           "pembacaan buku (UC-07).",
+    p.note("Aktor: Pengguna mencakup pengunjung tanpa akun (tamu) yang dapat menjelajah katalog maupun akun "
+           "terdaftar; Pengguna Pro mewarisi seluruh use case Pengguna dan menambah fitur Pro; Admin/Pengelola "
+           "berdiri sendiri untuk mengelola buku, membangun indeks materi (UC-19), dan menindaklanjuti transaksi. "
+           "Google Identity dan Midtrans Core API adalah sistem eksternal yang tidak digambar sebagai aktor: "
+           "perannya dirujuk pada UC-05/UC-08 dan sequence diagram QRIS. Fitur inti pencarian kata & sorotan "
+           "kuning (UC-17) memperluas pembacaan buku (UC-07).",
            w=W, y=1022)
     p.W, p.H = W, 1110
     return p
@@ -429,18 +410,18 @@ def page_use_case():
 
 # ============================================================== 2. ACTIVITY
 def page_activity():
-    W = 1350
+    W = 1360
     p = Page("activity-diagram", "Activity Diagram")
-    p.title("Activity Diagram (Rancangan) — Pengindeksan & Pencarian Teks Sorotan Kuning",
-            "Empat swimlane (Pengguna/App, API Express, Pemroses Teks, Supabase) · initial node, decision, merge, "
-            "final node, guard [Ya]/[Tidak], object node «datastore», panah terbuka — UML 2.5.1. Rancangan proposal: Gambar 3.5.",
+    p.title("Activity Diagram (Rancangan) — Pencarian Teks Sorotan Kuning",
+            "Tiga swimlane (Pengguna/App, API Express, Basis Data) · initial node, decision, merge, final node, "
+            "guard [Ya]/[Tidak], object node «datastore», action «call» ke diagram pengindeksan, panah terbuka — "
+            "UML 2.5.1. Rancangan proposal: Gambar 3.5.",
             w=W)
 
     LANES = [
-        ("Swimlane 1 — Pengguna / Aplikasi Mobile", 248, BLUE, BLUE_SOFT),
-        ("Swimlane 2 — API Server (Express)", 256, TEAL, TEAL_SOFT),
-        ("Swimlane 3 — Pemroses Teks & Indeks", 246, AMBER, AMBER_SOFT),
-        ("Swimlane 4 — Basis Data & Storage", 244, RED, RED_SOFT),
+        ("Swimlane 1 — Pengguna / Aplikasi Mobile", 340, BLUE, BLUE_SOFT),
+        ("Swimlane 2 — API Server (Express)", 400, TEAL, TEAL_SOFT),
+        ("Swimlane 3 — Basis Data", 340, RED, RED_SOFT),
     ]
     LX, TOP = 60, 128
     xs, lw = [], []
@@ -460,12 +441,8 @@ def page_activity():
         [("A5", 1, "act", "Menampilkan penawaran Pro")],
         [("B3", 2, "act", "Memeriksa ketersediaan book_pages")],
         [("B4", 2, "dec", "Indeks halaman ada?")],
-        [("M1", 3, "act", "Menyiapkan sumber teks PDF/DOCX"),
-         ("DB1", 4, "data", "Membaca objek berkas dari bucket")],
-        [("M2", 3, "act", "Mengekstrak teks & memecah halaman (mammoth / pdfjs)")],
-        [("M3", 3, "act", "Menghitung token, frekuensi, dan posisi"),
-         ("DB2", 4, "data", "Menyimpan halaman ke book_pages dan book_index")],
-        [("DB3", 4, "data", "Memuat baris book_pages terurut")],
+        [("C1", 2, "call", "Membangun indeks buku (lihat Activity Diagram Pengindeksan)"),
+         ("DB1", 3, "data", "Memuat baris book_pages terurut")],
         [("J", 2, "merge", "")],
         [("B5", 2, "act", "Menjalankan searchPages dan cuplikan sorotan")],
         [("B6", 2, "act", "Mengembalikan daftar hasil, cuplikan, dan pageText")],
@@ -475,7 +452,7 @@ def page_activity():
         [("A9", 1, "act", "Menampilkan pesan teks tidak ditemukan")],
         [("E", 1, "end", "")],
     ]
-    H = {"start": 30, "end": 36, "dec": 74, "merge": 38, "act": 44, "data": 54}
+    H = {"start": 30, "end": 36, "dec": 74, "merge": 38, "act": 44, "data": 54, "call": 56}
     GAP = 20
 
     y = TOP + 52
@@ -502,6 +479,8 @@ def page_activity():
             elif kind == "data":
                 p.rect("«datastore»\n" + text,
                        x, yy, nw, h, fill=AMBER_SOFT, stroke=AMBER, size=8.8, arc=2, cid=nid)
+            elif kind == "call":
+                p.rect(text, x, yy, nw, h, fill="#FFFFFF", stroke=TEAL, size=9.5, arc=6, sw=2.8, cid=nid)
             else:
                 p.rect(text, x, yy, nw, h, fill="#FFFFFF", stroke="#546E7A", size=9.5, arc=6, cid=nid)
             geo[nid] = (x, yy, nw, h)
@@ -580,36 +559,164 @@ def page_activity():
     flow("B1", "B2")
     gut_left("B2", "A5", xs[1] - 12)
     guard(xs[1] - 72, mid("B2")[1] - 16, "[Tidak, Pro]")
-    p.edge("", st_flow() + port((0.0, 0.5), (0.0, 0.5)), "A5", "E", [(GXL1, mid("A5")[1]), (GXL1, mid("E")[1])])
+    p.edge("", st_flow() + port((0.0, 0.5), (0.0, 0.5)), "A5", "E",
+           [(GXL1, mid("A5")[1]), (GXL1, mid("E")[1])])
     flow("B2", "B3")
     guard(mid("B2")[0] + 8, (bot("B2")[1] + top("B3")[1]) / 2 - 6, "[Ya]")
     flow("B3", "B4")
-    flow("B4", "M1", "h", entry=(0.0, 0.5), exit_=(1.0, 0.5))
-    guard((mid("B4")[0] + top("M1")[0]) / 2, mid("B4")[1] - 16, "[Tidak]")
-    flow("M1", "DB1", "h", entry=(0.0, 0.5), exit_=(1.0, 0.5))
-    zig("DB1", "M2")
-    flow("M2", "M3")
-    flow("M3", "DB2", "h", entry=(0.0, 0.5), exit_=(1.0, 0.5))
-    p.edge("", st_flow() + port((0.0, 0.7), (1.0, 0.5)), "DB2", "J",
-           [(xs[3] + 18, mid("DB2")[1] + 10), (xs[3] + 18, bot("DB3")[1] + 16), (mid("J")[0] + 44, bot("DB3")[1] + 16)])
-    gut_right("B4", "DB3", GX2 + 24, entry_side="L")
+    flow("B4", "C1")
+    guard(mid("B4")[0] + 8, (bot("B4")[1] + top("C1")[1]) / 2 - 6, "[Tidak]")
+    gut_right("B4", "DB1", GX2 + 24, entry_side="L")
     guard(GX2 + 28, mid("B4")[1] + 20, "[Ya]")
-    zig("DB3", "J", entry=(1.0, 0.7))
+    flow("C1", "J")
+    p.edge("", st_flow() + port((0.5, 1.0), (1.0, 0.5)), "DB1", "J",
+           [(mid("DB1")[0], mid("J")[1])])
     flow("J", "B5")
     flow("B5", "B6")
-    zig("B6", "A6")
+    p.edge("", st_flow() + port((0.0, 0.5), (0.5, 0.0)), "B6", "A6",
+           [(mid("A6")[0], mid("B6")[1])])
     flow("A6", "A7")
     guard(mid("A6")[0] + 8, (bot("A6")[1] + top("A7")[1]) / 2 - 6, "[Ya]")
     flow("A7", "A8")
-    flow("A8", "E")
+    p.edge("", st_flow() + port((1.0, 0.5), (1.0, 0.5)), "A8", "E",
+           [(GX1 - 10, mid("A8")[1]), (GX1 - 10, mid("E")[1])])
     gut_right("A6", "A9", GX1)
     guard(GX1 + 4, (mid("A6")[1] + mid("A9")[1]) / 2 - 6, "[Tidak]")
-    p.edge("", st_flow() + port((0.0, 0.5), (0.0, 0.5)), "A9", "A3", [(GXL1 + 14, mid("A9")[1]), (GXL1 + 14, mid("A3")[1])])
+    flow("A9", "E")
 
-    p.note("Pengindeksan mengekstraksi teks PDF/DOCX secara otomatis (pdfjs per halaman, mammoth untuk DOCX) "
-           "atau memakai teks tempelan admin, memecahnya ke book_pages, menokenisasi ke book_index, lalu mencocokkan "
-           "kata maupun kalimat lintas baris untuk menghasilkan cuplikan sorotan kuning (#FDE047) dan lompat halaman. "
-           "PDF pindai tanpa lapisan teks dikembalikan 422 dan teksnya ditempel admin.",
+    p.note("Pencarian berjalan di atas indeks yang sudah dibangun: server memvalidasi JWT dan hak baca Pro, memeriksa "
+           "book_pages, dan bila indeks belum ada memanggil proses pengindeksan (diagram terpisah) sebelum mencocokkan "
+           "kata maupun kalimat lintas baris. Hasil dikembalikan sebagai cuplikan sorotan kuning (#FDE047) beserta nomor "
+           "halaman tujuan; PDF pindai tanpa lapisan teks ditangani pada diagram pengindeksan (422, teks ditempel admin).",
+           w=W, y=bottom + 22)
+    p.W, p.H = W, bottom + 92
+    return p
+
+
+def page_activity_index():
+    W = 1360
+    p = Page("activity-indexing", "Activity Diagram — Pengindeksan")
+    p.title("Activity Diagram (Rancangan) — Pengindeksan Buku PDF/DOCX",
+            "Tiga swimlane (Admin/Pengelola, API Server Express, Basis Data & Storage) · initial node, decision, "
+            "final node, object node «datastore», panah terbuka — UML 2.5.1. Rancangan proposal: Gambar 3.6.",
+            w=W)
+
+    LANES = [
+        ("Swimlane 1 — Admin / Pengelola", 330, TEAL, TEAL_SOFT),
+        ("Swimlane 2 — API Server (Express)", 430, BLUE, BLUE_SOFT),
+        ("Swimlane 3 — Basis Data & Storage", 370, RED, RED_SOFT),
+    ]
+    LX, TOP = 60, 128
+    xs, lw = [], []
+    for name, nw, stroke, fill in LANES:
+        xs.append(LX)
+        lw.append(nw + 72)
+        LX += nw + 72
+
+    ROWS = [
+        [("S", 1, "start", "")],
+        [("I1", 1, "act", "Mengunggah berkas PDF/DOCX dan menyimpan buku")],
+        [("I2", 2, "act", "Memvalidasi format PDF/DOCX dan batas 25 MB")],
+        [("D1", 2, "dec", "Format & ukuran valid?")],
+        [("I3", 1, "act", "Menampilkan pesan galat")],
+        [("DB1", 3, "data", "Menyimpan berkas ke bucket privat")],
+        [("M1", 2, "act", "Mengambil objek berkas dan mengekstrak teks (mammoth / pdfjs)")],
+        [("M2", 2, "act", "Memecah teks per halaman (splitInputPages)")],
+        [("M3", 2, "act", "Menghitung token, frekuensi, dan posisi")],
+        [("DB2", 3, "data", "Menyimpan book_pages dan book_index")],
+        [("I4", 1, "act", "Indeks selesai; buku siap dicari")],
+        [("E", 1, "end", "")],
+    ]
+    H = {"start": 30, "end": 36, "dec": 74, "act": 44, "data": 54}
+    GAP = 20
+
+    y = TOP + 52
+    geo = {}
+    for row in ROWS:
+        rh = max(H[k] for _, _, k, _ in row)
+        for nid, lane, kind, text in row:
+            h = H[kind]
+            nw = LANES[lane - 1][1]
+            lx, lwid = xs[lane - 1], lw[lane - 1]
+            x = lx + (lwid - nw) / 2
+            yy = y + (rh - h) / 2
+            if kind == "start":
+                p.vertex("", "ellipse;html=1;fillColor=%s;strokeColor=%s;strokeWidth=1.2;" % (INK, INK),
+                         x + nw / 2 - 15, yy, 30, 30, cid=nid)
+            elif kind == "end":
+                p.vertex("", "ellipse;shape=doubleEllipse;html=1;fillColor=%s;strokeColor=%s;"
+                             "strokeWidth=1.2;" % (INK, INK), x + nw / 2 - 18, yy, 36, 36, cid=nid)
+            elif kind == "dec":
+                p.diamond(text, x, yy, nw, h, cid=nid)
+            elif kind == "data":
+                p.rect("«datastore»\n" + text,
+                       x, yy, nw, h, fill=AMBER_SOFT, stroke=AMBER, size=8.8, arc=2, cid=nid)
+            else:
+                p.rect(text, x, yy, nw, h, fill="#FFFFFF", stroke="#546E7A", size=9.5, arc=6, cid=nid)
+            geo[nid] = (x, yy, nw, h)
+        y += rh + GAP
+    bottom = y
+
+    for i, (name, nw, stroke, fill) in enumerate(LANES):
+        p.vertex("", "rounded=0;html=1;fillColor=%s;strokeColor=%s;strokeWidth=1.2;"
+                     "dashed=1;opacity=55;" % (fill, stroke),
+                 xs[i], TOP, lw[i], bottom - TOP - 8)
+        p.vertex("<b>%s</b>" % name,
+                 "text;html=1;align=center;verticalAlign=middle;fontFamily=%s;fontSize=10;"
+                 "fontColor=%s;fillColor=none;strokeColor=none;" % (FONT, INK),
+                 xs[i], TOP - 26, lw[i], 20)
+
+    def mid(n):
+        x, yy, w_, h_ = geo[n]
+        return x + w_ / 2, yy + h_ / 2
+
+    def bot(n):
+        x, yy, w_, h_ = geo[n]
+        return x + w_ / 2, yy + h_
+
+    def top(n):
+        x, yy, w_, h_ = geo[n]
+        return x + w_ / 2, yy
+
+    def guard(x, y, text):
+        w_ = tw(text, 8.5) + 8
+        p.vertex(esc(text), "text;html=1;align=left;verticalAlign=middle;fontFamily=%s;"
+                            "fontSize=8.5;fontColor=%s;fillColor=#FFFFFF;strokeColor=none;"
+                            "spacingLeft=2;" % (FONT, MUTED), x, y, w_, 13)
+
+    def flow(a, b, entry=(0.5, 0.0), exit_=(0.5, 1.0)):
+        p.edge("", st_flow() + port(exit_, entry), a, b)
+
+    def gut_left(a, b, gx):
+        _, ay = mid(a)
+        _, by = mid(b)
+        p.edge("", st_flow() + port((0.0, 0.5), (1.0, 0.5)), a, b, [(gx, ay), (gx, by)])
+
+    GXL1 = xs[0] + 14
+
+    flow("S", "I1")
+    flow("I1", "I2", entry=(0.0, 0.5), exit_=(1.0, 0.5))
+    flow("I2", "D1")
+    gut_left("D1", "I3", xs[1] - 12)
+    guard(xs[1] - 52, mid("D1")[1] - 16, "[Tidak]")
+    p.edge("", st_flow() + port((0.0, 0.5), (0.0, 0.5)), "I3", "I1",
+           [(GXL1, mid("I3")[1]), (GXL1, mid("I1")[1])])
+    p.edge("", st_flow() + port((0.5, 1.0), (0.0, 0.5)), "D1", "DB1",
+           [(mid("D1")[0], mid("DB1")[1])])
+    guard(mid("D1")[0] + 8, (bot("D1")[1] + top("DB1")[1]) / 2 - 6, "[Ya]")
+    p.edge("", st_flow() + port((0.0, 0.5), (0.5, 0.0)), "DB1", "M1",
+           [(mid("M1")[0], mid("DB1")[1])])
+    flow("M1", "M2")
+    flow("M2", "M3")
+    p.edge("", st_flow() + port((1.0, 0.5), (0.0, 0.5)), "M3", "DB2")
+    p.edge("", st_flow() + port((0.5, 1.0), (1.0, 0.5)), "DB2", "I4",
+           [(mid("DB2")[0], mid("I4")[1])])
+    flow("I4", "E")
+
+    p.note("Pengindeksan berjalan otomatis saat buku disimpan atau indeks dibangun ulang dari panel admin: berkas "
+           "PDF/DOCX divalidasi (termasuk batas 25 MB), disimpan di bucket privat, lalu diekstrak (pdfjs per halaman, "
+           "mammoth untuk DOCX) dan dipecah per halaman sebelum token, frekuensi, dan posisinya disimpan ke book_pages "
+           "dan book_index. PDF pindai tanpa lapisan teks dikembalikan 422 dan teksnya ditempel admin lewat panel /admin.",
            w=W, y=bottom + 22)
     p.W, p.H = W, bottom + 92
     return p
@@ -1418,8 +1525,8 @@ def page_deployment():
 
 
 # ==================================================================== main
-PAGES = [page_use_case, page_activity, page_sequence_indexing, page_sequence_qris,
-         page_class, page_erd, page_deployment]
+PAGES = [page_use_case, page_activity, page_activity_index, page_sequence_indexing,
+         page_sequence_qris, page_class, page_erd, page_deployment]
 
 
 def build():

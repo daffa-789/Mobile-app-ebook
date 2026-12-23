@@ -1,4 +1,4 @@
-# Naskah Proposal Wahidiyah Book - paket kerja & automasi
+# Naskah Proposal Mobile-app-ebook - paket kerja & automasi
 
 Berkas utama:
 - `Doc1_BAB1_Zotero_LIVE.docx` / `.pdf` - draf Sempro utama dengan field sitasi dan bibliografi Zotero yang gayanya dapat diubah.
@@ -144,8 +144,8 @@ disarankan memperbaikinya di Zotero agar data sumbernya bersih.
 ## Pipeline gambar & wireframe
 
 ```powershell
-python ..\..\diagrams\build_uml_v2.py                     # bangun tujuh halaman diagram teknis
-python ..\..\diagrams\render_wireframes.py                 # render 16 PNG dari halaman desain proyek dan Workflow
+python ..\..\diagrams\build_uml_v2.py                     # bangun delapan halaman diagram teknis
+python ..\..\diagrams\render_wireframes.py                 # render 15 PNG dari halaman desain proyek dan Workflow
 python build_thesis_diagrams.py                              # render gambar konseptual + export diagram UML
 python replace_figures.py                                    # perbarui gambar yang tertanam di dokumen sumber
 python align_naskah_wireframe.py                             # selaraskan label naskah vs kode aplikasi
@@ -164,7 +164,7 @@ python verify_naskah.py                                      # verifikasi akhir 
 python test_live_end_to_end.py                               # uji render ulang 60 field lewat Zotero lokal
 ```
 
-Master Draw.io `../../diagrams/Mobile-app-ebook.drawio` berisi tujuh diagram teknis. Wireframe dirender dari desain yang dapat diedit di FigCraft: `Mobile - Aplikasi`, `Web - Landing Page`, `Web - Admin Dashboard`, serta ringkasan alur dari `Skripsi Project Workflow.figcraft`.
+Master Draw.io `../../diagrams/Mobile-app-ebook.drawio` berisi delapan diagram teknis. Wireframe dirender dari desain yang dapat diedit di FigCraft: `Mobile - Aplikasi`, `Web - Landing Page`, `Web - Admin Dashboard`, serta ringkasan alur dari `Skripsi Project Workflow.figcraft`.
 
 ### Aturan wireframe untuk tahap proposal
 

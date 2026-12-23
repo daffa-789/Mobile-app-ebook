@@ -274,3 +274,6 @@ proyek, bukan kelalaian — jangan "diperbaiki" diam-diam tanpa konfirmasi pemil
     referensi otomatis APA tetap sesuai; catatan administratif baru 2025/2026
     (revisi 3 bulan, 3 bendel proposal, min. 10 bimbingan, jurnal `TFLASH`,
     Bab V *Simpulan, Implikasi dan Rekomendasi*) berlaku pada tahap skripsi.
+
+- **Pembersihan 23 Des 2026:** berkas sisa dibuang (ke Recycle Bin bila tak dilacak Git): preview lama `uml-mermaid/preview` + `preview-drawio`, backup `_backup-pre-pedoman-2026-12-13`, markdown wireframe historis `07-09`, skrip audit lama, `__pycache__`, `_preview_*.png`, `_scan.py`, `wf-landing.png`, `dist/`, `tsconfig.tsbuildinfo`, `.otp-dev-store.json`, dan pratinjau `.agents/diagram-previews`. `_archive/` sengaja dipertahankan karena beberapa backup dirujuk catatan ini. `Master_Memory_Workflow.md` di `project-resources/engineering` diperbarui ke status 23 Des 2026 (0.2.2/versionCode 14, 236 tes, 8 diagram, naskah 63 hlm/25 gambar); bagian bertanggalnya ditandai sebagai riwayat karena dokumen itu tidak lagi menjadi sumber tunggal.
+- **Use Case = tiga aktor (23 Des 2026):** hanya Pengguna (tamu/akun terdaftar), Pengguna Pro, dan Admin/Pengelola; Google Identity dan Midtrans tidak digambar sebagai aktor. Activity diagram dipecah dua: pencarian teks dan pengindeksan buku (drawio 8 halaman).

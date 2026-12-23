@@ -11,7 +11,7 @@ workflow usang).
 | Halaman | Isi |
 |---|---|
 | `00 · Sistem Desain` | 2 frame: `Palet warna · kode aktual` (1440×1980) dan `Tipografi, radius & jarak` (1120×1080) — cocok dengan `component.json` + `mobile-app/src/theme.ts` |
-| `Mobile - Komponen` | 95 komponen (ikon, input, tombol, nav, chip, kartu, menu) — diuji 0 overlap |
+| `Mobile - Komponen` | 93 komponen (ikon, input, tombol, nav, chip, kartu, menu) — diuji 0 overlap |
 | `Mobile - Aplikasi` | 42 frame (390×844) dalam **5 baris kategori** berlabel: Beranda & Kalender (6), Langganan Pro (9), Profil & Dialog (8), Autentikasi (13), Reader (6) |
 | `Web - Landing Page` | 2 frame: `Landing Page Desktop (1440×3353)` dan `Landing Page Mobile (390×4164)`; bagian preview memuat **4 mockup editable** (Beranda, Pembaca PDF, Kalender Agenda, Profil Pengguna) sesuai tab `PreviewSection.tsx`, dibangun dari teks/shape (bukan screenshot ditempel) |
 | `Web - Admin Dashboard` | 8 frame dalam **5 baris kategori vertikal** berlabel: Akses & Login (1), Ringkasan (2), Manajemen Buku (2), Pengguna & Agenda (2), Log & Transaksi (1). Login admin hanya desktop; `Admin Dashboard Mobile` tetap dipakai sebagai ringkasan. |
@@ -27,7 +27,7 @@ workflow usang).
   `../books/ready-to-upload/*/sampul.jpg` (sumber `scripts/seed-buku-siap-upload.ts`).
   Jangan diganti mockup vektor.
 - **Frame auth** (`Login`, `Login error validasi`, `Daftar akun`, `Lupa kata
-  sandi`, `Lupa kata sandi (terisi 082377464017)`, `Verifikasi Akun (…)`,
+  sandi`, `Lupa kata sandi (terisi 081200000001)`, `Verifikasi Akun (…)`,
   `Atur Ulang Kata Sandi (…)`) memakai geometri dari `AuthModal.tsx` /
   `AuthScreen.tsx` / `VerificationScreen.tsx` / `ForgotPasswordView.tsx`:
   sheet 92% tinggi (mulai y=67.5) radius 32, kartu masuk mulai y=253, kartu
@@ -53,7 +53,7 @@ workflow usang).
 python ..\diagrams\render_wireframes.py
 ```
 
-Menghasilkan 16 PNG di `../documents/thesis/wireframes/` (15 frame langsung +
+Menghasilkan 15 PNG di `../documents/thesis/wireframes/` (14 frame langsung +
 `wf-mobile.png` komposisi Beranda → Kalender Agenda → Reader PDF halaman 3/20).
 Berkas naskah `Doc1_BAB1_Zotero_LIVE.docx/.pdf` perlu dibangun ulang lewat
 pipeline naskah agar memakai gambar baru.

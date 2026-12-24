@@ -5,7 +5,7 @@ import path from 'node:path';
 import { execSync } from 'node:child_process';
 
 const ROOT_DIR = 'E:/Wahidiyah Book Mobile app';
-const FIGCRAFT_CLI = 'E:/ArtCraft/FigCraft/figcraft-cli.exe';
+const FIGCRAFT_CLI = 'C:/ArtCraft/FigCraft/figcraft-cli.exe';
 const TARGET_FIGCRAFT = path.join(
   ROOT_DIR,
   'project-resources',

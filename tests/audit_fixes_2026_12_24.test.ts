@@ -89,6 +89,19 @@ test('Audit 24 Des 2026 — perbaikan temuan ponytail-audit', async (t) => {
     assert.equal(res.matches[0]?.matchCount, 120);
   });
 
+  await t.test('OTP: batas kirim ulang 5 menit berlaku untuk email & WhatsApp', () => {
+    const otp = read('server/lib/otp.ts');
+    assert.match(otp, /export const OTP_SEND_COOLDOWN_MS = 5 \* 60 \* 1000;/);
+    assert.ok(!otp.includes('OTP_RESEND_COOLDOWN_MS'));
+    const register = read('server/services/auth/registration_service.ts');
+    assert.match(register, /findLatestOtp\(normalizedEmail, 'register'\)/);
+    assert.match(register, /status: 429/);
+    const reset = read('server/services/auth/password_reset_service.ts');
+    assert.match(reset, /findLatestOtp\(normalizedPhone, 'reset'\)/);
+    assert.match(reset, /findLatestOtp\(email, 'reset'\)/);
+    assert.ok((reset.match(/resendCooldownRemaining\(/g) || []).length >= 2);
+  });
+
   await t.test('Pro manual tanpa tanggal tampil "Aktif permanen" setelah lewat 30 hari', () => {
     const now = Date.parse('2026-12-24T04:00:00.000Z');
     const summary = getProDurationSummary({

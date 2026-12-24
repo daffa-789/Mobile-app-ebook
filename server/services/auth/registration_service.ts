@@ -14,8 +14,8 @@ import {
   normalizeEmail,
   toPublicUser,
 } from '../../auth.ts';
-import { canExposeDevOtp, consumeOtp, issueOtp } from '../../lib/otp.ts';
-import { deleteOtpById } from '../../otpStore.ts';
+import { canExposeDevOtp, consumeOtp, issueOtp, resendCooldownRemaining } from '../../lib/otp.ts';
+import { deleteOtpById, findLatestOtp } from '../../otpStore.ts';
 import { logger } from '../../logger.ts';
 import { registerSchema } from '../../lib/validate.ts';
 import { normalizePhone } from '../../whatsapp.ts';
@@ -108,6 +108,17 @@ export async function beginRegistration({
   }
 
   const targetIdentifier = normalizedEmail;
+
+  const previousOtp = await findLatestOtp(normalizedEmail, 'register');
+  const cooldown = resendCooldownRemaining(previousOtp);
+  if (cooldown > 0) {
+    return {
+      ok: false,
+      status: 429,
+      retryAfterSeconds: cooldown,
+      message: `Mohon tunggu ${cooldown} detik sebelum meminta kode baru.`,
+    };
+  }
 
   const { code, deliveredBy } = await issueOtp({
     email: normalizedEmail,

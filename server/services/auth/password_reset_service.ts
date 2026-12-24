@@ -12,8 +12,8 @@
 
 import { requireSupabaseServer } from '../../db.ts';
 import { bumpAuthVersion, hashPassword, normalizeEmail } from '../../auth.ts';
-import { canExposeDevOtp, consumeOtp, issueOtp } from '../../lib/otp.ts';
-import { deleteOtpByEmailPurpose, deleteOtpById } from '../../otpStore.ts';
+import { canExposeDevOtp, consumeOtp, issueOtp, resendCooldownRemaining } from '../../lib/otp.ts';
+import { deleteOtpByEmailPurpose, deleteOtpById, findLatestOtp } from '../../otpStore.ts';
 import { sendGoogleAccountEmail, isMailerConfigured } from '../../mailer.ts';
 import { logger } from '../../logger.ts';
 import { normalizePhone, isValidPhone } from '../../whatsapp.ts';
@@ -51,6 +51,17 @@ export async function requestPasswordReset({
         ok: false,
         status: 400,
         message: 'Masukkan nomor WhatsApp yang valid (contoh: 081234567890).',
+      };
+    }
+
+    const previousOtp = await findLatestOtp(normalizedPhone, 'reset');
+    const cooldown = resendCooldownRemaining(previousOtp);
+    if (cooldown > 0) {
+      return {
+        ok: false,
+        status: 429,
+        retryAfterSeconds: cooldown,
+        message: `Mohon tunggu ${cooldown} detik sebelum meminta kode baru.`,
       };
     }
 
@@ -102,6 +113,17 @@ export async function requestPasswordReset({
   const email = normalizeEmail(rawEmail || rawPhone);
   if (!email || !email.includes('@')) {
     return { ok: false, status: 400, message: 'Masukkan alamat email yang valid.' };
+  }
+
+  const previousOtp = await findLatestOtp(email, 'reset');
+  const cooldown = resendCooldownRemaining(previousOtp);
+  if (cooldown > 0) {
+    return {
+      ok: false,
+      status: 429,
+      retryAfterSeconds: cooldown,
+      message: `Mohon tunggu ${cooldown} detik sebelum meminta kode baru.`,
+    };
   }
 
   const { data: account, error: accountError } = await requireSupabaseServer()

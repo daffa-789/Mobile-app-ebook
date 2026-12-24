@@ -14,7 +14,9 @@ import type { Json } from '../types/database.ts';
 import type { OtpRow } from '../otpStore.ts';
 
 const OTP_TTL_MS = 10 * 60 * 1000;
-const OTP_RESEND_COOLDOWN_MS = 60 * 1000;
+/* Satu kode per 5 menit per tujuan (email maupun WhatsApp): permintaan baru
+ * ditolak 429 selama baris OTP terakhir belum melewati batas ini. */
+export const OTP_SEND_COOLDOWN_MS = 5 * 60 * 1000;
 const OTP_MAX_ATTEMPTS = 5;
 
 type OtpIssueInput = {
@@ -65,8 +67,8 @@ export function resendCooldownRemaining(row: { created_at?: string | null } | nu
   const issuedAt = new Date(row.created_at).getTime();
   if (Number.isNaN(issuedAt)) return 0;
   const elapsed = Date.now() - issuedAt;
-  if (elapsed >= OTP_RESEND_COOLDOWN_MS) return 0;
-  return Math.ceil((OTP_RESEND_COOLDOWN_MS - elapsed) / 1000);
+  if (elapsed >= OTP_SEND_COOLDOWN_MS) return 0;
+  return Math.ceil((OTP_SEND_COOLDOWN_MS - elapsed) / 1000);
 }
 
 export async function issueOtp({

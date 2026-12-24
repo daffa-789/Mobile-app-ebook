@@ -14,9 +14,9 @@ import type { Json } from '../types/database.ts';
 import type { OtpRow } from '../otpStore.ts';
 
 const OTP_TTL_MS = 10 * 60 * 1000;
-/* Satu kode per 5 menit per tujuan (email maupun WhatsApp): permintaan baru
+/* Satu kode per 60 detik per tujuan (email maupun WhatsApp): permintaan baru
  * ditolak 429 selama baris OTP terakhir belum melewati batas ini. */
-export const OTP_SEND_COOLDOWN_MS = 5 * 60 * 1000;
+export const OTP_SEND_COOLDOWN_MS = 60 * 1000;
 const OTP_MAX_ATTEMPTS = 5;
 
 type OtpIssueInput = {

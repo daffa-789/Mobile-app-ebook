@@ -89,9 +89,9 @@ test('Audit 24 Des 2026 — perbaikan temuan ponytail-audit', async (t) => {
     assert.equal(res.matches[0]?.matchCount, 120);
   });
 
-  await t.test('OTP: batas kirim ulang 5 menit berlaku untuk email & WhatsApp', () => {
+  await t.test('OTP: batas kirim ulang 60 detik berlaku untuk email & WhatsApp', () => {
     const otp = read('server/lib/otp.ts');
-    assert.match(otp, /export const OTP_SEND_COOLDOWN_MS = 5 \* 60 \* 1000;/);
+    assert.match(otp, /export const OTP_SEND_COOLDOWN_MS = 60 \* 1000;/);
     assert.ok(!otp.includes('OTP_RESEND_COOLDOWN_MS'));
     const register = read('server/services/auth/registration_service.ts');
     assert.match(register, /findLatestOtp\(normalizedEmail, 'register'\)/);

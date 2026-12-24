@@ -886,7 +886,7 @@ def page_sequence_indexing():
         "sequence-diagram-—-pencarian",
         "Sequence Diagram — Pencarian",
         "Sequence Diagram — Pencarian Teks & Pengindeksan Materi (Rancangan)",
-        "Lima lifeline · alt (buku terkunci vs berhak baca), opt (indeks book_pages/book_index), Rancangan proposal: Gambar 3.6. "
+        "Lima lifeline · alt (buku terkunci vs berhak baca), opt (indeks book_pages/book_index), Rancangan proposal: Gambar 3.7. "
         "UML 2.5.1",
         ["P", "APP", "API", "DB", "ST"],
         msgs,
@@ -959,7 +959,7 @@ def page_sequence_qris():
         "sequence-diagram-—-qris", "Sequence Diagram — QRIS",
         "Sequence Diagram — Pembayaran QRIS (Rancangan)",
         "Lima lifeline · alt bertingkat, opt pembatalan, webhook Midtrans asinkron, polling status · "
-        "panah penuh = pesan sinkron, putus-putus = pesan balik, panah terbuka = pesan asinkron — UML 2.5.1. Rancangan proposal: Gambar 3.7.",
+        "panah penuh = pesan sinkron, putus-putus = pesan balik, panah terbuka = pesan asinkron — UML 2.5.1.",
         ["P", "APP", "API", "DB", "MT"], msgs, frags, acts,
         "Status akhir transaksi ditentukan webhook Midtrans yang tanda tangannya terverifikasi (SHA-512) dan "
         "idempoten terhadap order_id, bukan respons aplikasi. Webhook digambar sebagai pesan asinkron (panah "
@@ -1126,7 +1126,7 @@ def page_class():
     p = Page("class-diagram", "Class Diagram")
     p.title("Class Diagram (Rancangan) — Model Domain, Pengindeksan & Service",
             "Delapan entitas domain (termasuk BookPage, BookIndex, SearchMatch) · lima kelas layanan · "
-            "empat «enumeration» — UML 2.5.1. Rancangan proposal: Gambar 3.8.",
+            "empat «enumeration» — UML 2.5.1.",
             w=W)
 
     CW, GAP = 276, 100
@@ -1452,7 +1452,7 @@ def page_deployment():
     W = 1330
     p = Page("deployment-diagram", "Deployment Diagram")
     p.title("Deployment Diagram (Rancangan) — Mobile-app-ebook",
-            "«device» · «execution environment» · «node» · «artifact» · React Native + Express + Supabase. Rancangan proposal: Gambar 3.9.",
+            "«device» · «execution environment» · «node» · «artifact» · React Native + Express + Supabase.",
             w=W)
 
     p.container("«device» Ponsel Android", 60, 150, 300, 250, stroke=BLUE, size=9.5)
@@ -1461,8 +1461,8 @@ def page_deployment():
     p.cylinder("«artifact»\nPenyimpanan lokal\nSecureStore · AsyncStorage", 80, 288, 260, 84,
                fill="#FFFFFF", stroke=BLUE, size=9, cid="art_local")
 
-    p.container("«artifact» Panel Admin Web", 60, 460, 300, 150, stroke=BLUE, size=9.5)
-    p.rect("«artifact»\nPanel Admin Web\nlanding page + /admin (kelola & indeks)", 80, 496, 260, 64,
+    p.container("«device» Peramban Web", 60, 460, 300, 150, stroke=BLUE, size=9.5)
+    p.rect("«artifact»\nHalaman Next.js\nlanding page + /admin (kelola & indeks)", 80, 496, 260, 64,
            fill="#FFFFFF", stroke=BLUE, size=9, cid="art_web")
 
     p.container("«execution environment» Vercel — region sin1", 430, 150, 340, 330,

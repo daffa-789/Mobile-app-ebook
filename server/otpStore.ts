@@ -190,30 +190,43 @@ export const findLatestOtp = async (email: string, purpose: string) => {
   return rows[0] || null;
 };
 
-export const incrementOtpAttempts = async (id: number) => {
+export const incrementOtpAttempts = async (id: number): Promise<number> => {
   await ensureOtpStore();
   if (mode === 'table') {
     const supabase = requireSupabaseServer();
-    const { data, error: selectError } = await supabase
-      .from('email_verifications')
-      .select('attempts')
-      .eq('id', id)
-      .maybeSingle();
-    if (selectError) throw selectError;
-    const { error: updateError } = await supabase
-      .from('email_verifications')
-      .update({ attempts: (data?.attempts || 0) + 1 })
-      .eq('id', id);
-    if (updateError) throw updateError;
-    return;
+    /* Compare-and-swap: UPDATE ... WHERE attempts = nilai yang baru dibaca.
+     * Tebakan paralel tidak bisa sama-sama menulis nilai yang sama, jadi
+     * hitungan tetap naik dan batas percobaan tidak bisa dilewati. */
+    for (let i = 0; i < 8; i += 1) {
+      const { data, error: selectError } = await supabase
+        .from('email_verifications')
+        .select('attempts')
+        .eq('id', id)
+        .maybeSingle();
+      if (selectError) throw selectError;
+      if (!data) return 0;
+      const current = Number(data.attempts || 0);
+      const update = supabase
+        .from('email_verifications')
+        .update({ attempts: current + 1 })
+        .eq('id', id);
+      const { data: updated, error: updateError } = await (
+        current === 0 ? update.or('attempts.is.null,attempts.eq.0') : update.eq('attempts', current)
+      ).select('attempts');
+      if (updateError) throw updateError;
+      if (updated?.length) return current + 1;
+    }
+    /* Gagal mengklaim setelah beberapa putaran: anggap melewati batas supaya
+     * pemanggil menolak kode, bukan meloloskan tebakan. */
+    return Number.MAX_SAFE_INTEGER;
   }
 
   const rows = readFileStore();
   const row = rows.find((r) => Number(r.id) === Number(id));
-  if (row) {
-    row.attempts = (row.attempts || 0) + 1;
-    writeFileStore(rows);
-  }
+  if (!row) return 0;
+  row.attempts = (row.attempts || 0) + 1;
+  writeFileStore(rows);
+  return row.attempts;
 };
 
 /**

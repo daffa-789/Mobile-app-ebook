@@ -263,7 +263,10 @@ async function buildBookIndexOnce(
   };
 }
 
-async function ensureBookPages(book: IndexedBook): Promise<LoadedPages> {
+async function ensureBookPages(
+  book: IndexedBook,
+  { allowBuild = false }: { allowBuild?: boolean } = {},
+): Promise<LoadedPages> {
   const cached = memoryCache.get(book.id);
   if (cached?.pages?.length) return { pages: cached.pages, terms: cached.terms, source: 'cache' };
 
@@ -289,7 +292,10 @@ async function ensureBookPages(book: IndexedBook): Promise<LoadedPages> {
   }
   if (error && !isMissingTableError(error)) throw error;
 
-  if (book.content_url && isExtractableBook(book)) {
+  /* Jalur baca tidak pernah membangun indeks: ekstraksi PDF/DOCX berat dan
+   * milik jalur unggah/admin. Buku tanpa book_pages cukup dilaporkan belum
+   * terindeks. */
+  if (allowBuild && book.content_url && isExtractableBook(book)) {
     try {
       const built = await buildBookIndex(book.id);
       const after = memoryCache.get(book.id);
@@ -427,15 +433,18 @@ export async function searchAllBooks({ query, viewer }: { query: string; viewer:
   if (error) throw error;
 
   const canPro = hasActivePro(viewer?.authUser || viewer?.user) || viewer?.user?.role === 'admin';
-  const results = [];
+  const accessible = (allBooks || []).filter((b) => !b.is_locked || canPro);
 
-  for (const book of (allBooks || []).filter((b) => !b.is_locked || canPro)) {
-    try {
-      const loaded = await ensureBookPages(book);
-      if (!loaded.pages.length) continue;
-      const found = searchPages(loaded.pages, trimmed, { includePageText: false, maxPages: 8 });
-      if (found.totalMatches > 0) {
-        results.push({
+  /* Buku dicari paralel dan tanpa membangun indeks di dalam request; buku yang
+   * belum punya book_pages dilewati (admin dapat membangun ulang dari panel). */
+  const perBook = await Promise.all(
+    accessible.map(async (book) => {
+      try {
+        const loaded = await ensureBookPages(book);
+        if (!loaded.pages.length) return null;
+        const found = searchPages(loaded.pages, trimmed, { includePageText: false, maxPages: 8 });
+        if (found.totalMatches <= 0) return null;
+        return {
           bookId: book.id,
           title: book.title,
           isLocked: Boolean(book.is_locked),
@@ -443,15 +452,17 @@ export async function searchAllBooks({ query, viewer }: { query: string; viewer:
           totalMatches: found.totalMatches,
           totalMatchedPages: found.totalMatchedPages,
           matches: found.matches.slice(0, 5),
+        };
+      } catch (error) {
+        logger.warn('INDEX', 'Lewati buku saat pencarian global', {
+          bookId: book.id,
+          pesan: error instanceof Error ? error.message.slice(0, 120) : String(error).slice(0, 120),
         });
+        return null;
       }
-    } catch (error) {
-      logger.warn('INDEX', 'Lewati buku saat pencarian global', {
-        bookId: book.id,
-        pesan: error instanceof Error ? error.message.slice(0, 120) : String(error).slice(0, 120),
-      });
-    }
-  }
+    }),
+  );
+  const results = perBook.filter((item): item is NonNullable<typeof item> => item !== null);
   return { query: trimmed, totalBooksMatched: results.length, results };
 }
 

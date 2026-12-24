@@ -44,8 +44,13 @@ export const matchesContentExtension = async (buffer: Buffer, extension: string)
     case 'pdf':
       return sniffedExt === 'pdf';
     case 'docx':
-      /* DOCX berbasis ZIP — file-type melaporkan ekstensi masing-masing. */
-      return sniffedExt === 'zip' || sniffedExt === ext;
+      /* DOCX = arsip ZIP yang WAJIB memuat bagian OOXML. ZIP biasa (arsip
+       * foto/dokumen lain) yang di-rename .docx ditolak di sini, sebelum
+       * sempat dikirim ke mammoth saat auto-index. */
+      return (
+        (sniffedExt === 'zip' || sniffedExt === 'docx') &&
+        (buffer.includes('[Content_Types].xml') || buffer.includes('word/document.xml'))
+      );
     default:
       return false;
   }

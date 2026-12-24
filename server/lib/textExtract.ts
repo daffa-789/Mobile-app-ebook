@@ -249,6 +249,12 @@ export /**
  */
 async function extractDocxPages(buffer: Buffer) {
   assertExtractSize(buffer.byteLength);
+  if (!buffer.includes('word/document.xml')) {
+    throw createServiceError(
+      'Berkas bukan dokumen Word (.docx) yang valid. Simpan ulang sebagai .docx atau tempel teksnya manual.',
+      { statusCode: 422 },
+    );
+  }
   let rawText = '';
   try {
     const mammothModule = await import('mammoth');

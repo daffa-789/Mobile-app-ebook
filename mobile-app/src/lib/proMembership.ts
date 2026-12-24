@@ -68,6 +68,18 @@ export function getProDurationSummary({
     }
   }
 
+  // Pro tanpa tanggal kedaluwarsa adalah pemberian manual admin (permanen).
+  // Setelah 30 hari sejak pendaftaran, jangan tampilkan hitung mundur "1 hari lagi".
+  if (!hasExpiryValue && expiresAtMs !== null && expiresAtMs <= nowMs) {
+    return {
+      badgeLabel: 'Aktif permanen',
+      durationDays: PRO_PLAN_DURATION_DAYS,
+      remainingDays: null,
+      expiresAtIso: null,
+      isLifetime: true,
+    };
+  }
+
   let remainingDays = PRO_PLAN_DURATION_DAYS;
   let expiresAtIso = null;
 

@@ -69,9 +69,7 @@ const reject =
 
 export const badRequest = reject(400);
 export const unauthorized = reject(401);
-export const forbidden = reject(403);
 export const notFound = reject(404);
-export const conflict = reject(409);
 
 export const authFailureMessage = (error: unknown, exposeDetail = includeErrorDetail) =>
   exposeDetail && error instanceof Error ? error.message : 'Terjadi kesalahan pada server';

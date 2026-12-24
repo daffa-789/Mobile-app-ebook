@@ -17,7 +17,7 @@ const DEFAULT_TIME_END = '21:00';
 const DEFAULT_CATEGORY = 'Mujahadah';
 const DEFAULT_ORGANIZER = 'DPP PSW';
 
-const TIME_PATTERN = /^\d{2}:\d{2}$/;
+const isValidTime = (value: unknown) => /^([01]\d|2[0-3]):[0-5]\d$/.test(String(value || ''));
 
 type EventInput = {
   title?: unknown;
@@ -32,12 +32,8 @@ type EventInput = {
 };
 
 const toEventRow = (body: EventInput = {}) => {
-  const timeStart = TIME_PATTERN.test(String(body.time_start || ''))
-    ? String(body.time_start)
-    : DEFAULT_TIME_START;
-  const timeEnd = TIME_PATTERN.test(String(body.time_end || ''))
-    ? String(body.time_end)
-    : DEFAULT_TIME_END;
+  const timeStart = isValidTime(body.time_start) ? String(body.time_start) : DEFAULT_TIME_START;
+  const timeEnd = isValidTime(body.time_end) ? String(body.time_end) : DEFAULT_TIME_END;
   return {
     title: clippedText(body.title, 200).trim(),
     event_date: toDateYmd(body.event_date),

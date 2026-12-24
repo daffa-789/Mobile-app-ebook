@@ -3,6 +3,7 @@ import { requireSupabaseServer } from '../db.ts';
 import { requireAdmin, requireAuth } from '../auth.ts';
 import { wrap } from '../lib/http.ts';
 import { ACTIVE_SUBSCRIPTION_STATUS } from '../lib/membership.ts';
+import { toBoundedInt } from '../lib/validate.ts';
 
 const MAX_LOG_LIMIT = 200;
 const DEFAULT_LOG_LIMIT = 50;
@@ -22,7 +23,11 @@ adminRouter.get(
   requireAuth,
   requireAdmin,
   wrap(async (req, res) => {
-    const limit = Math.min(Number(req.query.limit) || DEFAULT_LOG_LIMIT, MAX_LOG_LIMIT);
+    const limit = toBoundedInt(req.query.limit, {
+      min: 1,
+      max: MAX_LOG_LIMIT,
+      fallback: DEFAULT_LOG_LIMIT,
+    });
     const logs: Array<{
       type: string;
       action: string;

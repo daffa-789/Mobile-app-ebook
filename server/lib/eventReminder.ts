@@ -118,35 +118,43 @@ const broadcastPush = async ({
   let failed = 0;
   let pruned = 0;
 
-  /* Dikirim berurutan, bukan paralel: jumlah pelanggan skala kecil, dan
-     push service dapat membalas 429 bila dihujani sekaligus. */
-  for (const sub of subs) {
-    try {
-      const result = await sendWebPush({
-        subscription: { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
-        payload,
-        vapid: vapidConfig(),
-        ttl,
-        urgency,
-      });
+  /* Dikirim per kelompok kecil secara paralel: cukup cepat untuk ratusan
+     perangkat tanpa membanjiri push service sekaligus (yang bisa membalas 429). */
+  const BATCH_SIZE = 8;
+  for (let i = 0; i < subs.length; i += BATCH_SIZE) {
+    const outcomes = await Promise.all(
+      subs.slice(i, i + BATCH_SIZE).map(async (sub) => {
+        try {
+          const result = await sendWebPush({
+            subscription: { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
+            payload,
+            vapid: vapidConfig(),
+            ttl,
+            urgency,
+          });
 
-      if (result.ok) {
-        sent += 1;
-      } else if (result.reason === 'gone') {
-        await deactivateSubscription(sub.id);
-        pruned += 1;
-      } else {
-        failed += 1;
-        logger.warn('PUSH', 'Pengiriman notifikasi gagal', {
-          status: result.status,
-          sebab: result.reason,
-        });
-      }
-    } catch (error) {
-      failed += 1;
-      logger.warn('PUSH', 'Pengiriman notifikasi error', {
-        pesan: error instanceof Error ? error.message : String(error),
-      });
+          if (result.ok) return 'sent' as const;
+          if (result.reason === 'gone') {
+            await deactivateSubscription(sub.id);
+            return 'pruned' as const;
+          }
+          logger.warn('PUSH', 'Pengiriman notifikasi gagal', {
+            status: result.status,
+            sebab: result.reason,
+          });
+          return 'failed' as const;
+        } catch (error) {
+          logger.warn('PUSH', 'Pengiriman notifikasi error', {
+            pesan: error instanceof Error ? error.message : String(error),
+          });
+          return 'failed' as const;
+        }
+      }),
+    );
+    for (const outcome of outcomes) {
+      if (outcome === 'sent') sent += 1;
+      else if (outcome === 'pruned') pruned += 1;
+      else failed += 1;
     }
   }
 
@@ -250,10 +258,39 @@ export const sendEventReminderNow = async (
   }
 
   const payloadType = type !== 'auto' ? type : eventYmd === tomorrow ? 'reminder' : 'announcement';
+  const scheduledTomorrow = eventYmd === tomorrow;
+  let claimed = false;
+
+  /* Klaim baris DULU lewat UPDATE bersyarat: dua proses (penyapu lokal dan
+   * cron) tidak bisa sama-sama mengirim pengingat yang sama. */
+  if (!force && scheduledTomorrow) {
+    const { data: claimRows, error: claimError } = await requireSupabaseServer()
+      .from('events')
+      .update({ reminder_sent_at: new Date().toISOString() })
+      .eq('id', eventId)
+      .is('reminder_sent_at', null)
+      .select('id');
+    if (claimError) {
+      noteSchemaMissing(claimError);
+    } else if (!claimRows?.length) {
+      return { sent: 0, skipped: true, reason: 'already-sent' };
+    } else {
+      claimed = true;
+    }
+  }
+
   const result = await broadcastPush({ payload: buildEventPayload(event, { type: payloadType }) });
 
-  /* Tandai terkirim HANYA bila benar-benar ada yang menerima dan memang jadwal besok */
-  if (result.sent > 0 && eventYmd === tomorrow) {
+  if (claimed && result.sent === 0 && (result.failed || 0) > 0) {
+    /* Semua kirim gagal (bukan karena tidak ada pelanggan): lepas klaim agar
+     * penyapu berikutnya mencoba lagi. */
+    const { error: releaseError } = await requireSupabaseServer()
+      .from('events')
+      .update({ reminder_sent_at: null })
+      .eq('id', eventId);
+    if (releaseError) noteSchemaMissing(releaseError);
+  } else if (!claimed && force && result.sent > 0 && scheduledTomorrow) {
+    /* Jalur manual (force): tandai terkirim bila memang jadwal besok. */
     const { error: markError } = await requireSupabaseServer()
       .from('events')
       .update({ reminder_sent_at: new Date().toISOString() })

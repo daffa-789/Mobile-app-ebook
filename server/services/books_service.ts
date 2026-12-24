@@ -351,12 +351,28 @@ export async function getThumbnailTarget(id: string) {
 /* Memuat naskah dalam bentuk HTML siap tampil. DOCX dikonversi lalu
  * disanitasi; format lain ditolak karena penampil hanya mengenal PDF dan DOCX.
  */
+/* Hasil konversi DOCX → HTML disimpan singkat di memori per instance supaya
+ * pembukaan berulang tidak mengunduh + mengonversi ulang berkas yang sama.
+ * shortcut: cache per instance (maks 3 berkas, 2 juta karakter), upgrade ke
+ * kolom content_html bila konversi dingin masih terasa lambat. */
+const DOCX_HTML_CACHE_MAX = 3;
+const DOCX_HTML_CACHE_MAX_CHARS = 2_000_000;
+const docxHtmlCache = new Map<string, string>();
+
 export async function loadHtmlContent({ id, viewer }: { id: string; viewer: Viewer }) {
   const book = await loadBookRow(id, 'content_url, content_name, content_extension, is_locked');
   if (!book?.content_url) {
     throw createServiceError('Konten buku tidak ditemukan', { statusCode: 404 });
   }
   assertCanRead(book, viewer);
+
+  const ext = (book.content_extension || path.extname(book.content_name || ''))
+    .toLowerCase()
+    .replace('.', '');
+  if (ext !== 'docx') throw createServiceError('Format bukan DOCX', { statusCode: 400 });
+
+  const cachedHtml = docxHtmlCache.get(book.content_url);
+  if (cachedHtml !== undefined) return { html: cachedHtml, type: 'docx' };
 
   let buffer;
   try {
@@ -365,20 +381,20 @@ export async function loadHtmlContent({ id, viewer }: { id: string; viewer: View
     throw createServiceError('Gagal mengambil isi berkas', { statusCode: 404 });
   }
 
-  const ext = (book.content_extension || path.extname(book.content_name || ''))
-    .toLowerCase()
-    .replace('.', '');
-
-  if (ext === 'docx') {
-    try {
-      const conversion = await mammoth.convertToHtml({ buffer });
-      return { html: sanitizeHtml(conversion.value), type: 'docx' };
-    } catch {
-      throw createServiceError('Gagal mengonversi dokumen Word', { statusCode: 500 });
+  try {
+    const conversion = await mammoth.convertToHtml({ buffer });
+    const html = sanitizeHtml(conversion.value);
+    if (html.length <= DOCX_HTML_CACHE_MAX_CHARS) {
+      if (docxHtmlCache.size >= DOCX_HTML_CACHE_MAX) {
+        const oldest = docxHtmlCache.keys().next().value;
+        if (oldest) docxHtmlCache.delete(oldest);
+      }
+      docxHtmlCache.set(book.content_url, html);
     }
+    return { html, type: 'docx' };
+  } catch {
+    throw createServiceError('Gagal mengonversi dokumen Word', { statusCode: 500 });
   }
-
-  throw createServiceError('Format bukan DOCX', { statusCode: 400 });
 }
 
 /* PDF boleh tampil langsung di penampil; jenis lain dipaksa unduh supaya
@@ -458,8 +474,15 @@ export async function updateBook({
     }
   }
 
-  const { error } = await requireSupabaseServer().from('books').update(updatePayload).eq('id', id);
+  const { data: updatedRows, error } = await requireSupabaseServer()
+    .from('books')
+    .update(updatePayload)
+    .eq('id', id)
+    .select('id');
   if (error) throw error;
+  if (!updatedRows?.length) {
+    throw createServiceError('Buku tidak ditemukan', { statusCode: 404 });
+  }
 
   /* Objek lama dibuang setelah barisnya pasti menunjuk yang baru, supaya
    * kegagalan di tengah jalan tidak meninggalkan buku tanpa naskah.

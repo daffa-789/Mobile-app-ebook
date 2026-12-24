@@ -176,20 +176,22 @@ export const BookProvider = ({ children }: ProviderProps) => {
         setEvents(nextEvents);
       }
 
-      let nextSubs = subscriptions;
+      let nextSubs = sessionToken ? subscriptions : [];
       if (isRecord(subsRes)) {
-        const rawSubs: unknown[] = Array.isArray(subsRes.subscriptions)
+        const rawSubs: unknown[] | null = Array.isArray(subsRes.subscriptions)
           ? subsRes.subscriptions
           : Array.isArray(subsRes.transactions)
             ? subsRes.transactions
-            : [];
-        if (rawSubs.length > 0) {
+            : null;
+        /* Respons sukses dengan daftar kosong tetap menggantikan daftar lama:
+         * akun tanpa langganan tidak boleh mewarisi riwayat akun sebelumnya. */
+        if (rawSubs) {
           nextSubs = rawSubs
             .map(normalizeSubscription)
             .filter((subscription): subscription is Subscription => subscription !== null);
-          setSubscriptions(nextSubs);
         }
       }
+      if (!sessionToken || isRecord(subsRes)) setSubscriptions(nextSubs);
 
       const syncTime = new Date().toISOString();
       setLastSyncedAt(syncTime);

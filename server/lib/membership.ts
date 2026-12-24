@@ -123,13 +123,38 @@ export async function activatePaidMembership({
   refCode: string;
   periodFallback?: unknown;
 }) {
-  const subId = generateId('sub');
+  const supabase = requireSupabaseServer();
   const days = planDaysFromPeriod(periodFallback);
+
+  /* Idempoten per transaksi: baris subscriptions dengan ref_code yang sama
+   * berarti transaksi ini sudah pernah diaktifkan. Percobaan ulang hanya
+   * menyamakan tanggal pengguna dengan baris itu — masa aktif tidak boleh
+   * bertambah lagi (mis. setelah insert langganan sukses tetapi update
+   * pengguna gagal dan webhook mengulang). */
+  const existingResult = await supabase
+    .from('subscriptions')
+    .select('id, expires_at')
+    .eq('ref_code', refCode)
+    .order('created_at', { ascending: true })
+    .limit(1)
+    .maybeSingle();
+  throwIfDatabaseError(existingResult, 'Pembacaan langganan');
+  const existing = existingResult.data;
+  if (existing) {
+    const userSync = await supabase
+      .from('users')
+      .update({ is_pro: true, subscription_expires_at: existing.expires_at })
+      .eq('id', userId);
+    throwIfDatabaseError(userSync, 'Pembaruan status Pro pengguna');
+    return { subscriptionId: existing.id, expiresAt: existing.expires_at, days };
+  }
+
+  const subId = generateId('sub');
   /* Masa berlaku dihitung dari masa aktif YANG ADA, bukan dari sekarang.
    * Menimpa akan menghapus hari yang sudah dibayar: bayar 1 Des (berlaku
    * s.d. 31 Des), lalu bayar lagi 2 Des → masa aktif jadi 1 Jan, bukan
    * 31 Jan. Basisnya = max(masa_aktif_sekarang, sekarang). */
-  const { data: currentUser } = await requireSupabaseServer()
+  const { data: currentUser } = await supabase
     .from('users')
     .select('subscription_expires_at')
     .eq('id', userId)
@@ -140,7 +165,21 @@ export async function activatePaidMembership({
   const baseMs = Math.max(currentExpiryMs || 0, Date.now());
   const expiresAt = new Date(baseMs + days * 86400000).toISOString();
 
-  const userUpdate = await requireSupabaseServer()
+  /* Langganan disimpan DULU sebagai klaim transaksi; kalau update pengguna
+   * gagal, percobaan ulang menemukan baris ini dan tidak memperpanjang lagi. */
+  const subscriptionInsert = await supabase.from('subscriptions').insert({
+    id: subId,
+    user_id: userId,
+    plan_name: planName || defaultPlanName(),
+    price: Number(price) || 0,
+    status: ACTIVE_SUBSCRIPTION_STATUS,
+    expires_at: expiresAt,
+    ref_code: refCode,
+    created_at: new Date().toISOString(),
+  });
+  throwIfDatabaseError(subscriptionInsert, 'Penyimpanan langganan');
+
+  const userUpdate = await supabase
     .from('users')
     .update({
       is_pro: true,
@@ -148,20 +187,6 @@ export async function activatePaidMembership({
     })
     .eq('id', userId);
   throwIfDatabaseError(userUpdate, 'Pembaruan status Pro pengguna');
-
-  const subscriptionInsert = await requireSupabaseServer()
-    .from('subscriptions')
-    .insert({
-      id: subId,
-      user_id: userId,
-      plan_name: planName || defaultPlanName(),
-      price: Number(price) || 0,
-      status: ACTIVE_SUBSCRIPTION_STATUS,
-      expires_at: expiresAt,
-      ref_code: refCode,
-      created_at: new Date().toISOString(),
-    });
-  throwIfDatabaseError(subscriptionInsert, 'Penyimpanan langganan');
 
   return { subscriptionId: subId, expiresAt, days };
 }

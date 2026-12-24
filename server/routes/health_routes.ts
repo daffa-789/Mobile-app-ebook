@@ -43,7 +43,6 @@ healthRouter.get('/health', async (_req, res) => {
     status: dbHealth.ok ? 'ok' : 'degraded',
     database: dbHealth.ok ? 'connected' : 'disconnected',
     databaseMessage: dbHealth.message || 'Database Supabase Cloud terhubung aktif',
-    databaseDetail: dbHealth.detail || null,
     server: 'running',
     midtrans: midtransHealth(),
 
@@ -72,9 +71,11 @@ healthRouter.get('/download/apk', (_req, res) => {
 healthRouter.get('/stats', requireAuth, requireAdmin, async (_req, res) => {
   try {
     const supabase = requireSupabaseServer();
+    const nowIso = new Date().toISOString();
     const [
       { count: userCount },
-      { count: subCount },
+      { count: lifetimeProCount },
+      { count: timedProCount },
       { data: revenueRows },
       { count: bookCount },
       { count: transactionCount },
@@ -82,7 +83,19 @@ healthRouter.get('/stats', requireAuth, requireAdmin, async (_req, res) => {
       { data: recentTransactions },
     ] = await Promise.all([
       supabase.from('users').select('*', { count: 'exact', head: true }),
-      supabase.from('users').select('*', { count: 'exact', head: true }).eq('is_pro', true),
+      /* Pro aktif = pemberian manual tanpa tanggal (permanen) ATAU tanggal
+       * kedaluwarsa masih di depan — sama dengan hasActivePro(). Kolom is_pro
+       * saja bisa basi karena penyapu kedaluwarsa tidak berjalan di serverless. */
+      supabase
+        .from('users')
+        .select('*', { count: 'exact', head: true })
+        .eq('is_pro', true)
+        .is('subscription_expires_at', null),
+      supabase
+        .from('users')
+        .select('*', { count: 'exact', head: true })
+        .eq('is_pro', true)
+        .gt('subscription_expires_at', nowIso),
       supabase.from('transactions').select('total_paid').eq('status', 'success'),
       supabase.from('books').select('*', { count: 'exact', head: true }),
       supabase.from('transactions').select('*', { count: 'exact', head: true }),
@@ -112,7 +125,7 @@ healthRouter.get('/stats', requireAuth, requireAdmin, async (_req, res) => {
       success: true,
       stats: {
         totalUsers: userCount || 0,
-        activeSubscriptions: subCount || 0,
+        activeSubscriptions: (lifetimeProCount || 0) + (timedProCount || 0),
         totalRevenue,
         totalBooks: bookCount || 0,
         totalTransactions: transactionCount || 0,

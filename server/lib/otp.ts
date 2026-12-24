@@ -147,7 +147,11 @@ export async function consumeOtp({
     };
   }
   if (hashOtp(target, purpose, code) !== row.code_hash) {
-    await incrementOtpAttempts(row.id);
+    const attempts = await incrementOtpAttempts(row.id);
+    if (attempts > OTP_MAX_ATTEMPTS) {
+      await deleteOtpById(row.id);
+      return { ok: false, status: 429, message: 'Percobaan kode terlalu banyak. Minta kode baru.' };
+    }
     return { ok: false, status: 400, message: 'Kode verifikasi salah.' };
   }
 

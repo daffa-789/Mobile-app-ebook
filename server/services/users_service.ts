@@ -115,8 +115,15 @@ export async function updateUserRole({
     throw createServiceError('Role harus user atau admin', { statusCode: 400 });
   }
 
-  const { error } = await requireSupabaseServer().from('users').update({ role }).eq('id', id);
+  const { data: updatedRows, error } = await requireSupabaseServer()
+    .from('users')
+    .update({ role })
+    .eq('id', id)
+    .select('id');
   if (error) throw error;
+  if (!updatedRows?.length) {
+    throw createServiceError('Pengguna tidak ditemukan', { statusCode: 404 });
+  }
 }
 
 /**
@@ -129,11 +136,15 @@ export async function updateUserRole({
  */
 export async function setUserPro({ id, isPro }: { id: string; isPro: boolean }) {
   const supabase = requireSupabaseServer();
-  const { error } = await supabase
+  const { data: updatedRows, error } = await supabase
     .from('users')
     .update({ is_pro: isPro, subscription_expires_at: null })
-    .eq('id', id);
+    .eq('id', id)
+    .select('id');
   if (error) throw error;
+  if (!updatedRows?.length) {
+    throw createServiceError('Pengguna tidak ditemukan', { statusCode: 404 });
+  }
 
   if (!isPro) {
     const { error: subscriptionError } = await supabase

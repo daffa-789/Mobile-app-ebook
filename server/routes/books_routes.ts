@@ -227,7 +227,7 @@ booksRouter.get(
   '/books/:id/search',
   requireAuth,
   wrap(async (req, res) => {
-    const includePageText = queryString(req.query?.includePageText, '1') !== '0';
+    const includePageText = queryString(req.query?.includePageText, '0') !== '0';
     const result = await searchBookContent({
       bookId: paramString(req.params.id),
       query: queryString(req.query?.q),

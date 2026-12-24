@@ -290,7 +290,13 @@ export function searchPages(
     const hits = findTextOccurrences(contentText, trimmedQuery, maxPerPage);
     if (!hits.length) continue;
 
-    totalMatches += hits.length;
+    /* findTextOccurrences berhenti di maxPerPage; hitung sisanya agar total
+     * "X cocok" tidak mentok di 50 per halaman. */
+    const pageMatches =
+      hits.length >= maxPerPage
+        ? [...safeMatches(contentText, buildSearchRegex(trimmedQuery) as RegExp)].length
+        : hits.length;
+    totalMatches += pageMatches;
     const occurrences = hits.slice(0, 8).map((hit, idx) => {
       const { snippet, segments } = buildMatchSnippet(
         contentText,
@@ -315,7 +321,7 @@ export function searchPages(
       pageText?: string;
     } = {
       pageNumber,
-      matchCount: hits.length,
+      matchCount: pageMatches,
       occurrences,
     };
     if (includePageText) {

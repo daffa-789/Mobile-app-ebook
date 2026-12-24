@@ -1,41 +1,63 @@
-This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
+# AGENTS.md — mobile-app (Expo / React Native)
 
-## Expo has changed — do not trust your training data
+Instruksi untuk agen/AI yang bekerja di `mobile-app/`. Baca `MEMORY.md` di root repo
+(keputusan pemilik yang mengikat) dan `project-resources/engineering/Master_Memory_Workflow.md`
+(arsitektur; bagian bertanggal = riwayat).
 
-Expo ships breaking changes every SDK release. APIs you remember are likely renamed, moved, or removed. Before writing any code that touches an Expo, EAS, or React Native API:
+## Fakta repo
 
-1. Read the major version of the `expo` package in `package.json`.
-2. Fetch the matching versioned docs: `https://docs.expo.dev/versions/v<major>.0.0/`
-3. For anything else, fetch https://docs.expo.dev/llms.txt — an index of all Expo docs with corrections to common LLM misconceptions. Follow its links to the specific page you need; never answer from memory.
+- Expo SDK 58 (`~58.1.2`), React Native `0.88.2`, TypeScript. Satu `package.json` + satu
+  `node_modules` di root repo — jangan membuat `package.json` di dalam `mobile-app/`.
+- Proyek memakai **npm** (`package-lock.json`), bukan bun/yarn. Node **26.14.0** (`.nvmrc`).
+- **Hermes V1 wajib**: `app.json` → `expo-build-properties` dengan `buildArchs`
+  `["armeabi-v7a","arm64-v8a"]`, `minSdkVersion: 24`, `useHermesV1: true`, tanpa `jsEngine`.
+  JSC / `hermesEnabled=false` / `libjsc.so` DILARANG (force close di perangkat 32-bit).
+  Dikunci oleh `tests/jsc_engine_plugin.test.ts`.
+- Navigasi BUKAN Expo Router: tidak ada `expo-router` dan tidak ada `src/app/`. Aplikasi
+  memakai state tab kustom di `mobile-app/App.tsx` (tab `home` Beranda, `calendar` Kalender,
+  `pro` Pro, `profile` Profil) dan layar di `mobile-app/src/screens/` (`HomeScreen`,
+  `CalendarScreen`, `ProScreen`, `ProfileScreen`, `ReaderScreen`, `SubscriptionHistoryScreen`,
+  `AuthScreen`, `AuthModal`, `VerificationScreen`). Jangan menambah rute `src/app/`.
+- Token desain: `mobile-app/src/theme.ts` + `component.json` di root.
 
-## Commands
-
-Use `bunx` instead of `npx` if the project uses bun (`bun.lock` present).
+## Perintah (jalankan dari root repo)
 
 ```bash
-npx expo install <package>  # ALWAYS use instead of npm/yarn/pnpm/bun add — resolves SDK-compatible versions
-npx expo start              # start the dev server
-npx expo lint               # lint
-npx tsc --noEmit            # typecheck
-npx expo-doctor             # diagnose dependency and config issues
-npx expo install --fix      # fix incompatible package versions
+npm run mobile:start        # expo start
+npx expo install <pkg>      # tambah dependensi Expo (versi sesuai SDK), BUKAN npm install
+npm run typecheck           # tsc --noEmit (root + workers)
+npm run test:unit           # node --test --test-concurrency=1 tests/*.ts
+npm run format:check        # prettier --check .
+npx expo-doctor             # cek dependensi/konfigurasi
 ```
 
-Run lint and typecheck before declaring any task done.
+Tidak ada konfigurasi ESLint di repo — jangan memakai perintah `npx expo lint`.
+Sebelum menyatakan tugas selesai: `npm run typecheck`, `npm run test:unit`, dan
+`npm run format:check` harus hijau.
 
-## Navigation & Routing
+## Aturan yang tidak boleh dilanggar
 
-- Use **Expo Router** for all navigation. Routes live in `src/app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, utils) outside `src/app/`.
-- Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
-- Docs: https://docs.expo.dev/router/introduction.md
+- Format buku hanya **PDF/DOCX** (TXT sudah dihapus). Auto-index PDF/DOCX dibatasi 25 MB /
+  300 halaman; PDF pindai perlu tempel teks admin.
+- Pembaca PDF memakai `react-native-pdf-jsi` 6.2.1 (PDFium) + `react-native-nitro-modules`;
+  `source={{ uri, cache: 'session' }}` dari `/api/books/:id/content-url`, `fitPolicy="width"`,
+  halaman 0-based di API (`initialPage`/`goToPage`/`onPageChange`), UI 1-based.
+- Anti-screenshot: `usePreventScreenCapture('wahidiyah-reader')` di `ReaderScreen.tsx`
+  (FLAG_SECURE). Jangan dipasang di Auth/OAuth/QRIS/Profil. Branch `buka-flag-screenshot`
+  khusus screenshot dan JANGAN di-merge ke `main`.
+- Jangan memakai `expo-web-browser`/Custom Tab untuk membuka naskah.
+- Modul native baru (atau perubahan plugin di `app.json`) tidak bisa lewat OTA: naikkan
+  `version` + `versionCode` di `app.json` dan terbitkan APK. OTA hanya untuk perubahan JS.
 
-## Building with EAS
+## Expo / EAS
 
-Use EAS to build, sign, and submit the app in the cloud (`eas build`, `eas submit`) and to ship over-the-air updates (`eas update`) — no local Xcode or Android Studio required. Run EAS CLI as `bunx eas-cli <command>` in Bun projects, or `npx eas-cli@latest <command>` otherwise; substitute that for bare `eas` in docs examples.
-Docs: https://docs.expo.dev/eas/index.md
-
-## Rules
-
-- If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
-- Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
-- Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+- Expo rilis breaking changes tiap SDK. Sebelum menyentuh API Expo/EAS/RN, baca versi
+  `expo` di `package.json` lalu buka docs versi itu: `https://docs.expo.dev/versions/v58.0.0/`
+  dan `https://docs.expo.dev/llms.txt`.
+- EAS CLI: `npx eas-cli@latest <command>`. Publish OTA preview:
+  `EXPO_PUBLIC_API_URL=https://mobile-app-ebook.vercel.app/api eas update --environment preview --branch preview --platform android --non-interactive`
+  (ekspor dulu ke `--input-dir` temp; `expo export --clear` mengosongkan `dist/`).
+- `ios/` dan `android/` dihasilkan oleh `expo prebuild` (Continuous Native Generation).
+  Jangan diedit manual; setelah build emulator lokal, hapus `android/` agar EAS tidak
+  mendeteksi bare workflow dan menolak EAS Update.
+- Expo Go tidak bisa dipakai untuk modul native proyek ini; butuh development build / APK.

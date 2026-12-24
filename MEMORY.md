@@ -155,8 +155,6 @@ proyek, bukan kelalaian — jangan "diperbaiki" diam-diam tanpa konfirmasi pemil
   60 field sitasi + 1 field bibliografi, `verify_naskah.py` lulus (72 entri daftar,
   0 selisih), `test_live_end_to_end.py` 61 field / 95 langkah / 26 render / 0 alert
   (APA). Sisa 18 Des di-commit `62d66b9`; commit naskah `a193ef3` (keduanya sudah di-push ke origin/main).
-  **Belum**: label diagram `build_thesis_diagrams.py` (Gambar 3.2 arsitektur,
-  kerangka konseptual, gambaran umum) masih menyebut "teks admin/TXT".
   19 Des 03:55: 26 caption + 26 entri daftar dikonversi ke field Word native
   (`Caption` + `SEQ`, `TOC \c "Gambar"/"Tabel"`) lewat
   `thesis/convert_caption_fields.py` (Strategi B); backup
@@ -276,4 +274,4 @@ proyek, bukan kelalaian — jangan "diperbaiki" diam-diam tanpa konfirmasi pemil
     Bab V *Simpulan, Implikasi dan Rekomendasi*) berlaku pada tahap skripsi.
 
 - **Pembersihan 23 Des 2026:** berkas sisa dibuang (ke Recycle Bin bila tak dilacak Git): preview lama `uml-mermaid/preview` + `preview-drawio`, backup `_backup-pre-pedoman-2026-12-13`, markdown wireframe historis `07-09`, skrip audit lama, `__pycache__`, `_preview_*.png`, `_scan.py`, `wf-landing.png`, `dist/`, `tsconfig.tsbuildinfo`, `.otp-dev-store.json`, dan pratinjau `.agents/diagram-previews`. `_archive/` sengaja dipertahankan karena beberapa backup dirujuk catatan ini. `Master_Memory_Workflow.md` di `project-resources/engineering` diperbarui ke status 23 Des 2026 (0.2.2/versionCode 14, 236 tes, 8 diagram, naskah 63 hlm/25 gambar); bagian bertanggalnya ditandai sebagai riwayat karena dokumen itu tidak lagi menjadi sumber tunggal.
-- **Use Case = tiga aktor (23 Des 2026):** hanya Pengguna (tamu/akun terdaftar), Pengguna Pro, dan Admin/Pengelola; Google Identity dan Midtrans tidak digambar sebagai aktor. Activity diagram dipecah dua: pencarian teks dan pengindeksan buku (drawio 8 halaman).
+- **Pembersihan 24 Des 2026:** sisa prompt & memori basi dibersihkan: `.agents/` (67 MB, 858 file sisa teamwork 4–9 Nov) ke Recycle Bin; `mobile-app/AGENTS.md` ditulis ulang sesuai repo (npm, navigasi `App.tsx`, tanpa Expo Router/ESLint); `PROMPT_KONVERSI_CAPTION_TOF.md` diarsipkan ke `project-resources/_archive/prompts/`; README + judul prompt memakai brand `Mobile-app-ebook`; `.workbuddy-ai/memory/MEMORY.md` ditulis ulang dari status 23 Des, 10 log >30 hari didistilasi lalu dihapus, kunci Midtrans di log diredaksi; graphify diperbarui.

@@ -41,7 +41,8 @@ Sebelum menyatakan tugas selesai: `npm run typecheck`, `npm run test:unit`, dan
   300 halaman; PDF pindai perlu tempel teks admin.
 - Pembaca PDF memakai `react-native-pdf-jsi` 6.2.1 (PDFium) + `react-native-nitro-modules`;
   `source={{ uri, cache: 'session' }}` dari `/api/books/:id/content-url`, `fitPolicy="width"`,
-  halaman 0-based di API (`initialPage`/`goToPage`/`onPageChange`), UI 1-based.
+  indeks halaman 0-based di komponen PDF (`initialPage`/`goToPage`/`onPageChange`), sedangkan
+  UI dan REST API tetap 1-based.
 - Anti-screenshot: `usePreventScreenCapture('wahidiyah-reader')` di `ReaderScreen.tsx`
   (FLAG_SECURE). Jangan dipasang di Auth/OAuth/QRIS/Profil. Branch `buka-flag-screenshot`
   khusus screenshot dan JANGAN di-merge ke `main`.
@@ -55,8 +56,8 @@ Sebelum menyatakan tugas selesai: `npm run typecheck`, `npm run test:unit`, dan
   `expo` di `package.json` lalu buka docs versi itu: `https://docs.expo.dev/versions/v58.0.0/`
   dan `https://docs.expo.dev/llms.txt`.
 - EAS CLI: `npx eas-cli@latest <command>`. Publish OTA preview:
-  `EXPO_PUBLIC_API_URL=https://mobile-app-ebook.vercel.app/api eas update --environment preview --branch preview --platform android --non-interactive`
-  (ekspor dulu ke `--input-dir` temp; `expo export --clear` mengosongkan `dist/`).
+  `EXPO_PUBLIC_API_URL=https://mobile-app-ebook.vercel.app/api npx eas-cli@latest update --environment preview --branch preview --platform android --non-interactive`
+  (gunakan output temp / hapus `dist/` setelah ekspor; `expo export --clear` mengosongkan `dist/`).
 - `ios/` dan `android/` dihasilkan oleh `expo prebuild` (Continuous Native Generation).
   Jangan diedit manual; setelah build emulator lokal, hapus `android/` agar EAS tidak
   mendeteksi bare workflow dan menolak EAS Update.

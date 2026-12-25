@@ -12,8 +12,8 @@ workflow usang).
 |---|---|
 | `00 · Sistem Desain` | 2 frame: `Palet warna · kode aktual` (1440×1980) dan `Tipografi, radius & jarak` (1120×1080) — cocok dengan `component.json` + `mobile-app/src/theme.ts` |
 | `Mobile - Komponen` | 93 komponen (ikon, input, tombol, nav, chip, kartu, menu) — diuji 0 overlap |
-| `Mobile - Aplikasi` | 42 frame (390×844) dalam **5 baris kategori** berlabel: Beranda & Kalender (6), Langganan Pro (9), Profil & Dialog (8), Autentikasi (13), Reader (6) |
-| `Web - Landing Page` | 2 frame: `Landing Page Desktop (1440×3353)` dan `Landing Page Mobile (390×4164)`; bagian preview memuat **4 mockup editable** (Beranda, Pembaca PDF, Kalender Agenda, Profil Pengguna) sesuai tab `PreviewSection.tsx`, dibangun dari teks/shape (bukan screenshot ditempel) |
+| `Mobile - Aplikasi` | 41 frame (390×844) dalam **5 baris kategori** berlabel: Beranda & Kalender (6), Langganan Pro (9), Profil & Dialog (8), Autentikasi (13), Reader (5) |
+| `Web - Landing Page` | 2 frame: `Landing Page Desktop (1440×3353)` dan `Landing Page Mobile (390×4164)`; bagian preview menampilkan **1 mockup ponsel terpusat** yang memakai screenshot nyata `public/mobile_screenshots/1_beranda.png` (selaras dengan `PreviewSection.tsx`) |
 | `Web - Admin Dashboard` | 8 frame dalam **5 baris kategori vertikal** berlabel: Akses & Login (1), Ringkasan (2), Manajemen Buku (2), Pengguna & Agenda (2), Log & Transaksi (1). Login admin hanya desktop; `Admin Dashboard Mobile` tetap dipakai sebagai ringkasan. |
 | `Ref · Screenshot Asli` | 4 screenshot acuan yang masih sesuai brand: Sheet masuk, Login admin desktop/mobile, Dashboard admin mobile |
 
@@ -38,11 +38,8 @@ workflow usang).
   atau A-/A+); tinggi header 56px dan isi bergeser -8px mengikuti bilah.
 - **Brand** di seluruh frame adalah `Mobile-app-ebook`; versi aplikasi
   `v0.2.2 (Alpha)`.
-- **Sampul & layar preview adalah elemen editable** (teks + shape + vektor),
-  bukan gambar yang ditempel. Satu-satunya raster di frame desain adalah ikon
-  logo Google (`google-icon.png`, aset nyata yang memang dipakai kode); empat
-  screenshot mentah tersimpan terpisah di halaman `Ref · Screenshot Asli`
-  sebagai bukti acuan, bukan bagian dari frame desain.
+- **Raster yang tertanam di frame desain** meliputi ikon logo Google (`google-icon.png`), screenshot nyata Beranda (`public/mobile_screenshots/1_beranda.png`) pada preview `Web - Landing Page`, serta 4 screenshot acuan terpisah di halaman `Ref · Screenshot Asli` sebagai bukti visual.
+- **Data pengguna di frame admin** memakai fixture sintetis (`Akun Uji` / `AU`, `Pembaca Contoh` / `PC`, `Budi Santoso` / `BS`, harga paket `Rp 25.000`, serta input berkas native `Choose File` / `No file chosen`) agar tidak ada data pribadi nyata yang masuk ke Git.
 - Halaman workflow lama (`00 · Cover & Arsitektur` s.d. `09 · Admin Mobile`)
   sudah dihapus — dokumen desain v1.0 (23 Sep 2026) itu memakai stack dan fitur
   yang tidak ada lagi di proyek (Vite, MySQL, iklan, transfer bank/e-wallet).

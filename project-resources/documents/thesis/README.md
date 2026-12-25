@@ -131,15 +131,11 @@ Beri tag `exclude-daftar-pustaka` pada item di Zotero -> otomatis dilewati.
 Filter pengecualian skrip menggunakan tag; item yang tidak dipakai pada proposal
 dikeluarkan dari koleksi `Sempro`.
 
-### Data Zotero yang perlu dibetulkan
+### Status data Zotero
 
-Judul item `7WPMDFWC` (Wijana & Prasetio, 2023) di Zotero masih
-"Rancang **Rancang** Bangun Sistem Informasi Perpustakaan Berbasis Website di
-SMK Piramida Rancaekek" - ada kata "Rancang" ganda (API tulis Zotero ditolak
-428/412, jadi tak bisa diperbaiki dari skrip). Skrip sudah mengoreksinya
-otomatis di sisi naskah (kata depan yang berulang dihapus + spasi ganda
-dirapikan), jadi naskah tetap rapi tanpa harus mengedit Zotero. Tetap
-disarankan memperbaikinya di Zotero agar data sumbernya bersih.
+Judul ganda pada item `7WPMDFWC` (Wijana & Prasetio, 2023) sudah diperbaiki
+langsung di Zotero lokal pada 21 Desember 2026 menjadi "Rancang Bangun Sistem
+Informasi Perpustakaan Berbasis Website di SMK Piramida Rancaekek".
 
 ## Pipeline gambar & wireframe
 
